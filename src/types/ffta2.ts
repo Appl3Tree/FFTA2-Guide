@@ -2,6 +2,15 @@ export type AbilityId = string;
 export type AbilitySetId = string;
 export type EquipmentId = string;
 
+export type PlaystyleMode = "story" | "platinum" | "100%";
+export type RecoveryStatus = "permanent" | "recoverable";
+
+export interface CompletionMeta {
+    modes: readonly PlaystyleMode[];
+    recovery?: RecoveryStatus;
+    recoveryMethod?: string;
+}
+
 export interface EnemyActionAbilityRef {
     setId: string;          // AbilitySetId, e.g. "territorialism"
     abilityIds?: string[];  // AbilityId[] — explicit subset
@@ -109,6 +118,7 @@ export interface Mission {
     missable?: boolean;
     retroAchievementIds?: string[];
     recruitmentGuide?: MissionRecruitmentGuide;
+    completionMeta?: CompletionMeta;
 }
 
 export interface RetroAchievement {
@@ -121,6 +131,7 @@ export interface RetroAchievement {
     notes?: string;
     missionId?: string;
     category?: string;
+    completionMeta?: CompletionMeta;
 }
 
 export interface RetroAchievementRef {
@@ -290,6 +301,7 @@ export interface BazaarRecipe {
     rank: string;      // e.g. "Rank E"
     result: string;    // Resulting item name
     loot: string[];    // Required loot item names
+    completionMeta?: CompletionMeta;
 }
 
 export type PanelTone =

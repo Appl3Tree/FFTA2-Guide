@@ -26,6 +26,9 @@ import {
     type SyncConflictChoice,
 } from "./components/ProgressContext";
 import { ChecklistPreferencesProvider } from "./components/ChecklistPreferencesContext";
+import { CompanionProvider, useCompanion } from "./components/CompanionContext";
+import { PLAYSTYLE_OPTIONS } from "./data/companionData";
+import { PanelProgress } from "./components/ui/PanelProgress";
 import { FolioCornerFlourish, GameEmblem } from "./components/ui/GameEmblem";
 import {
     AuctionGavelCoinIcon,
@@ -266,7 +269,9 @@ export default function App() {
     return (
         <ProgressProvider>
             <ChecklistPreferencesProvider>
-                <AppInner />
+                <CompanionProvider>
+                    <AppInner />
+                </CompanionProvider>
             </ChecklistPreferencesProvider>
         </ProgressProvider>
     );
@@ -275,6 +280,7 @@ export default function App() {
 function AppInner() {
     const { resolveSyncConflict, signOut, syncConflict, syncError } =
         useProgress();
+    const { playstyle, setPlaystyle, completion, nextCutoff } = useCompanion();
     const [settingsOpen, setSettingsOpen] = React.useState(false);
     const [backupOpen, setBackupOpen] = React.useState(false);
     const [globalSearchOpen, setGlobalSearchOpen] = React.useState(false);
@@ -495,7 +501,7 @@ function AppInner() {
                                                 <span>Clan Chronicle</span>
                                             </span>
                                             <span className="shrink-0 whitespace-nowrap rounded-sm border border-[var(--rift-crimson-soft)] bg-[var(--rift-vellum)] px-1.5 py-0.5 font-mono text-[0.64rem] font-semibold uppercase tracking-wider text-[#7f1519] dark:text-amber-200">
-                                                185 RetroAchievements
+                                                {completion.percentLabel} · {playstyle === "story" ? "Story Mode" : playstyle === "platinum" ? "185 RA Mode" : "True 100%"}
                                             </span>
                                         </div>
                                         <dl className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -520,6 +526,88 @@ function AppInner() {
                                             })}
                                         </dl>
                                     </div>
+                                </div>
+                            </div>
+
+                            {/* Playstyle Mode Selector & Live Companion Progress Bar (Local-Only: ff-guides:companion:ffta2) */}
+                            <div className="grimoire-companion-strip relative z-10 mt-3.5 rounded-sm px-3 py-2.5">
+                                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                                        <span className="shrink-0 font-mono text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#7f1519] dark:text-amber-300">
+                                            Playstyle Mode
+                                        </span>
+                                        <div
+                                            role="group"
+                                            aria-label="Playstyle completion mode"
+                                            className="inline-flex flex-wrap gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] p-0.5"
+                                        >
+                                            {PLAYSTYLE_OPTIONS.map((option) => {
+                                                const active =
+                                                    playstyle === option.id;
+                                                return (
+                                                    <button
+                                                        key={option.id}
+                                                        type="button"
+                                                        aria-pressed={active}
+                                                        title={option.tagline}
+                                                        onClick={() =>
+                                                            setPlaystyle(
+                                                                option.id,
+                                                            )
+                                                        }
+                                                        className={`inline-flex min-h-9 items-center gap-1 rounded-sm px-2.5 py-1 text-[0.72rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:focus-visible:ring-amber-300 ${
+                                                            active
+                                                                ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
+                                                                : "text-stone-800 hover:bg-[var(--rift-vellum)] dark:text-stone-200 dark:hover:bg-[#2d1a1e]"
+                                                        }`}
+                                                    >
+                                                        {active ? (
+                                                            <CrimsonQuillCursor className="h-3 w-3 shrink-0 text-amber-200" />
+                                                        ) : null}
+                                                        <span>
+                                                            {option.label}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="min-w-0 flex-1 lg:max-w-md">
+                                        <PanelProgress
+                                            completed={completion.completed}
+                                            total={completion.total}
+                                            label={
+                                                playstyle === "story"
+                                                    ? "Story · Zero Missables"
+                                                    : playstyle === "platinum"
+                                                      ? "RetroAchievements Run"
+                                                      : "True 100% Ledger"
+                                            }
+                                            meta={completion.breakdown}
+                                            tone={
+                                                playstyle === "story"
+                                                    ? "amber"
+                                                    : playstyle === "platinum"
+                                                      ? "violet"
+                                                      : "cyan"
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rift-gold-soft)] pt-1.5 text-[0.7rem] text-stone-700 dark:text-stone-300">
+                                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                                        <span className="font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#8e181d] dark:text-amber-300">
+                                            Next Cutoff:
+                                        </span>
+                                        <span className="truncate font-semibold text-stone-900 dark:text-amber-50">
+                                            {nextCutoff.shortLabel}
+                                        </span>
+                                    </span>
+                                    <span className="font-mono text-[0.62rem] uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                                        Saved locally · Zero cloud overwrite
+                                    </span>
                                 </div>
                             </div>
                         </div>

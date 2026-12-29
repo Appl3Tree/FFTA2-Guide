@@ -24,36 +24,38 @@ export const CONSUMABLES: readonly ConsumableItem[] = [
         id: "potion",
         name: "Potion",
         category: "Restorative",
-        price: 30,
+        price: 27,
         shopPurchasable: true,
         effect: "Heals 30 HP.",
         cures: [],
         description:
             "A magick concoction that eases pain and heals wounds in the blink of an eye.",
-        acquisition: "Shop (30 Gil), battle drops, and early mission rewards.",
+        acquisition:
+            "Shop (27 Gil with starter 10% Clan Title discount; 30 Gil list), battle drops, and early mission rewards.",
     },
     {
         id: "hi-potion",
         name: "Hi-Potion",
         category: "Restorative",
-        price: 100,
+        price: 90,
         shopPurchasable: true,
         effect: "Heals 100 HP.",
         cures: [],
         description: "A potion mixed for greater strength.",
-        acquisition: "Shop (100 Gil), battle drops, and mission rewards.",
+        acquisition:
+            "Shop (90 Gil with starter 10% Clan Title discount; 100 Gil list), battle drops, and mission rewards.",
     },
     {
         id: "x-potion",
         name: "X-Potion",
         category: "Restorative",
-        price: 300,
+        price: 270,
         shopPurchasable: true,
         effect: "Heals 200 HP.",
         cures: [],
         description: "The highest concentration potion available.",
         acquisition:
-            "Shop (300 Gil, unlocks as story progresses), steals, and mission rewards.",
+            "Shop (270 Gil with starter 10% Clan Title discount; 300 Gil list, unlocks as story progresses), steals, and mission rewards.",
     },
     {
         id: "ether",
@@ -84,113 +86,122 @@ export const CONSUMABLES: readonly ConsumableItem[] = [
         id: "phoenix-down",
         name: "Phoenix Down",
         category: "Restorative",
-        price: 200,
+        price: 180,
         shopPurchasable: true,
         effect: "Revives a KO'd unit.",
         cures: ["KO"],
         description:
             "A magick feather with the power to revive those at death's door.",
-        acquisition: "Shop (200 Gil), battle drops, and mission rewards.",
+        acquisition:
+            "Shop (180 Gil with starter 10% Clan Title discount; 200 Gil list), battle drops, and mission rewards.",
     },
     {
         id: "antidote",
         name: "Antidote",
         category: "Restorative",
-        price: 50,
+        price: 45,
         shopPurchasable: true,
         effect: "Cures Poison.",
         cures: ["Poison"],
         description:
             "A tonic that works through the skin, drawing out and neutralizing toxins within the body.",
-        acquisition: "Shop (50 Gil) and early mission rewards.",
+        acquisition:
+            "Shop (45 Gil with starter 10% Clan Title discount; 50 Gil list) and early mission rewards.",
     },
     {
         id: "eye-drops",
         name: "Eye Drops",
         category: "Restorative",
-        price: 50,
+        price: 45,
         shopPurchasable: true,
         effect: "Removes Blind.",
         cures: ["Blind"],
         description:
             "A medicine to lift the veil of darkness covering eyes afflicted with blindness.",
-        acquisition: "Shop (50 Gil) and early mission rewards.",
+        acquisition:
+            "Shop (45 Gil with starter 10% Clan Title discount; 50 Gil list) and early mission rewards.",
     },
     {
         id: "echo-herbs",
         name: "Echo Herbs",
         category: "Restorative",
-        price: 50,
+        price: 45,
         shopPurchasable: true,
         effect: "Removes Silence.",
         cures: ["Silence"],
         description: "A soothing tonic for the voiceless.",
-        acquisition: "Shop (50 Gil) and early mission rewards.",
+        acquisition:
+            "Shop (45 Gil with starter 10% Clan Title discount; 50 Gil list) and early mission rewards.",
     },
     {
         id: "maidens-kiss",
         name: "Maiden's Kiss",
         category: "Restorative",
-        price: 100,
+        price: 90,
         shopPurchasable: true,
         effect: "Removes Toad.",
         cures: ["Toad"],
         description:
             "A fruity concoction that works better than its namesake, or at least, doesn't require convincing the maiden.",
-        acquisition: "Shop (100 Gil) and mission rewards.",
+        acquisition:
+            "Shop (90 Gil with starter 10% Clan Title discount; 100 Gil list) and mission rewards.",
     },
     {
         id: "gold-needle",
         name: "Gold Needle",
         category: "Restorative",
-        price: 100,
+        price: 90,
         shopPurchasable: true,
         effect: "Removes Stone.",
         cures: ["Stone"],
         description:
             "This magick needle breaks the enchantments that turn flesh to stone.",
-        acquisition: "Shop (100 Gil) and mission rewards.",
+        acquisition:
+            "Shop (90 Gil with starter 10% Clan Title discount; 100 Gil list) and mission rewards.",
     },
     {
         id: "holy-water",
         name: "Holy Water",
         category: "Restorative",
-        price: 80,
+        price: 72,
         shopPurchasable: true,
         effect: "Raises Resilience (status resistance).",
         cures: [],
         description:
             "This sanctified water is most efficacious in increasing resistance to debuffs, with no ill side effects.",
-        acquisition: "Shop (80 Gil) and mission rewards.",
+        acquisition:
+            "Shop (72 Gil with starter 10% Clan Title discount; 80 Gil list) and mission rewards.",
     },
     {
         id: "bandage",
         name: "Bandage",
         category: "Restorative",
-        price: 100,
+        price: 90,
         shopPurchasable: true,
         effect: "Removes Disable and Immobilize.",
         cures: ["Disable", "Immobilize"],
         description:
             "These strips of treated linen restore feeling to paralyzed limbs.",
-        acquisition: "Shop (100 Gil) and mission rewards.",
+        acquisition:
+            "Shop (90 Gil with starter 10% Clan Title discount; 100 Gil list) and mission rewards.",
     },
     {
         id: "handkerchief",
         name: "Handkerchief",
         category: "Restorative",
-        price: 100,
+        price: 90,
         shopPurchasable: true,
         effect: "Removes Oil.",
         cures: ["Oil"],
         description: "This absorptive cloth is ideal for cleaning up spilt oil.",
-        acquisition: "Shop (100 Gil) and mission rewards.",
+        acquisition:
+            "Shop (90 Gil with starter 10% Clan Title discount; 100 Gil list) and mission rewards.",
     },
     {
         id: "remedy",
         name: "Remedy",
         category: "Restorative",
-        price: 800,
+        price: 720,
         shopPurchasable: true,
         effect: "Cures all standard debuffs (does not cure KO, Doom, or Charm).",
         cures: [
@@ -210,7 +221,7 @@ export const CONSUMABLES: readonly ConsumableItem[] = [
         ],
         description: "A tincture that cures what ails you.",
         acquisition:
-            "Shop (800 Gil, unlocks later in the story), enemy steals, and mission rewards.",
+            "Shop (720 Gil with starter 10% Clan Title discount; 800 Gil list, unlocks later in the story), enemy steals, and mission rewards.",
     },
 
     // Combat Items (4 — not sold in shops)

@@ -1,12 +1,17 @@
 import React from "react";
 import {
     AlertTriangle,
+    ArrowLeft,
+    ArrowRight,
+    CheckCircle2,
     ChevronDown,
+    Focus,
     Play,
     RotateCcw,
     Search,
     SlidersHorizontal,
     Sparkles,
+    Sun,
 } from "lucide-react";
 import {
     CrimsonQuillCursor,
@@ -26,7 +31,15 @@ import {
 } from "../../utils/missionSearch";
 import { useChecklistPreferences } from "../ChecklistPreferencesContext";
 import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
+import { useCompanion } from "../CompanionContext";
+import { useWakeLock } from "../../hooks/useWakeLock";
+import {
+    PRE_CUTOFF_GATES,
+    PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID,
+} from "../../data/companionData";
 import { MissionCard } from "./MissionCard";
+import { PreCutoffGateCard } from "./CompanionMissionWidgets";
+import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
 
 type ArcFilter =
     | "ALL"
@@ -289,6 +302,12 @@ function sortByArcAndIndex(left: Mission, right: Mission) {
 export function MissionTabs() {
     const { checked, setCheck } = useCheckedProgress();
     const { isChecklistEnabled, isScopeEnabled } = useChecklistPreferences();
+    const { focusMode, setFocusMode, nextCutoff } = useCompanion();
+    const [keepScreenAwake, setKeepScreenAwake] = React.useState(false);
+    const wakeLock = useWakeLock(keepScreenAwake);
+    const [focusStepIndex, setFocusStepIndex] = React.useState<number | null>(
+        null,
+    );
     const isDesktop = useIsDesktop();
     const [viewMode, setViewMode] = useGuidePreference<MissionViewMode>(
         "view.missions.mode",
@@ -588,6 +607,70 @@ export function MissionTabs() {
     const isFlutegrassCutoffPending =
         Boolean(checked["mission:D4-01"]) && !checked["mission:ME-08"];
 
+    const defaultFocusIndex = React.useMemo(() => {
+        if (storyRouteMissions.length === 0) return 0;
+        if (isFlutegrassCutoffPending) {
+            const d4Index = storyRouteMissions.findIndex(
+                (mission) => mission.id === "D4-01",
+            );
+            if (d4Index >= 0) return d4Index;
+        }
+        const nextIdx = storyRouteMissions.findIndex(
+            (mission) => !checked[`mission:${mission.id}`],
+        );
+        return nextIdx >= 0 ? nextIdx : storyRouteMissions.length - 1;
+    }, [checked, isFlutegrassCutoffPending, storyRouteMissions]);
+
+    const activeFocusIndex = Math.min(
+        Math.max(0, focusStepIndex ?? defaultFocusIndex),
+        Math.max(0, storyRouteMissions.length - 1),
+    );
+    const activeFocusMission = storyRouteMissions[activeFocusIndex] ?? null;
+
+    const gateBeforeActiveFocus = React.useMemo(() => {
+        if (!activeFocusMission) return null;
+        return (
+            PRE_CUTOFF_GATES.find(
+                (gate) => gate.beforeMissionId === activeFocusMission.id,
+            ) ?? null
+        );
+    }, [activeFocusMission]);
+
+    const handleJumpToCutoff = () => {
+        if (viewMode !== "route") {
+            setViewMode("route");
+        }
+        const targetIndex = storyRouteMissions.findIndex(
+            (mission) => mission.id === nextCutoff.targetMissionId,
+        );
+        if (focusMode) {
+            if (targetIndex >= 0) {
+                setFocusStepIndex(targetIndex);
+            }
+            return;
+        }
+        setFocusedStoryMissionId(nextCutoff.targetMissionId);
+        window.requestAnimationFrame(() => {
+            const anchor = nextCutoff.checkpointAnchorId
+                ? checkpointRefs.current[nextCutoff.checkpointAnchorId]
+                : storyStepRefs.current[nextCutoff.targetMissionId];
+            (anchor ?? storyStepRefs.current[nextCutoff.targetMissionId])?.scrollIntoView(
+                {
+                    behavior: "smooth",
+                    block: "start",
+                },
+            );
+        });
+    };
+
+    const handleCompleteAndAdvance = () => {
+        if (!activeFocusMission) return;
+        setCheck(`mission:${activeFocusMission.id}`, true);
+        if (activeFocusIndex < storyRouteMissions.length - 1) {
+            setFocusStepIndex(activeFocusIndex + 1);
+        }
+    };
+
     const resetFilters = () => {
         setActiveArc("ALL");
         setCompletionFilter("ALL");
@@ -695,42 +778,149 @@ export function MissionTabs() {
 
                     {viewMode === "route" ? (
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-medium tabular-nums text-stone-800 dark:text-zinc-200">
-                                Story Progress: {completedStoryCount}/
-                                {storyRouteMissions.length} · 22 Story Missions
-                                (23 Battles — D4-16 is a 2-part sequence)
-                            </span>
                             <button
                                 type="button"
-                                onClick={handleResumeNextStory}
-                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 ${
-                                    isFlutegrassCutoffPending
-                                        ? "border-rose-500 bg-rose-100 text-rose-950 hover:bg-rose-200/90 focus-visible:ring-rose-600 dark:border-rose-500/80 dark:bg-rose-950/70 dark:text-rose-100 dark:hover:bg-rose-900/70"
-                                        : "border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200/90 focus-visible:ring-amber-600 dark:border-amber-500/80 dark:bg-amber-950/60 dark:text-amber-100 dark:hover:bg-amber-900/70"
+                                aria-pressed={focusMode}
+                                onClick={() => {
+                                    if (!focusMode) {
+                                        setFocusStepIndex(defaultFocusIndex);
+                                    }
+                                    setFocusMode(!focusMode);
+                                }}
+                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:focus-visible:ring-amber-300 ${
+                                    focusMode
+                                        ? "border-[#9e1b20] bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:border-amber-400 dark:bg-[#9c1f24]"
+                                        : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-900 hover:bg-[var(--rift-vellum)] dark:text-amber-50 dark:hover:bg-[#2a181c]"
                                 }`}
                             >
-                                {isFlutegrassCutoffPending ? (
-                                    <AlertTriangle
-                                        aria-hidden="true"
-                                        className="h-3.5 w-3.5 shrink-0"
-                                    />
-                                ) : (
-                                    <Play
-                                        aria-hidden="true"
-                                        className="h-3.5 w-3.5 shrink-0"
-                                    />
-                                )}
+                                <Focus
+                                    aria-hidden="true"
+                                    className="h-3.5 w-3.5 shrink-0"
+                                />
                                 <span>
-                                    {isFlutegrassCutoffPending
-                                        ? "Resume Missable Cutoff (ME-08 Flutegrass)"
-                                        : nextUncheckedStoryMission
-                                          ? `Resume Next Story Mission (${nextUncheckedStoryMission.id})`
-                                          : "Story Complete — Review Route"}
+                                    {focusMode
+                                        ? "Focus Mode: On"
+                                        : "Focus / Current Step"}
                                 </span>
                             </button>
+
+                            <button
+                                type="button"
+                                aria-pressed={keepScreenAwake}
+                                disabled={!wakeLock.supported}
+                                title={
+                                    wakeLock.supported
+                                        ? "Prevent phone or tablet screen from sleeping while playing side-by-side"
+                                        : "Screen Wake Lock is not supported in this browser"
+                                }
+                                onClick={() =>
+                                    setKeepScreenAwake((current) => !current)
+                                }
+                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-55 ${
+                                    keepScreenAwake &&
+                                    wakeLock.status === "active"
+                                        ? "border-emerald-600 bg-emerald-100 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/70 dark:text-emerald-100"
+                                        : keepScreenAwake &&
+                                            wakeLock.status === "unavailable"
+                                          ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/60 dark:text-amber-100"
+                                          : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-900 hover:bg-[var(--rift-vellum)] dark:text-amber-50 dark:hover:bg-[#2a181c]"
+                                }`}
+                            >
+                                <Sun
+                                    aria-hidden="true"
+                                    className="h-3.5 w-3.5 shrink-0"
+                                />
+                                <span>
+                                    {!wakeLock.supported
+                                        ? "Wake Lock Unsupported"
+                                        : !keepScreenAwake
+                                          ? "Keep Screen Awake"
+                                          : wakeLock.status === "active"
+                                            ? "Screen Awake"
+                                            : wakeLock.status === "pending"
+                                              ? "Waking Screen..."
+                                              : "Wake Lock Unavailable"}
+                                </span>
+                            </button>
+
+                            {!focusMode ? (
+                                <button
+                                    type="button"
+                                    onClick={handleResumeNextStory}
+                                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 ${
+                                        isFlutegrassCutoffPending
+                                            ? "border-rose-500 bg-rose-100 text-rose-950 hover:bg-rose-200/90 focus-visible:ring-rose-600 dark:border-rose-500/80 dark:bg-rose-950/70 dark:text-rose-100 dark:hover:bg-rose-900/70"
+                                            : "border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200/90 focus-visible:ring-amber-600 dark:border-amber-500/80 dark:bg-amber-950/60 dark:text-amber-100 dark:hover:bg-amber-900/70"
+                                    }`}
+                                >
+                                    {isFlutegrassCutoffPending ? (
+                                        <AlertTriangle
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    ) : (
+                                        <Play
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    )}
+                                    <span>
+                                        {isFlutegrassCutoffPending
+                                            ? "Resume Missable Cutoff (ME-08)"
+                                            : nextUncheckedStoryMission
+                                              ? `Resume (${nextUncheckedStoryMission.id})`
+                                              : "Story Complete"}
+                                    </span>
+                                </button>
+                            ) : null}
                         </div>
                     ) : null}
                 </div>
+
+                {viewMode === "route" ? (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className={`flex flex-col gap-2 rounded-sm border px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between ${
+                            nextCutoff.allCleared
+                                ? "border-emerald-500/70 bg-emerald-50/85 text-emerald-950 dark:border-emerald-600/70 dark:bg-emerald-950/35 dark:text-emerald-100"
+                                : "border-rose-400/90 bg-rose-50/85 text-rose-950 dark:border-rose-500/70 dark:bg-rose-950/35 dark:text-rose-100"
+                        }`}
+                    >
+                        <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono text-[0.65rem] font-bold uppercase tracking-wider">
+                                    Next Missable Cutoff:
+                                </span>
+                                <span className="font-semibold">
+                                    {nextCutoff.shortLabel}
+                                </span>
+                                <RecoveryStatusBadge
+                                    status={nextCutoff.recovery}
+                                    compact
+                                />
+                            </div>
+                            <p className="text-[0.72rem] leading-snug opacity-90">
+                                {nextCutoff.detail}
+                            </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <span className="font-mono text-[0.68rem] font-semibold tabular-nums opacity-85">
+                                Story {completedStoryCount}/
+                                {storyRouteMissions.length}
+                            </span>
+                            {!nextCutoff.allCleared ? (
+                                <button
+                                    type="button"
+                                    onClick={handleJumpToCutoff}
+                                    className="inline-flex min-h-9 shrink-0 items-center rounded-sm border border-[#9e1b20] bg-[#9e1b20] px-2.5 py-1 text-xs font-semibold text-[#fff9ec] transition-colors hover:bg-[#821519] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                >
+                                    Jump to Cutoff
+                                </button>
+                            ) : null}
+                        </div>
+                    </div>
+                ) : null}
 
                 {/* Collapsible Personal Playthrough Notes (closed by default) */}
                 <details className="group rounded-md border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-950/80">
@@ -965,159 +1155,398 @@ export function MissionTabs() {
                         </div>
                     ) : null}
 
-                    <ol className="space-y-4">
-                        {storyRouteMissions.map((mission, index) => {
-                            const checkpoints =
-                                STORY_CHECKPOINTS_BY_MISSION_ID[mission.id] ??
-                                [];
-                            const isFocused =
-                                focusedStoryMissionId === mission.id;
-                            const isNextUp =
-                                nextUncheckedStoryMission?.id === mission.id;
-                            const isCompleted = Boolean(
-                                checked[`mission:${mission.id}`],
-                            );
-
-                            return (
-                                <li
-                                    key={mission.id}
-                                    ref={(el) => {
-                                        storyStepRefs.current[mission.id] = el;
-                                    }}
-                                    className="scroll-mt-24 space-y-3"
+                    {focusMode && activeFocusMission ? (
+                        <div className="space-y-4">
+                            {/* Focus Mode Thumb-Friendly Top Controls */}
+                            <div className="grimoire-companion-strip flex flex-wrap items-center justify-between gap-2 rounded-sm p-3">
+                                <button
+                                    type="button"
+                                    disabled={activeFocusIndex <= 0}
+                                    onClick={() =>
+                                        setFocusStepIndex(
+                                            Math.max(0, activeFocusIndex - 1),
+                                        )
+                                    }
+                                    className="inline-flex min-h-12 items-center gap-1.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-3.5 py-2 text-xs font-bold text-stone-900 transition-colors hover:bg-[var(--rift-vellum)] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm dark:text-amber-50 dark:hover:bg-[#2a181c] dark:focus-visible:ring-amber-300"
                                 >
-                                    <div
-                                        className={`rounded-lg border p-2.5 transition-colors sm:p-3 ${
-                                            isNextUp
-                                                ? "border-amber-400 bg-amber-50/40 dark:border-amber-500/70 dark:bg-amber-950/20"
-                                                : isCompleted
-                                                  ? "border-emerald-300/80 bg-emerald-50/25 dark:border-emerald-800/60 dark:bg-emerald-950/15"
-                                                  : "border-stone-200 bg-[#fffdf8] dark:border-zinc-800 dark:bg-[#141824]/70"
-                                        }`}
-                                    >
-                                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 font-mono text-[0.7rem] font-bold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
-                                                    Step {index + 1} of{" "}
-                                                    {storyRouteMissions.length}
-                                                </span>
-                                                {isNextUp ? (
-                                                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[0.68rem] font-semibold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/70 dark:text-amber-200">
-                                                        <Sparkles
-                                                            aria-hidden="true"
-                                                            className="h-3 w-3 shrink-0"
-                                                        />
-                                                        Next Story Battle
-                                                    </span>
-                                                ) : null}
-                                                {isCompleted ? (
-                                                    <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[0.68rem] font-semibold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
-                                                        Completed
-                                                    </span>
-                                                ) : null}
-                                            </div>
-                                        </div>
+                                    <ArrowLeft
+                                        aria-hidden="true"
+                                        className="h-4 w-4 shrink-0"
+                                    />
+                                    <span>Prev</span>
+                                </button>
 
-                                        <MissionCard
-                                            mission={mission}
-                                            mode="accordion"
-                                            forceOpen={isFocused}
-                                        />
+                                <div className="text-center">
+                                    <div className="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#8e181d] dark:text-amber-300">
+                                        Focus Step {activeFocusIndex + 1} of{" "}
+                                        {storyRouteMissions.length}
                                     </div>
+                                    <div className="font-display text-sm font-bold text-stone-950 dark:text-amber-50">
+                                        {activeFocusMission.id} ·{" "}
+                                        {activeFocusMission.name}
+                                    </div>
+                                </div>
 
-                                    {checkpoints.map((checkpoint) => {
-                                        const inlineMissions =
-                                            checkpoint.inlineMissionIds
-                                                .map((mid) =>
-                                                    missionsById.get(mid),
-                                                )
-                                                .filter(
-                                                    (m): m is Mission =>
-                                                        Boolean(m),
-                                                );
-                                        const isUrgentCutoff =
-                                            checkpoint.id ===
-                                                "checkpoint-flutegrass-ponr" &&
-                                            isFlutegrassCutoffPending;
-                                        const calloutToneClass =
+                                <button
+                                    type="button"
+                                    onClick={handleCompleteAndAdvance}
+                                    className="inline-flex min-h-12 items-center gap-1.5 rounded-sm border border-emerald-700 bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm dark:border-emerald-500 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                                >
+                                    <CheckCircle2
+                                        aria-hidden="true"
+                                        className="h-4 w-4 shrink-0"
+                                    />
+                                    <span>
+                                        {activeFocusIndex >=
+                                        storyRouteMissions.length - 1
+                                            ? "Complete Final Step"
+                                            : "Complete Step & Advance"}
+                                    </span>
+                                    {activeFocusIndex <
+                                    storyRouteMissions.length - 1 ? (
+                                        <ArrowRight
+                                            aria-hidden="true"
+                                            className="h-4 w-4 shrink-0"
+                                        />
+                                    ) : null}
+                                </button>
+                            </div>
+
+                            {/* Pre-Cutoff Gate guarding entry into the focused mission */}
+                            {gateBeforeActiveFocus ? (
+                                <PreCutoffGateCard
+                                    gate={gateBeforeActiveFocus}
+                                />
+                            ) : null}
+
+                            {/* Isolated Current Story Mission (expanded automatically for couch/phone readability) */}
+                            <div className="rounded-lg border-2 border-amber-500/80 bg-[#fffdf8] p-2.5 sm:p-3 dark:border-amber-500/70 dark:bg-[#141824]/90">
+                                <MissionCard
+                                    key={activeFocusMission.id}
+                                    mission={activeFocusMission}
+                                    mode="accordion"
+                                    forceOpen
+                                />
+                            </div>
+
+                            {/* Live Pre-Cutoff Gate immediately following the focused mission */}
+                            {PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID[
+                                activeFocusMission.id
+                            ] ? (
+                                <PreCutoffGateCard
+                                    gate={
+                                        PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID[
+                                            activeFocusMission.id
+                                        ]!
+                                    }
+                                />
+                            ) : null}
+
+                            {/* Attached Story Checkpoints for the focused mission */}
+                            {(
+                                STORY_CHECKPOINTS_BY_MISSION_ID[
+                                    activeFocusMission.id
+                                ] ?? []
+                            ).map((checkpoint) => {
+                                const inlineMissions =
+                                    checkpoint.inlineMissionIds
+                                        .map((mid) => missionsById.get(mid))
+                                        .filter((m): m is Mission =>
+                                            Boolean(m),
+                                        );
+                                return (
+                                    <aside
+                                        key={checkpoint.id}
+                                        aria-label={checkpoint.title}
+                                        className={`space-y-2.5 rounded-lg border-l-4 border p-3.5 ${
                                             checkpoint.tone === "danger"
-                                                ? `border-rose-400 bg-rose-50/90 dark:border-rose-600/80 dark:bg-rose-950/35${
-                                                      isUrgentCutoff
-                                                          ? " ring-2 ring-rose-500/70 dark:ring-rose-400/70"
-                                                          : ""
-                                                  }`
+                                                ? "border-rose-400 bg-rose-50/90 dark:border-rose-600/80 dark:bg-rose-950/35"
                                                 : checkpoint.tone === "amber"
                                                   ? "border-amber-400 bg-amber-50/85 dark:border-amber-600/70 dark:bg-amber-950/30"
-                                                  : "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700/70 dark:bg-indigo-950/30";
-                                        const badgeToneClass =
-                                            checkpoint.tone === "danger"
-                                                ? "border-rose-500 bg-rose-100 text-rose-950 dark:border-rose-500/80 dark:bg-rose-900/70 dark:text-rose-100"
-                                                : checkpoint.tone === "amber"
-                                                  ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/80 dark:bg-amber-900/70 dark:text-amber-100"
-                                                  : "border-indigo-400 bg-indigo-100 text-indigo-950 dark:border-indigo-500/80 dark:bg-indigo-900/70 dark:text-indigo-100";
+                                                  : "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700/70 dark:bg-indigo-950/30"
+                                        }`}
+                                    >
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="inline-flex items-center gap-1 rounded-full border border-stone-400 bg-white/80 px-2 py-0.5 text-[0.68rem] font-bold uppercase text-stone-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-amber-200">
+                                                {checkpoint.badge}
+                                            </span>
+                                            <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
+                                                {checkpoint.title}
+                                            </h3>
+                                        </div>
+                                        <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
+                                            {checkpoint.summary}
+                                        </p>
+                                        {inlineMissions.length > 0 ? (
+                                            <div className="space-y-2 pt-1">
+                                                {inlineMissions.map(
+                                                    (inlineMission) => (
+                                                        <MissionCard
+                                                            key={
+                                                                inlineMission.id
+                                                            }
+                                                            mission={
+                                                                inlineMission
+                                                            }
+                                                            mode="accordion"
+                                                            forceOpen={
+                                                                inlineMission.id ===
+                                                                    "ME-08" ||
+                                                                inlineMission.id ===
+                                                                    "D4-07"
+                                                            }
+                                                        />
+                                                    ),
+                                                )}
+                                            </div>
+                                        ) : null}
+                                    </aside>
+                                );
+                            })}
 
-                                        return (
-                                            <aside
-                                                key={checkpoint.id}
-                                                id={checkpoint.id}
-                                                ref={(el) => {
-                                                    checkpointRefs.current[
-                                                        checkpoint.id
-                                                    ] = el;
-                                                }}
-                                                aria-label={checkpoint.title}
-                                                className={`ml-2 scroll-mt-24 space-y-2.5 rounded-lg border-l-4 border p-3.5 sm:ml-4 ${calloutToneClass}`}
-                                            >
+                            {/* Thumb-Friendly Bottom Focus Bar */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rift-gold-soft)] pt-3">
+                                <button
+                                    type="button"
+                                    disabled={activeFocusIndex <= 0}
+                                    onClick={() =>
+                                        setFocusStepIndex(
+                                            Math.max(0, activeFocusIndex - 1),
+                                        )
+                                    }
+                                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-4 py-2 text-sm font-bold text-stone-900 transition-colors hover:bg-[var(--rift-vellum)] disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none dark:text-amber-50 dark:hover:bg-[#2a181c]"
+                                >
+                                    <ArrowLeft
+                                        aria-hidden="true"
+                                        className="h-4 w-4 shrink-0"
+                                    />
+                                    <span>Prev Step</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setFocusMode(false)}
+                                    className="inline-flex min-h-12 items-center justify-center rounded-sm border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                >
+                                    Show Full 22-Step Route
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleCompleteAndAdvance}
+                                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-sm border border-emerald-700 bg-emerald-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 sm:flex-none dark:border-emerald-500 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                                >
+                                    <CheckCircle2
+                                        aria-hidden="true"
+                                        className="h-4 w-4 shrink-0"
+                                    />
+                                    <span>
+                                        {activeFocusIndex >=
+                                        storyRouteMissions.length - 1
+                                            ? "Complete Final Step"
+                                            : "Complete Step & Advance"}
+                                    </span>
+                                    {activeFocusIndex <
+                                    storyRouteMissions.length - 1 ? (
+                                        <ArrowRight
+                                            aria-hidden="true"
+                                            className="h-4 w-4 shrink-0"
+                                        />
+                                    ) : null}
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <ol className="space-y-4">
+                            {storyRouteMissions.map((mission, index) => {
+                                const checkpoints =
+                                    STORY_CHECKPOINTS_BY_MISSION_ID[
+                                        mission.id
+                                    ] ?? [];
+                                const postMissionGate =
+                                    PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID[
+                                        mission.id
+                                    ];
+                                const isFocused =
+                                    focusedStoryMissionId === mission.id;
+                                const isNextUp =
+                                    nextUncheckedStoryMission?.id ===
+                                    mission.id;
+                                const isCompleted = Boolean(
+                                    checked[`mission:${mission.id}`],
+                                );
+
+                                return (
+                                    <li
+                                        key={mission.id}
+                                        ref={(el) => {
+                                            storyStepRefs.current[mission.id] =
+                                                el;
+                                        }}
+                                        className="scroll-mt-24 space-y-3"
+                                    >
+                                        <div
+                                            className={`rounded-lg border p-2.5 transition-colors sm:p-3 ${
+                                                isNextUp
+                                                    ? "border-amber-400 bg-amber-50/40 dark:border-amber-500/70 dark:bg-amber-950/20"
+                                                    : isCompleted
+                                                      ? "border-emerald-300/80 bg-emerald-50/25 dark:border-emerald-800/60 dark:bg-emerald-950/15"
+                                                      : "border-stone-200 bg-[#fffdf8] dark:border-zinc-800 dark:bg-[#141824]/70"
+                                            }`}
+                                        >
+                                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span
-                                                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.68rem] font-bold uppercase ${badgeToneClass}`}
-                                                    >
-                                                        {checkpoint.tone ===
-                                                        "danger" ? (
-                                                            <AlertTriangle
+                                                    <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 font-mono text-[0.7rem] font-bold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                                        Step {index + 1} of{" "}
+                                                        {
+                                                            storyRouteMissions.length
+                                                        }
+                                                    </span>
+                                                    {isNextUp ? (
+                                                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[0.68rem] font-semibold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/70 dark:text-amber-200">
+                                                            <Sparkles
                                                                 aria-hidden="true"
                                                                 className="h-3 w-3 shrink-0"
                                                             />
-                                                        ) : (
-                                                            <WingedGrimoireIcon className="h-3.5 w-3.5 shrink-0" />
-                                                        )}
-                                                        {checkpoint.badge}
-                                                    </span>
-                                                    <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
-                                                        {checkpoint.title}
-                                                    </h3>
+                                                            Next Story Battle
+                                                        </span>
+                                                    ) : null}
+                                                    {isCompleted ? (
+                                                        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[0.68rem] font-semibold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                                                            Completed
+                                                        </span>
+                                                    ) : null}
                                                 </div>
-                                                <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
-                                                    {checkpoint.summary}
-                                                </p>
-                                                {inlineMissions.length > 0 ? (
-                                                    <div className="space-y-2 pt-1">
-                                                        {inlineMissions.map(
-                                                            (inlineMission) => (
-                                                                <MissionCard
-                                                                    key={
-                                                                        inlineMission.id
-                                                                    }
-                                                                    mission={
-                                                                        inlineMission
-                                                                    }
-                                                                    mode="accordion"
-                                                                    forceOpen={
-                                                                        focusedStoryMissionId ===
-                                                                        inlineMission.id
-                                                                    }
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setFocusStepIndex(
+                                                            index,
+                                                        );
+                                                        setFocusMode(true);
+                                                    }}
+                                                    className="inline-flex min-h-8 items-center gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-[#7f1519] transition-colors hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-[#2d1a1e]"
+                                                >
+                                                    <Focus
+                                                        aria-hidden="true"
+                                                        className="h-3 w-3 shrink-0"
+                                                    />
+                                                    <span>Focus Step</span>
+                                                </button>
+                                            </div>
+
+                                            <MissionCard
+                                                mission={mission}
+                                                mode="accordion"
+                                                forceOpen={isFocused}
+                                            />
+                                        </div>
+
+                                        {postMissionGate ? (
+                                            <PreCutoffGateCard
+                                                gate={postMissionGate}
+                                            />
+                                        ) : null}
+
+                                        {checkpoints.map((checkpoint) => {
+                                            const inlineMissions =
+                                                checkpoint.inlineMissionIds
+                                                    .map((mid) =>
+                                                        missionsById.get(mid),
+                                                    )
+                                                    .filter(
+                                                        (m): m is Mission =>
+                                                            Boolean(m),
+                                                    );
+                                            const isUrgentCutoff =
+                                                checkpoint.id ===
+                                                    "checkpoint-flutegrass-ponr" &&
+                                                isFlutegrassCutoffPending;
+                                            const calloutToneClass =
+                                                checkpoint.tone === "danger"
+                                                    ? `border-rose-400 bg-rose-50/90 dark:border-rose-600/80 dark:bg-rose-950/35${
+                                                          isUrgentCutoff
+                                                              ? " ring-2 ring-rose-500/70 dark:ring-rose-400/70"
+                                                              : ""
+                                                      }`
+                                                    : checkpoint.tone ===
+                                                        "amber"
+                                                      ? "border-amber-400 bg-amber-50/85 dark:border-amber-600/70 dark:bg-amber-950/30"
+                                                      : "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700/70 dark:bg-indigo-950/30";
+                                            const badgeToneClass =
+                                                checkpoint.tone === "danger"
+                                                    ? "border-rose-500 bg-rose-100 text-rose-950 dark:border-rose-500/80 dark:bg-rose-900/70 dark:text-rose-100"
+                                                    : checkpoint.tone ===
+                                                        "amber"
+                                                      ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/80 dark:bg-amber-900/70 dark:text-amber-100"
+                                                      : "border-indigo-400 bg-indigo-100 text-indigo-950 dark:border-indigo-500/80 dark:bg-indigo-900/70 dark:text-indigo-100";
+
+                                            return (
+                                                <aside
+                                                    key={checkpoint.id}
+                                                    id={checkpoint.id}
+                                                    ref={(el) => {
+                                                        checkpointRefs.current[
+                                                            checkpoint.id
+                                                        ] = el;
+                                                    }}
+                                                    aria-label={
+                                                        checkpoint.title
+                                                    }
+                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-lg border-l-4 border p-3.5 sm:ml-4 ${calloutToneClass}`}
+                                                >
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span
+                                                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.68rem] font-bold uppercase ${badgeToneClass}`}
+                                                        >
+                                                            {checkpoint.tone ===
+                                                            "danger" ? (
+                                                                <AlertTriangle
+                                                                    aria-hidden="true"
+                                                                    className="h-3 w-3 shrink-0"
                                                                 />
-                                                            ),
-                                                        )}
+                                                            ) : (
+                                                                <WingedGrimoireIcon className="h-3.5 w-3.5 shrink-0" />
+                                                            )}
+                                                            {checkpoint.badge}
+                                                        </span>
+                                                        <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
+                                                            {checkpoint.title}
+                                                        </h3>
                                                     </div>
-                                                ) : null}
-                                            </aside>
-                                        );
-                                    })}
-                                </li>
-                            );
-                        })}
-                    </ol>
+                                                    <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
+                                                        {checkpoint.summary}
+                                                    </p>
+                                                    {inlineMissions.length >
+                                                    0 ? (
+                                                        <div className="space-y-2 pt-1">
+                                                            {inlineMissions.map(
+                                                                (
+                                                                    inlineMission,
+                                                                ) => (
+                                                                    <MissionCard
+                                                                        key={
+                                                                            inlineMission.id
+                                                                        }
+                                                                        mission={
+                                                                            inlineMission
+                                                                        }
+                                                                        mode="accordion"
+                                                                        forceOpen={
+                                                                            focusedStoryMissionId ===
+                                                                            inlineMission.id
+                                                                        }
+                                                                    />
+                                                                ),
+                                                            )}
+                                                        </div>
+                                                    ) : null}
+                                                </aside>
+                                            );
+                                        })}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    )}
                 </div>
             ) : (
                 <>

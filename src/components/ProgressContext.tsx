@@ -19,11 +19,15 @@ import {
     MAX_PREFERENCE_KEYS,
     mergePreferences,
     parseCloudV2Doc,
+    persistCloudAdoption,
     reconcileChecked3Way,
     resolveSyncBaseline,
     sameChecked,
     sanitizeCheckedMap,
     sanitizePreferencesMap,
+    STORAGE_KEY_CHECKED,
+    STORAGE_KEY_PREFERENCES,
+    STORAGE_KEY_SYNC_BASELINE,
     type CheckedMap,
     type CloudProgress,
     type PreferenceMaps,
@@ -108,9 +112,6 @@ const ProgressContext = createContext<ProgressContextValue | undefined>(
     undefined,
 );
 
-const STORAGE_KEY_CHECKED = "ffta2Guide.checked";
-const STORAGE_KEY_PREFERENCES = "ffta2Guide.preferences.v1";
-const STORAGE_KEY_SYNC_BASELINE = "ffta2Guide.syncBaseline.v1";
 const LEGACY_CHECKLIST_PREFERENCES_KEY =
     "ffta2-guide:checklist-preferences:v1";
 const LEGACY_WIDE_LAYOUT_KEY = "ffta2-guide:wide-layout";
@@ -555,15 +556,23 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
             lastSyncedSnapshotRef.current = cloud;
             setCloudConflict(null);
             setSyncError(null);
-            applyLocalChecked(next.checked);
-            applyLocalPreferences({
-                preferences: next.preferences,
-                preferenceUpdatedAt: next.preferenceUpdatedAt,
-            });
-            writeStoredJson(STORAGE_KEY_SYNC_BASELINE, {
-                uid,
-                checked: cloud.checked,
-            });
+            applyLocalChecked(next.checked, false);
+            applyLocalPreferences(
+                {
+                    preferences: next.preferences,
+                    preferenceUpdatedAt: next.preferenceUpdatedAt,
+                },
+                false,
+            );
+            let browserStorage: Storage | null = null;
+            if (typeof window !== "undefined") {
+                try {
+                    browserStorage = window.localStorage;
+                } catch {
+                    browserStorage = null;
+                }
+            }
+            persistCloudAdoption(browserStorage, uid, cloud, next);
             if (sameProgressSnapshot(cloud, next)) {
                 setSyncStatus("saved");
             } else if (writeImmediately) {

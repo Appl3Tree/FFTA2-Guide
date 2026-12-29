@@ -649,6 +649,50 @@
     background-color: var(--rift-paper);
   }
 
+  /* Compact Mid-Combat Story Boss / Scion Quick-Card plate */
+  .grimoire-quickcard {
+    border: 1.5px solid var(--rift-crimson);
+    background-color: var(--rift-vellum);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 252, 245, 0.85) 0%,
+      rgba(247, 238, 219, 0.92) 100%
+    );
+    box-shadow:
+      inset 0 0 0 2px var(--rift-paper),
+      inset 0 0 0 3px var(--rift-gold-soft);
+  }
+
+  .dark .grimoire-quickcard {
+    border-color: rgba(224, 77, 70, 0.72);
+    background-color: #231417;
+    background-image: linear-gradient(
+      180deg,
+      rgba(44, 23, 27, 0.95) 0%,
+      rgba(28, 16, 19, 0.98) 100%
+    );
+    box-shadow:
+      inset 0 0 0 2px #140c0e,
+      inset 0 0 0 3px var(--rift-gold-soft);
+  }
+
+  /* Companion Playstyle & Focus Mode vellum strip */
+  .grimoire-companion-strip {
+    border: 1.5px solid var(--rift-gold);
+    background-color: var(--rift-vellum);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 252, 245, 0.7),
+      inset 0 -2px 0 var(--rift-crimson-soft);
+  }
+
+  .dark .grimoire-companion-strip {
+    border-color: rgba(228, 172, 70, 0.52);
+    background-color: #221417;
+    box-shadow:
+      inset 0 1px 0 rgba(253, 224, 138, 0.14),
+      inset 0 -2px 0 var(--rift-crimson-soft);
+  }
+
   /* Squared ledger progress gauge (single source of truth, no conflicting ring) */
   .ffta2-progress {
     display: block;

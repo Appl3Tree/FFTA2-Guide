@@ -5,6 +5,7 @@ import { Panel } from "../ui/Panel";
 import { PanelProgress } from "../ui/PanelProgress";
 import { MissionTabs } from "./MissionTabs";
 import { useChecklistPreferences } from "../ChecklistPreferencesContext";
+import { useCompanion } from "../CompanionContext";
 
 const QUEST_REPORT_MISSIONS = ALL_MISSIONS.filter(
     (mission) => mission.arc !== "EX" && mission.arc !== "ME",
@@ -16,6 +17,7 @@ const OTHER_MISSIONS = ALL_MISSIONS.filter(
 export function MissionsPanel() {
     const { checked } = useCheckedProgress();
     const { isChecklistEnabled, isScopeEnabled } = useChecklistPreferences();
+    const { playstyle, completion } = useCompanion();
     const trackingEnabled = isChecklistEnabled("missions");
     const questReportEnabled = isScopeEnabled("missions", "quest-report");
     const otherMissionsEnabled = isScopeEnabled("missions", "other-missions");
@@ -52,22 +54,55 @@ export function MissionsPanel() {
             collapsible={false}
             headerAddon={trackingEnabled && hasTrackedMissions ? (
                 <div className="grid gap-2.5">
-                    {trackedQuestReportMissions.length > 0 ? (
+                    {playstyle === "story" ? (
                         <PanelProgress
-                            completed={completedQuestReportMissions}
-                            label="Quest Report"
-                            tone="violet"
-                            total={trackedQuestReportMissions.length}
-                        />
-                    ) : null}
-                    {trackedOtherMissions.length > 0 ? (
-                        <PanelProgress
-                            completed={completedOtherMissions}
-                            label="Other missions & map events"
+                            completed={completion.storyMissionsCompleted}
+                            label="Story & Permanent Cutoffs"
+                            meta="22 Story + ME-08 & D4-07"
                             tone="amber"
-                            total={trackedOtherMissions.length}
+                            total={completion.storyMissionsTotal}
                         />
-                    ) : null}
+                    ) : playstyle === "platinum" ? (
+                        <>
+                            <PanelProgress
+                                completed={completion.storyMissionsCompleted}
+                                label="Story & Permanent Cutoffs"
+                                tone="amber"
+                                total={completion.storyMissionsTotal}
+                            />
+                            <PanelProgress
+                                completed={completion.retroCompleted}
+                                label="RetroAchievements (185)"
+                                tone="violet"
+                                total={completion.retroTotal}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            {trackedQuestReportMissions.length > 0 ? (
+                                <PanelProgress
+                                    completed={completedQuestReportMissions}
+                                    label="Quest Report"
+                                    tone="violet"
+                                    total={trackedQuestReportMissions.length}
+                                />
+                            ) : null}
+                            {trackedOtherMissions.length > 0 ? (
+                                <PanelProgress
+                                    completed={completedOtherMissions}
+                                    label="Other missions & map events"
+                                    tone="amber"
+                                    total={trackedOtherMissions.length}
+                                />
+                            ) : null}
+                            <PanelProgress
+                                completed={completion.pickupsCompleted}
+                                label="Local Route Pickups (True 100%)"
+                                tone="cyan"
+                                total={completion.pickupsTotal}
+                            />
+                        </>
+                    )}
                 </div>
             ) : undefined}
         >

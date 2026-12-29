@@ -20,6 +20,15 @@ import {
     InlineJobRequirementDossiers,
     InlineRewardItemDossiers,
 } from "./InlineMissionDossiers";
+import {
+    BossQuickCardSection,
+    InlineStoryShopSection,
+} from "./CompanionMissionWidgets";
+import {
+    getMissionRecoveryMeta,
+    getRetroRecoveryMeta,
+} from "../../data/companionData";
+import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
 
 const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
@@ -231,6 +240,7 @@ export const MissionCard = React.memo(function MissionCard({
     const isMissionChecked = !!checked[missionKey];
     const isFinaleSpoilerGated =
         (id === "EX-01" || id === "EX-02") && !isMissionChecked;
+    const missionRecovery = getMissionRecoveryMeta(id, mission.missable);
 
     const headerSummary = (
         <div className="min-w-0 flex-1">
@@ -249,6 +259,13 @@ export const MissionCard = React.memo(function MissionCard({
                         />
                         Missable
                     </span>
+                ) : null}
+                {missionRecovery ? (
+                    <RecoveryStatusBadge
+                        status={missionRecovery.status}
+                        title={missionRecovery.method}
+                        compact
+                    />
                 ) : null}
                 {isFinaleSpoilerGated ? (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-800 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
@@ -749,6 +766,20 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                             Missable
                                         </span>
                                     )}
+                                    {(() => {
+                                        const retroRecovery =
+                                            getRetroRecoveryMeta(
+                                                ach.id,
+                                                ach.missable,
+                                            );
+                                        return retroRecovery ? (
+                                            <RecoveryStatusBadge
+                                                status={retroRecovery.status}
+                                                title={retroRecovery.method}
+                                                compact
+                                            />
+                                        ) : null;
+                                    })()}
                                 </div>
                                 <div className="text-[0.7rem] text-stone-700 dark:text-zinc-300 sm:text-xs">
                                     {ach.description}
@@ -986,6 +1017,9 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         ) : null}
                     </section>
 
+                    <BossQuickCardSection missionId={id} spoilerMasked />
+                    <InlineStoryShopSection missionId={id} />
+
                     <div className="grid grid-cols-1 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800 md:grid-cols-2 md:divide-x md:divide-y-0">
                         {questBasicsSection}
                         {contractSection}
@@ -1017,6 +1051,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         </summary>
                         {spoilerOpen ? (
                             <div className="space-y-4 border-t border-stone-200 px-3.5 pb-4 pt-3 dark:border-zinc-800">
+                                <BossQuickCardSection missionId={id} />
                                 {description && (
                                     <section className="border-l-2 border-stone-400 pl-3 dark:border-zinc-700">
                                         <h4 className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
@@ -1050,6 +1085,12 @@ const MissionCardBody = React.memo(function MissionCardBody({
                 </>
             ) : (
                 <>
+                    {/* Compact Mid-Combat Boss / Scion Quick-Card */}
+                    <BossQuickCardSection missionId={id} />
+
+                    {/* Inline Story-Arc Bazaar / Town Shop / Regional Auction Unlocks */}
+                    <InlineStoryShopSection missionId={id} />
+
                     {/* Request text */}
                     {description && (
                         <section className="border-l-2 border-stone-400 pl-3 dark:border-zinc-700">

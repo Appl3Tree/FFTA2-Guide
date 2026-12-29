@@ -10,6 +10,8 @@ import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
 import { PanelProgress } from "../ui/PanelProgress";
 import { useChecklistPreferences } from "../ChecklistPreferencesContext";
 import { globalRetroScopeId, scopeSlug } from "../../data/checklistScopeIds";
+import { getRetroRecoveryMeta } from "../../data/companionData";
+import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
 
 const DEFAULT_OPEN_CATEGORIES: Record<string, boolean> = {};
 
@@ -330,7 +332,7 @@ export function RetroAchievementsPanels() {
                                                     />
                                                     ) : null}
                                                     <div>
-                                                        <div className="flex flex-wrap items-center gap-1">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
                                                             <span className="font-medium">
                                                                 {ach.name}
                                                             </span>
@@ -339,6 +341,24 @@ export function RetroAchievementsPanels() {
                                                                     Missable
                                                                 </span>
                                                             )}
+                                                            {(() => {
+                                                                const recovery =
+                                                                    getRetroRecoveryMeta(
+                                                                        ach.id,
+                                                                        isMissable,
+                                                                    );
+                                                                return recovery ? (
+                                                                    <RecoveryStatusBadge
+                                                                        status={
+                                                                            recovery.status
+                                                                        }
+                                                                        title={
+                                                                            recovery.method
+                                                                        }
+                                                                        compact
+                                                                    />
+                                                                ) : null;
+                                                            })()}
                                                         </div>
                                                         <p className="text-[0.7rem] text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             {maskFinaleBossNames(

@@ -3,6 +3,10 @@ export const MAX_PLAYTHROUGH_NOTES_LENGTH = 4000;
 export const MAX_PREFERENCE_STRING_LENGTH = 4000;
 export const MAX_PREFERENCE_KEYS = 200;
 
+export const STORAGE_KEY_CHECKED = "ffta2Guide.checked";
+export const STORAGE_KEY_PREFERENCES = "ffta2Guide.preferences.v1";
+export const STORAGE_KEY_SYNC_BASELINE = "ffta2Guide.syncBaseline.v1";
+
 export type CheckedMap = Record<string, boolean>;
 export type PreferenceMaps = {
     preferences: Record<string, unknown>;
@@ -309,4 +313,35 @@ export function mergePreferences(
         }
     }
     return capPreferenceMaps(cloud);
+}
+
+/**
+ * Persists an adopted v2 cloud progress snapshot to the three cloud-synced
+ * localStorage keys only (`ffta2Guide.checked`, `ffta2Guide.preferences.v1`,
+ * `ffta2Guide.syncBaseline.v1`). Deliberately never touches local-only keys
+ * such as `ff-guides:companion:ffta2`.
+ */
+export function persistCloudAdoption(
+    storage: Pick<Storage, "setItem"> | null | undefined,
+    uid: string,
+    cloud: CloudProgress,
+    next: CloudProgress,
+) {
+    if (!storage) return;
+    try {
+        storage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(next.checked));
+        storage.setItem(
+            STORAGE_KEY_PREFERENCES,
+            JSON.stringify({
+                values: next.preferences,
+                updatedAt: next.preferenceUpdatedAt,
+            }),
+        );
+        storage.setItem(
+            STORAGE_KEY_SYNC_BASELINE,
+            JSON.stringify({ uid, checked: cloud.checked }),
+        );
+    } catch {
+        // Local persistence is best-effort; cloud sync still retains the state.
+    }
 }

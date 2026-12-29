@@ -16,7 +16,7 @@ export default tseslint.config(
             "no-empty": ["error", { allowEmptyCatch: true }],
             "react-refresh/only-export-components": ["error", {
                 allowConstantExport: true,
-                allowExportNames: ["useProgress", "useCheckedProgress", "useGuidePreference", "useChecklistPreferences", "initTheme"],
+                allowExportNames: ["useProgress", "useCheckedProgress", "useGuidePreference", "useChecklistPreferences", "useCompanion", "initTheme"],
             }],
             "@typescript-eslint/no-explicit-any": "warn",
             "@typescript-eslint/no-unused-vars": ["error", {

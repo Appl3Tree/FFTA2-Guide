@@ -24,6 +24,8 @@ import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
 import { Panel } from "../ui/Panel";
 import { PanelProgress } from "../ui/PanelProgress";
 import { RepeatCraftBadge } from "../ui/RepeatCraftBadge";
+import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
+import { getBazaarRecoveryMeta } from "../../data/companionData";
 import { getAbilityTeachingLabel } from "../../utils/abilityPresentation";
 import { buildEquipmentStatEntries } from "../../utils/equipmentStats";
 import { lookupLootSource } from "../../utils/missionDossierLookup";
@@ -1037,6 +1039,23 @@ export default function BazaarPanel() {
                                                                         {recipe.repeatCraft ? (
                                                                             <RepeatCraftBadge />
                                                                         ) : null}
+                                                                        {(() => {
+                                                                            const recovery =
+                                                                                getBazaarRecoveryMeta(
+                                                                                    recipe.id,
+                                                                                );
+                                                                            return recovery ? (
+                                                                                <RecoveryStatusBadge
+                                                                                    status={
+                                                                                        recovery.status
+                                                                                    }
+                                                                                    title={
+                                                                                        recovery.method
+                                                                                    }
+                                                                                    compact
+                                                                                />
+                                                                            ) : null;
+                                                                        })()}
                                                                     </span>
                                                                     {subtypeLabel ? (
                                                                         <span className="mt-1 block text-[0.7rem] text-stone-600 dark:text-zinc-400">
