@@ -240,7 +240,7 @@ export function Panel({
                                 aria-describedby={subtitleId}
                                 aria-expanded={open}
                                 aria-labelledby={titleId}
-                                className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:focus-visible:ring-amber-300"
+                                className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 dark:focus-visible:ring-amber-300"
                             />
                         </>
                     ) : null}
@@ -250,9 +250,9 @@ export function Panel({
                     <div
                         id={contentId}
                         hidden={!open}
-                        className="grimoire-panel-body bg-[#fffdf8] dark:bg-[#0e111a]/75"
+                        className="grimoire-panel-body bg-[#fffcf5] dark:bg-[#160e10]/85"
                     >
-                        <div className="space-y-4 p-4 text-sm text-stone-800 sm:p-5 dark:text-zinc-100">
+                        <div className="space-y-4 p-4 text-sm text-stone-800 sm:p-5 dark:text-stone-100">
                             {children}
                         </div>
                     </div>

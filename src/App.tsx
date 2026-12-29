@@ -1,7 +1,6 @@
 import React from "react";
 import {
     AlertCircle,
-    BookOpen,
     CheckCircle2,
     Cloud,
     Coffee,
@@ -15,15 +14,9 @@ import {
     Mail,
     Maximize2,
     Minimize2,
-    Package,
     RefreshCw,
-    ScrollText,
     Search,
     Settings,
-    Shield,
-    Skull,
-    Sparkles,
-    Trophy,
 } from "lucide-react";
 import {
     ProgressProvider,
@@ -33,6 +26,18 @@ import {
     type SyncConflictChoice,
 } from "./components/ProgressContext";
 import { ChecklistPreferencesProvider } from "./components/ChecklistPreferencesContext";
+import { FolioCornerFlourish, GameEmblem } from "./components/ui/GameEmblem";
+import {
+    AuctionGavelCoinIcon,
+    BazaarAnvilPouchIcon,
+    ClanPrivilegeCrownIcon,
+    CrimsonQuillCursor,
+    JyllandCompassIcon,
+    PubNoticeBoardIcon,
+    RiftTrophySealIcon,
+    ScionCrystalSealIcon,
+    WingedGrimoireIcon,
+} from "./components/ui/GameIcons";
 import { ThemeToggle } from "./components/ui/ThemeToggle";
 import { MAX_CHECKED_KEYS } from "./lib/progressSync";
 
@@ -119,7 +124,7 @@ const APP_VIEWS: Array<{
         title: "Plan your playthrough",
         description:
             "Core systems, early decisions, Auctions, Brightmoon Tor, and practical answers for a new or returning run.",
-        icon: BookOpen,
+        icon: WingedGrimoireIcon,
     },
     {
         id: "missions",
@@ -127,7 +132,7 @@ const APP_VIEWS: Array<{
         title: "Mission planning",
         description:
             "Follow all 300 Quest Report missions and 47 EX/ME events with inline enemy, reward, Bazaar, and job dossiers.",
-        icon: ScrollText,
+        icon: PubNoticeBoardIcon,
     },
     {
         id: "codex",
@@ -135,7 +140,7 @@ const APP_VIEWS: Array<{
         title: "Bestiary, Scions, Auctions & Brightmoon Tor",
         description:
             "Look up all 97 monsters and named bosses, all 13 Scions, 6 Auction House regions + 11 records, and the 3 Brightmoon Tor towers.",
-        icon: Skull,
+        icon: JyllandCompassIcon,
     },
     {
         id: "clan",
@@ -143,7 +148,7 @@ const APP_VIEWS: Array<{
         title: "Clan development",
         description:
             "Plan Trial title clears, privilege upgrades, and non-stacking discount tradeoffs.",
-        icon: Shield,
+        icon: ClanPrivilegeCrownIcon,
     },
     {
         id: "collection",
@@ -151,7 +156,7 @@ const APP_VIEWS: Array<{
         title: "Collection and crafting",
         description:
             "Connect all 355 Bazaar recipes to the 404 equipment pieces, exact immunities, stats, and abilities they unlock.",
-        icon: Package,
+        icon: BazaarAnvilPouchIcon,
     },
     {
         id: "abilities",
@@ -159,7 +164,7 @@ const APP_VIEWS: Array<{
         title: "Jobs and ability mastery",
         description:
             "Explore all 56 playable jobs, Blue Magick learning rules, and separate mastery lists for named recruits.",
-        icon: Sparkles,
+        icon: ScionCrystalSealIcon,
     },
     {
         id: "challenges",
@@ -167,7 +172,34 @@ const APP_VIEWS: Array<{
         title: "Challenge progress",
         description:
             "Track all 185 RetroAchievements, mission challenges, and missable conditions.",
-        icon: Trophy,
+        icon: RiftTrophySealIcon,
+    },
+];
+
+const JYLLAND_LEDGER_HIGHLIGHTS: ReadonlyArray<{
+    label: string;
+    value: string;
+    icon: React.ComponentType<{ className?: string }>;
+}> = [
+    {
+        label: "Quest Pub & Events",
+        value: "300 Quests · 47 EX/ME",
+        icon: PubNoticeBoardIcon,
+    },
+    {
+        label: "Bazaar & Armory",
+        value: "355 Bazaar · 404 Gear",
+        icon: BazaarAnvilPouchIcon,
+    },
+    {
+        label: "Auctions & Towers",
+        value: "6 Regions · 3 Tor Spires",
+        icon: AuctionGavelCoinIcon,
+    },
+    {
+        label: "Jobs, Scions & Lore",
+        value: "56 Jobs · 13 Scions · 97 Foes",
+        icon: ScionCrystalSealIcon,
     },
 ];
 
@@ -205,7 +237,7 @@ class GuideErrorBoundary extends React.Component<
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#9e1b20] px-4 py-2 text-sm font-semibold text-white hover:bg-[#821519] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                         Reload guide
                     </button>
@@ -351,93 +383,56 @@ function AppInner() {
         : "w-full max-w-6xl px-2 sm:px-6 lg:px-8 py-4 sm:py-8";
 
     return (
-        <div className="flex min-h-screen flex-col items-center text-stone-900 transition-colors dark:text-zinc-100">
+        <div className="flex min-h-screen flex-col items-center text-[#241612] transition-colors dark:text-[#f7efe4]">
             <a
                 href="#guide-main"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-indigo-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#9e1b20] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
             >
                 Skip to guide content
             </a>
 
             <main id="guide-main" className={mainClassName}>
                 <div className="grimoire-folio">
-                    {/* Top Rift Grimoire banner — NO overflow-hidden so tooltips never clip */}
-                    <header
-                        role="banner"
-                        className="grimoire-banner text-white"
-                    >
+                    {/* Top Nintendo DS Jylland Skyband + Open Dual-Column Folio Title Stage — NO overflow-hidden so tooltips never clip */}
+                    <header role="banner">
                         <div className="grimoire-banner-filigree w-full" aria-hidden="true" />
-                        <div className="relative flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-start lg:justify-between">
-                            <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                                <svg
-                                    viewBox="0 0 64 64"
-                                    aria-hidden="true"
-                                    className="mt-1 hidden h-12 w-12 shrink-0 sm:block"
-                                >
-                                    <polygon
-                                        points="32,3 61,32 32,61 3,32"
-                                        fill="none"
-                                        stroke="#f5c55b"
-                                        strokeWidth="1.6"
-                                    />
-                                    <polygon
-                                        points="32,10 54,32 32,54 10,32"
-                                        fill="#111630"
-                                        stroke="#818cf8"
-                                        strokeWidth="1.2"
-                                    />
-                                    <rect
-                                        x="22"
-                                        y="20"
-                                        width="20"
-                                        height="24"
-                                        fill="none"
-                                        stroke="#fde68a"
-                                        strokeWidth="1.5"
-                                    />
-                                    <polygon
-                                        points="32,24 37,32 32,40 27,32"
-                                        fill="#38bdf8"
-                                    />
-                                </svg>
-                                <div className="min-w-0">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <a
-                                            href="https://appl3tree.github.io/FF-Guides/"
-                                            className="grimoire-hub-link inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+
+                        {/* Sky-Cerulean DS Header Skyband (Light) / Nocturnal Mahogany-Crimson Twilight Band (Dark) */}
+                        <div className="grimoire-skyband px-3.5 py-2 text-white sm:px-5 sm:py-2.5">
+                            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <a
+                                        href="https://appl3tree.github.io/FF-Guides/"
+                                        className="grimoire-hub-link inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                    >
+                                        <span aria-hidden="true" className="text-amber-200">
+                                            ←
+                                        </span>
+                                        <span>All Guides</span>
+                                    </a>
+                                    <p className="inline-flex min-w-0 items-center gap-2 font-mono text-[0.68rem] font-medium uppercase tracking-[0.12em] text-amber-100">
+                                        <span
+                                            aria-hidden="true"
+                                            className="grimoire-seal h-2.5 w-2.5 shrink-0"
                                         >
-                                            <span aria-hidden="true" className="text-amber-300">
-                                                ←
+                                            <span className="grimoire-seal-core bg-[#c6282d] dark:bg-amber-300" />
+                                        </span>
+                                        <span>
+                                            Jylland Chronicle
+                                            <span className="hidden xl:inline">
+                                                {" "}· DS 100% Companion
                                             </span>
-                                            <span>All Guides</span>
-                                        </a>
-                                        <p className="inline-flex items-center gap-2 font-mono text-[0.7rem] font-medium uppercase tracking-[0.16em] text-amber-200">
-                                            <span
-                                                aria-hidden="true"
-                                                className="grimoire-seal h-2.5 w-2.5 shrink-0"
-                                            >
-                                                <span className="grimoire-seal-core bg-amber-300" />
-                                            </span>
-                                            <span>Grimoire of the Rift · Jylland 100% Companion</span>
-                                        </p>
-                                    </div>
-                                    <h1 className="mt-2 font-display text-2xl font-bold tracking-wide text-amber-50 sm:text-3xl">
-                                        FFTA2 Progression &amp; Completion Guide
-                                    </h1>
-                                    <p className="mt-1.5 max-w-2xl font-serif text-sm leading-relaxed text-indigo-100">
-                                        300 Quest Report missions · 47 EX/ME events · Bestiary &amp; Scions ·
-                                        Bazaar &amp; Gear · Jobs &amp; Blue Magick · Brightmoon Tor · 185 RetroAchievements
+                                        </span>
                                     </p>
                                 </div>
-                            </div>
-                            <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
-                                <AuthSyncControl />
-                                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+
+                                <div className="flex flex-wrap items-center gap-1.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
+                                    <AuthSyncControl />
                                     <ThemeToggle />
                                     <button
                                         type="button"
                                         onClick={() => setBackupOpen(true)}
-                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={backupOpen}
                                         aria-label="Open progress backup and restore"
@@ -448,7 +443,7 @@ function AppInner() {
                                     <button
                                         type="button"
                                         onClick={() => setSettingsOpen(true)}
-                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={settingsOpen}
                                         aria-label="Open checklist settings"
@@ -459,7 +454,7 @@ function AppInner() {
                                     <button
                                         type="button"
                                         onClick={() => setWideLayout((prev) => !prev)}
-                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-pressed={wideLayout}
                                         aria-label={
                                             wideLayout
@@ -472,18 +467,70 @@ function AppInner() {
                                         ) : (
                                             <Maximize2 className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         )}
-                                        <span>{wideLayout ? "Default width" : "Full width"}</span>
+                                        <span>{wideLayout ? "Default" : "Full width"}</span>
                                     </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Open Dual-Column Jylland Folio Stage with Illuminated Gold-Scroll Corner Flourishes */}
+                        <div className="grimoire-folio-stage relative px-4 py-3.5 sm:px-7 sm:py-4">
+                            <FolioCornerFlourish corner="tl" />
+                            <FolioCornerFlourish corner="tr" />
+                            <FolioCornerFlourish corner="bl" />
+                            <FolioCornerFlourish corner="br" />
+
+                            <div className="relative z-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1.04fr)] lg:gap-0">
+                                {/* Left Folio Page: Overlapping Winged Grimoire & FINAL FANTASY TACTICS A2 Title Emblem */}
+                                <div className="min-w-0 lg:pr-5">
+                                    <GameEmblem />
+                                </div>
+
+                                {/* Right Folio Page: DS-Inspired Crimson-Framed Jylland Clan Chronicle Dossier */}
+                                <div className="grimoire-folio-gutter min-w-0 lg:pl-5">
+                                    <div className="grimoire-clan-plate p-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rift-gold-soft)] pb-2">
+                                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-display text-xs font-bold uppercase tracking-[0.12em] text-[#8e181d] dark:text-[#f7cd74]">
+                                                <ClanPrivilegeCrownIcon className="h-3.5 w-3.5 shrink-0" />
+                                                <span>Clan Chronicle</span>
+                                            </span>
+                                            <span className="shrink-0 whitespace-nowrap rounded-sm border border-[var(--rift-crimson-soft)] bg-[var(--rift-vellum)] px-1.5 py-0.5 font-mono text-[0.64rem] font-semibold uppercase tracking-wider text-[#7f1519] dark:text-amber-200">
+                                                185 RetroAchievements
+                                            </span>
+                                        </div>
+                                        <dl className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                            {JYLLAND_LEDGER_HIGHLIGHTS.map((entry) => {
+                                                const EntryIcon = entry.icon;
+                                                return (
+                                                    <div
+                                                        key={entry.label}
+                                                        className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/80 px-2 py-1.5"
+                                                    >
+                                                        <EntryIcon className="h-4 w-4 shrink-0 text-[#9a1b20] dark:text-[#f5c55b]" />
+                                                        <div className="min-w-0">
+                                                            <dt className="font-mono text-[0.6rem] font-semibold uppercase tracking-wider text-stone-700 dark:text-amber-200/80">
+                                                                {entry.label}
+                                                            </dt>
+                                                            <dd className="font-serif text-[0.74rem] font-semibold leading-snug text-[#241612] dark:text-[#fff6e5]">
+                                                                {entry.value}
+                                                            </dd>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </dl>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </header>
 
+                    {/* Crimson-Seal Hanging Bookmark Ribbon Tab Rail */}
                     <nav
                         aria-label="Primary guide sections"
                         className="grimoire-index sticky top-0 z-30 flex backdrop-blur"
                     >
-                        <div className="grid min-w-0 flex-1 auto-cols-[minmax(6.75rem,1fr)] grid-flow-col divide-x divide-amber-800/15 overflow-x-auto lg:grid-flow-row lg:grid-cols-7 dark:divide-indigo-400/15">
+                        <div className="flex min-w-0 flex-1 divide-x divide-amber-800/15 overflow-x-auto lg:overflow-visible dark:divide-amber-400/15">
                             {APP_VIEWS.map((view) => {
                                 const Icon = view.icon;
                                 const selected = activeView === view.id;
@@ -497,21 +544,23 @@ function AppInner() {
                                             navPointerScrollRef.current = window.scrollY;
                                         }}
                                         onClick={() => selectView(view.id)}
-                                        className={`flex min-h-14 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 lg:px-2.5 lg:text-xs xl:text-sm dark:focus-visible:ring-amber-300 ${
+                                        className={`flex min-h-14 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 lg:flex-1 lg:basis-auto lg:gap-1 lg:px-2 lg:text-[0.75rem] xl:gap-1.5 xl:px-2.5 xl:text-[0.8125rem] dark:focus-visible:ring-amber-300 ${
                                             selected
-                                                ? "border-amber-700 bg-[#fffdf8] text-indigo-950 dark:border-amber-400 dark:bg-[#192035] dark:text-amber-100"
-                                                : "border-transparent text-stone-800 hover:bg-amber-900/10 hover:text-stone-950 dark:text-zinc-300 dark:hover:bg-indigo-950/70 dark:hover:text-amber-50"
+                                                ? "grimoire-ribbon-tab-active"
+                                                : "grimoire-ribbon-tab"
                                         }`}
                                     >
+                                        {selected ? (
+                                            <CrimsonQuillCursor className="grimoire-quill-active h-3.5 w-3.5 shrink-0 text-amber-200 xl:h-4 xl:w-4" />
+                                        ) : null}
                                         <Icon
                                             className={`h-4 w-4 shrink-0 ${
                                                 selected
-                                                    ? "text-amber-700 dark:text-amber-300"
-                                                    : "text-indigo-800/80 dark:text-indigo-300/80"
+                                                    ? "text-amber-200"
+                                                    : "text-[#8e1a1f] dark:text-[#e4ac46]"
                                             }`}
-                                            aria-hidden="true"
                                         />
-                                        <span className="truncate">{view.label}</span>
+                                        <span>{view.label}</span>
                                     </button>
                                 );
                             })}
@@ -524,10 +573,10 @@ function AppInner() {
                             aria-haspopup="dialog"
                             aria-label="Open global search (Ctrl+K)"
                             title="Global search (Ctrl+K)"
-                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-amber-800/30 px-3 text-indigo-900 transition-colors hover:bg-amber-100/70 hover:text-indigo-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:border-amber-400/25 dark:text-amber-200 dark:hover:bg-indigo-950/80 dark:hover:text-amber-100 dark:focus-visible:ring-amber-300"
+                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-amber-800/30 px-3 text-[#7f1519] transition-colors hover:bg-amber-900/10 hover:text-[#4e0d10] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 dark:border-amber-400/25 dark:text-amber-200 dark:hover:bg-red-950/60 dark:hover:text-amber-100 dark:focus-visible:ring-amber-300"
                         >
                             <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-                            <kbd className="hidden rounded-sm border border-amber-800/40 bg-[#fffdf8] px-1.5 py-0.5 font-mono text-[10px] font-medium text-indigo-950 sm:inline dark:border-amber-400/40 dark:bg-[#111625] dark:text-amber-200">
+                            <kbd className="hidden rounded-sm border border-amber-800/40 bg-[#fffcf5] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#7f1519] sm:inline dark:border-amber-400/40 dark:bg-[#1a1113] dark:text-amber-200">
                                 Ctrl+K
                             </kbd>
                         </button>
@@ -535,24 +584,24 @@ function AppInner() {
 
                     <section
                         aria-labelledby="active-view-title"
-                        className="min-h-[60vh] px-3 pb-6 pt-5 sm:px-6 sm:pb-8 sm:pt-7"
+                        className="min-h-[60vh] px-3 pb-6 pt-6 sm:px-6 sm:pb-8 sm:pt-7"
                     >
                         <div className="grimoire-rubric mb-5 pb-4 sm:mb-6">
                             <div className="flex items-start gap-3.5">
                                 <span
                                     aria-hidden="true"
-                                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-amber-800/50 bg-[#f7f0e1] text-indigo-900 shadow-[inset_0_0_0_2px_#fffdf8,inset_0_0_0_3px_rgba(46,52,107,0.3)] dark:border-amber-400/50 dark:bg-[#192033] dark:text-amber-300 dark:shadow-[inset_0_0_0_2px_#141824,inset_0_0_0_3px_rgba(129,140,248,0.32)]"
+                                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[#9a1b20] shadow-[inset_0_0_0_2px_var(--rift-paper),inset_0_0_0_3px_var(--rift-crimson-soft)] dark:text-[#f7cd74]"
                                 >
-                                    <ActiveViewIcon className="h-4 w-4 shrink-0" />
+                                    <ActiveViewIcon className="h-5 w-5 shrink-0" />
                                 </span>
                                 <div>
                                     <h2
                                         id="active-view-title"
-                                        className="font-display text-xl font-bold tracking-wide text-stone-950 sm:text-2xl dark:text-amber-50"
+                                        className="font-display text-xl font-bold tracking-wide text-[#241612] sm:text-2xl dark:text-amber-50"
                                     >
                                         {activeViewMeta.title}
                                     </h2>
-                                    <p className="mt-1 max-w-3xl font-serif text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
+                                    <p className="mt-1 max-w-3xl font-serif text-sm leading-relaxed text-stone-700 dark:text-stone-300">
                                         {activeViewMeta.description}
                                     </p>
                                 </div>
@@ -602,7 +651,7 @@ function AppInner() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="View the source code on GitHub (opens in a new tab)"
-                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-[#7f1519] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:text-stone-300 dark:hover:text-amber-200 dark:focus-visible:ring-amber-300"
                 >
                     <Github aria-hidden="true" className="h-4 w-4" />
                     <span>Source</span>
@@ -612,7 +661,7 @@ function AppInner() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Support the guide on Ko-fi (opens in a new tab)"
-                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-[#7f1519] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:text-stone-300 dark:hover:text-amber-200 dark:focus-visible:ring-amber-300"
                 >
                     <Coffee aria-hidden="true" className="h-4 w-4" />
                     <span>Ko-fi</span>
@@ -676,7 +725,7 @@ function SettingsLoadingDialog({ label }: { label: string }) {
             role="status"
             aria-label={label}
         >
-            <div className="w-full max-w-xl rounded-xl border border-stone-300 bg-[#fffdf8] px-5 py-6 text-sm text-stone-800 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-200">
+            <div className="w-full max-w-xl rounded-xl border border-stone-300 bg-[#fffcf5] px-5 py-6 text-sm text-stone-800 shadow-2xl dark:border-amber-500/30 dark:bg-[#1a1113] dark:text-stone-200">
                 {label}
             </div>
         </div>
@@ -718,7 +767,7 @@ function SearchLoadingDialog() {
             role="status"
             aria-label="Loading global search"
         >
-            <div className="w-full max-w-5xl rounded-t-xl border border-stone-300 bg-[#fffdf8] px-5 py-6 text-sm text-stone-800 shadow-2xl sm:rounded-xl dark:border-zinc-800 dark:bg-[#141824] dark:text-zinc-200">
+            <div className="w-full max-w-5xl rounded-t-xl border border-stone-300 bg-[#fffcf5] px-5 py-6 text-sm text-stone-800 shadow-2xl sm:rounded-xl dark:border-amber-500/30 dark:bg-[#1a1113] dark:text-stone-200">
                 Loading global search...
             </div>
         </div>
@@ -776,7 +825,7 @@ function AuthSyncControl() {
 
     if (authStatus === "disabled") {
         return (
-            <div className="grimoire-banner-control relative inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs text-indigo-100">
+            <div className="grimoire-banner-control relative inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs text-amber-50">
                 <Cloud className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
                 <span>Guide data saved locally</span>
                 <StorageHelpTooltip text={storageHelpText} />
@@ -990,7 +1039,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                 aria-modal="true"
                 aria-labelledby="auth-dialog-title"
                 aria-describedby="auth-dialog-description"
-                className="w-full max-w-md rounded-xl border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-100"
+                className="w-full max-w-md rounded-xl border border-[var(--rift-gold-soft)] bg-[#fffcf5] text-stone-900 shadow-2xl dark:border-amber-500/35 dark:bg-[#1a1113] dark:text-stone-100"
             >
                 <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
                     <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
@@ -1257,7 +1306,7 @@ function SyncConflictDialog({
                 aria-modal="true"
                 aria-labelledby="sync-conflict-title"
                 aria-describedby="sync-conflict-description"
-                className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-auto rounded-xl border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-100"
+                className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-auto rounded-xl border border-[var(--rift-gold-soft)] bg-[#fffcf5] text-stone-900 shadow-2xl dark:border-amber-500/35 dark:bg-[#1a1113] dark:text-stone-100"
             >
                 <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
                     <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
@@ -1540,7 +1589,7 @@ function StorageHelpTooltip({ text }: { text: string }) {
                 <span
                     id={tooltipId}
                     role="tooltip"
-                    className="fixed left-1/2 top-24 z-40 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-stone-300 bg-[#fffdf8] px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-stone-800 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:translate-x-0 dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-200"
+                    className="fixed left-1/2 top-24 z-40 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--rift-gold)] bg-[#fffcf5] px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-stone-800 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:translate-x-0 dark:border-amber-400/45 dark:bg-[#1a1113] dark:text-stone-200"
                 >
                     {text}
                 </span>

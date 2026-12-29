@@ -1,19 +1,21 @@
 import React from "react";
 import {
     AlertTriangle,
-    BookOpen,
     ChevronDown,
     Eye,
     EyeOff,
-    Flame,
-    FlaskConical,
-    Gavel,
-    Hammer,
     Shield,
     Sparkles,
-    Swords,
-    TowerControl,
 } from "lucide-react";
+import {
+    AuctionGavelCoinIcon,
+    BazaarAnvilPouchIcon,
+    BrightmoonSpireIcon,
+    CrimsonQuillCursor,
+    JyllandCompassIcon,
+    ScionCrystalSealIcon,
+    WingedGrimoireIcon,
+} from "../ui/GameIcons";
 import { ENEMIES, type EnemyMeta } from "../../data/bestiary/bestiary";
 import { CONSUMABLES } from "../../data/consumables";
 import {
@@ -124,32 +126,32 @@ const CODEX_TABS: readonly {
     {
         id: "bestiary",
         label: `Bestiary (${ALL_BESTIARY_ENTRIES.length} & Bosses)`,
-        icon: Swords,
+        icon: JyllandCompassIcon,
     },
     {
         id: "scions",
         label: `Scions (${SCION_REFERENCE.length} Espers)`,
-        icon: Flame,
+        icon: ScionCrystalSealIcon,
     },
     {
         id: "auctions",
         label: "Auction House",
-        icon: Gavel,
+        icon: AuctionGavelCoinIcon,
     },
     {
         id: "brightmoon",
         label: "Brightmoon Tor",
-        icon: TowerControl,
+        icon: BrightmoonSpireIcon,
     },
     {
         id: "consumables-loot",
         label: `Consumables & Loot (${CONSUMABLES.length + LOOT_CATALOG.length})`,
-        icon: FlaskConical,
+        icon: BazaarAnvilPouchIcon,
     },
     {
         id: "rules",
         label: "Difficulty & Loot Rules",
-        icon: BookOpen,
+        icon: WingedGrimoireIcon,
     },
 ];
 
@@ -1035,7 +1037,7 @@ const LootSourceCard = React.memo(function LootSourceCard({
                 </div>
                 {entry.bazaarRecipeIds.length > 0 ? (
                     <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[0.65rem] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
-                        <Hammer aria-hidden="true" className="h-3 w-3 shrink-0" />
+                        <BazaarAnvilPouchIcon className="h-3.5 w-3.5 shrink-0" />
                         {entry.bazaarRecipeIds.length} Bazaar
                     </span>
                 ) : null}
@@ -1575,16 +1577,16 @@ export function BestiaryReferencePanel(): JSX.Element {
                                 tabIndex={isSelected ? 0 : -1}
                                 onClick={() => setActiveTab(tab.id)}
                                 onKeyDown={(e) => handleTabKeyDown(e, index)}
-                                className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:text-sm ${
+                                className={`inline-flex min-h-11 items-center gap-2 rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 sm:text-sm dark:focus-visible:ring-amber-300 ${
                                     isSelected
-                                        ? "border-indigo-500 bg-indigo-600 text-white shadow-sm dark:border-indigo-400 dark:bg-indigo-500 dark:text-white"
-                                        : "border-stone-300 bg-[#fffdf8] text-stone-800 hover:bg-stone-100 dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                        ? "border-amber-400/80 bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:border-amber-300/70 dark:bg-[#9c1f24] dark:text-[#fff9ec]"
+                                        : "border-[var(--rift-gold-soft)] bg-[#fffcf5] text-stone-800 hover:bg-[#f7eedb] dark:border-amber-500/25 dark:bg-[#1e1316] dark:text-stone-200 dark:hover:bg-[#2b1a1d]"
                                 }`}
                             >
-                                <Icon
-                                    aria-hidden="true"
-                                    className="h-4 w-4 shrink-0"
-                                />
+                                {isSelected ? (
+                                    <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-amber-200" />
+                                ) : null}
+                                <Icon className="h-4 w-4 shrink-0" />
                                 <span>{tab.label}</span>
                             </button>
                         );

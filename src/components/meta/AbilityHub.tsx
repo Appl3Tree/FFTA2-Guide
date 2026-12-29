@@ -1,5 +1,11 @@
 import React from "react";
-import { ChevronDown, List, UserRound, Users } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import {
+    ClanPrivilegeCrownIcon,
+    CrimsonQuillCursor,
+    ScionCrystalSealIcon,
+    WingedGrimoireIcon,
+} from "../ui/GameIcons";
 import {
     ABILITIES,
     ABILITY_SETS,
@@ -54,21 +60,21 @@ const ABILITY_MODE_TABS: readonly {
         label: "All abilities",
         tabId: "ability-tab-browse",
         panelId: "ability-panel-browse",
-        icon: List,
+        icon: WingedGrimoireIcon,
     },
     {
         id: "race",
         label: "Race jobs",
         tabId: "ability-tab-race",
         panelId: "ability-panel-race",
-        icon: Users,
+        icon: ClanPrivilegeCrownIcon,
     },
     {
         id: "characters",
         label: "Recruits",
         tabId: "ability-tab-characters",
         panelId: "ability-panel-characters",
-        icon: UserRound,
+        icon: ScionCrystalSealIcon,
     },
 ];
 
@@ -331,12 +337,15 @@ function ModeTab({
             disabled={disabled}
             onClick={onClick}
             onKeyDown={onKeyDown}
-            className={`flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm dark:focus-visible:ring-sky-300 ${
+            className={`flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm dark:focus-visible:ring-amber-300 ${
                 active
-                    ? "border-sky-600 text-sky-900 dark:border-sky-400 dark:text-sky-200"
-                    : "border-transparent text-stone-600 hover:text-stone-950 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    ? "border-[#9e1b20] bg-[#9e1b20]/10 text-[#7f1519] dark:border-amber-400 dark:bg-red-950/40 dark:text-amber-200"
+                    : "border-transparent text-stone-700 hover:text-stone-950 dark:text-stone-400 dark:hover:text-amber-100"
             }`}
         >
+            {active ? (
+                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-[#9e1b20] dark:text-amber-300" />
+            ) : null}
             {icon}
             <span>{label}</span>
         </button>

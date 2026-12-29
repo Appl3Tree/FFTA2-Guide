@@ -42,7 +42,7 @@ export function JyllandAuctionRiftSvg() {
                     Seventh Heaven, Tournesol, and Angel Ring.
                 </desc>
 
-                {/* Outer Rift Grimoire Frame — Engraved Gold-and-Indigo Double Rule */}
+                {/* Outer Rift Grimoire Frame — Engraved Gold-and-Crimson Double Rule */}
                 <rect
                     x="2"
                     y="2"
@@ -50,7 +50,7 @@ export function JyllandAuctionRiftSvg() {
                     height="418"
                     rx="2"
                     strokeWidth="1.5"
-                    className="fill-[#fffdf8] stroke-amber-700/65 dark:fill-[#141824] dark:stroke-amber-400/55"
+                    className="fill-[#fffcf5] stroke-amber-700/65 dark:fill-[#1a1113] dark:stroke-amber-400/55"
                 />
                 <rect
                     x="6"
@@ -59,7 +59,7 @@ export function JyllandAuctionRiftSvg() {
                     height="410"
                     rx="1"
                     strokeWidth="0.9"
-                    className="fill-none stroke-indigo-900/35 dark:stroke-indigo-400/40"
+                    className="fill-none stroke-red-900/35 dark:stroke-red-400/35"
                 />
                 <polygon
                     points="22,20 27,25 22,30 17,25"
@@ -786,7 +786,7 @@ export function BrightmoonTorSvg() {
                     repeatable Orb of Minwu steals from Blackwinds.
                 </desc>
 
-                {/* Outer Plate — Engraved Gold-and-Indigo Double Rule */}
+                {/* Outer Plate — Engraved Gold-and-Crimson Double Rule */}
                 <rect
                     x="2"
                     y="2"
@@ -794,7 +794,7 @@ export function BrightmoonTorSvg() {
                     height="444"
                     rx="2"
                     strokeWidth="1.5"
-                    className="fill-[#fffdf8] stroke-amber-700/65 dark:fill-[#141824] dark:stroke-amber-400/55"
+                    className="fill-[#fffcf5] stroke-amber-700/65 dark:fill-[#1a1113] dark:stroke-amber-400/55"
                 />
                 <rect
                     x="6"
@@ -803,7 +803,7 @@ export function BrightmoonTorSvg() {
                     height="436"
                     rx="1"
                     strokeWidth="0.9"
-                    className="fill-none stroke-indigo-900/35 dark:stroke-indigo-400/40"
+                    className="fill-none stroke-red-900/35 dark:stroke-red-400/35"
                 />
                 <polygon
                     points="22,20 27,25 22,30 17,25"

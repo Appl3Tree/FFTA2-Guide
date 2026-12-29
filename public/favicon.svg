@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Final Fantasy Tactics A2: Grimoire of the Rift">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17618a"/>
+      <stop offset="55%" stop-color="#1e445c"/>
+      <stop offset="100%" stop-color="#3c1519"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#e2a53b"/>
+      <stop offset="100%" stop-color="#9e6416"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#6b0f14"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <!-- Framed Jylland Folio Plate -->
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4"/>
+  <rect x="6" y="6" width="52" height="52" rx="7" fill="none" stroke="#f5c55b" stroke-opacity="0.35" stroke-width="1"/>
+  <!-- Unfurled Celestial Wings behind Grimoire -->
+  <path d="M32 32 C24 22 14 14 7 15 C11 22 16 26 23 30 C16 29 10 27 8 30 C13 34 19 35 26 36 Z" fill="url(#gold)" fill-opacity="0.9"/>
+  <path d="M32 32 C40 22 50 14 57 15 C53 22 48 26 41 30 C48 29 54 27 56 30 C51 34 45 35 38 36 Z" fill="url(#gold)" fill-opacity="0.9"/>
+  <!-- Crossed Judge Blades -->
+  <path d="M21 15 L43 37 M43 15 L21 37" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Open Grimoire of the Rift -->
+  <path d="M12 45 C18 41 25 41 32 45 C39 41 46 41 52 45 L50 53 C44 49 38 49 32 53 C26 49 20 49 14 53 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M15 43 C20 39 26 39 32 44 C38 39 44 39 49 43 L48 49 C43 46 37 46 32 50 C27 46 21 46 16 49 Z" fill="#fffbeb" stroke="#c88d2c" stroke-width="1.1" stroke-linejoin="round"/>
+  <line x1="32" y1="44" x2="32" y2="52" stroke="#9e6416" stroke-width="1.3"/>
+  <!-- Hanging Crimson Bookmark Ribbon -->
+  <polygon points="30,50 34,50 34,59 32,56.5 30,59" fill="url(#crimson)" stroke="#fde68a" stroke-width="0.7"/>
+  <!-- Central Sky-Gold Rift Crystal -->
+  <polygon points="32,12 40,26 32,40 24,26" fill="url(#crystal)" stroke="#fef3c7" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="32,16 36,26 32,36 28,26" fill="#ffffff" fill-opacity="0.45"/>
+</svg>

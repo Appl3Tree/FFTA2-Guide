@@ -235,7 +235,7 @@ export const MissionCard = React.memo(function MissionCard({
     const headerSummary = (
         <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="grimoire-arc-plate shrink-0 px-1.5 py-0.5 font-mono text-[0.72rem] font-medium tabular-nums text-indigo-950 dark:text-amber-200">
+                <span className="grimoire-arc-plate shrink-0 px-1.5 py-0.5 font-mono text-[0.72rem] font-medium tabular-nums text-[#6d1317] dark:text-amber-200">
                     {id}
                 </span>
                 <h3 className="min-w-0 font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50 sm:text-base">

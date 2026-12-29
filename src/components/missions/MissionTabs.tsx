@@ -1,17 +1,19 @@
 import React from "react";
 import {
     AlertTriangle,
-    BookOpen,
     ChevronDown,
-    Compass,
-    List,
-    NotebookPen,
     Play,
     RotateCcw,
     Search,
     SlidersHorizontal,
     Sparkles,
 } from "lucide-react";
+import {
+    CrimsonQuillCursor,
+    JyllandCompassIcon,
+    PubNoticeBoardIcon,
+    WingedGrimoireIcon,
+} from "../ui/GameIcons";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
 import { STORY_MAIN_MISSIONS } from "../../data/missions/storyMain";
 import type { Mission } from "../../types/ffta2";
@@ -650,37 +652,43 @@ export function MissionTabs() {
     return (
         <div className="space-y-4">
             {/* View Mode Switcher + Personal Playthrough Notes */}
-            <div className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-[#faf5ea]/80 p-3 dark:border-zinc-800 dark:bg-[#141824]/90">
+            <div className="flex flex-col gap-3 rounded-sm border border-[var(--rift-gold-soft)] bg-[#f7eedb]/75 p-3 dark:border-amber-500/25 dark:bg-[#1e1316]/90">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div
                         role="group"
                         aria-label="Missions view mode"
-                        className="inline-flex rounded-md border border-stone-300 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                        className="inline-flex rounded-sm border border-[var(--rift-gold-soft)] bg-[#fffcf5] p-0.5 dark:border-amber-500/30 dark:bg-[#140d0f]"
                     >
                         <button
                             type="button"
                             aria-pressed={viewMode === "route"}
                             onClick={() => setViewMode("route")}
-                            className={`inline-flex min-h-11 items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:text-sm ${
+                            className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 sm:text-sm dark:focus-visible:ring-amber-300 ${
                                 viewMode === "route"
-                                    ? "bg-indigo-600 text-white shadow-sm dark:bg-indigo-500"
-                                    : "text-stone-700 hover:bg-stone-100 hover:text-stone-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+                                    ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
+                                    : "text-stone-800 hover:bg-[#f7eedb] hover:text-stone-950 dark:text-stone-300 dark:hover:bg-[#2a191c] dark:hover:text-amber-50"
                             }`}
                         >
-                            <Compass aria-hidden="true" className="h-4 w-4 shrink-0" />
+                            {viewMode === "route" ? (
+                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-amber-200" />
+                            ) : null}
+                            <JyllandCompassIcon className="h-4 w-4 shrink-0" />
                             <span>Story Route (Play Order)</span>
                         </button>
                         <button
                             type="button"
                             aria-pressed={viewMode === "index"}
                             onClick={() => setViewMode("index")}
-                            className={`inline-flex min-h-11 items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:text-sm ${
+                            className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 sm:text-sm dark:focus-visible:ring-amber-300 ${
                                 viewMode === "index"
-                                    ? "bg-indigo-600 text-white shadow-sm dark:bg-indigo-500"
-                                    : "text-stone-700 hover:bg-stone-100 hover:text-stone-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+                                    ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
+                                    : "text-stone-800 hover:bg-[#f7eedb] hover:text-stone-950 dark:text-stone-300 dark:hover:bg-[#2a191c] dark:hover:text-amber-50"
                             }`}
                         >
-                            <List aria-hidden="true" className="h-4 w-4 shrink-0" />
+                            {viewMode === "index" ? (
+                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-amber-200" />
+                            ) : null}
+                            <PubNoticeBoardIcon className="h-4 w-4 shrink-0" />
                             <span>All {allMissions.length} Missions (Index)</span>
                         </button>
                     </div>
@@ -728,10 +736,7 @@ export function MissionTabs() {
                 <details className="group rounded-md border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-950/80">
                     <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
                         <span className="flex items-center gap-2">
-                            <NotebookPen
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-300"
-                            />
+                            <CrimsonQuillCursor className="h-4 w-4 shrink-0 text-[#9e1b20] dark:text-amber-300" />
                             <span>Personal Playthrough Notes</span>
                             {draftNotes.trim().length > 0 ? (
                                 <span className="rounded-full border border-indigo-300 bg-indigo-50 px-1.5 py-px text-[0.65rem] font-semibold tabular-nums text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
@@ -1074,10 +1079,7 @@ export function MissionTabs() {
                                                                 className="h-3 w-3 shrink-0"
                                                             />
                                                         ) : (
-                                                            <BookOpen
-                                                                aria-hidden="true"
-                                                                className="h-3 w-3 shrink-0"
-                                                            />
+                                                            <WingedGrimoireIcon className="h-3.5 w-3.5 shrink-0" />
                                                         )}
                                                         {checkpoint.badge}
                                                     </span>
@@ -1244,7 +1246,7 @@ export function MissionTabs() {
                                                 >
                                                     <span className="min-w-0">
                                                         <span className="flex min-w-0 items-center gap-2">
-                                                            <span className="grimoire-arc-plate shrink-0 px-1.5 py-px font-mono text-[0.7rem] font-medium tabular-nums text-indigo-950 dark:text-amber-200">
+                                                            <span className="grimoire-arc-plate shrink-0 px-1.5 py-px font-mono text-[0.7rem] font-medium tabular-nums text-[#6d1317] dark:text-amber-200">
                                                                 {mission.id}
                                                             </span>
                                                             <span className="min-w-0 truncate text-sm font-semibold">
