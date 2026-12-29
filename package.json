@@ -2,7 +2,9 @@
     "name": "ffta2-guide",
     "version": "1.0.0",
     "private": true,
-    "engines": { "node": ">=24.12.0" },
+    "engines": {
+        "node": ">=24.12.0"
+    },
     "scripts": {
         "dev": "vite",
         "build": "vite build",
@@ -20,6 +22,10 @@
         "postbuild": "shx cp dist/index.html dist/404.html"
     },
     "dependencies": {
+        "@fontsource/cinzel": "^6.0.0",
+        "@fontsource/inter": "^6.0.1",
+        "@fontsource/jetbrains-mono": "^6.0.1",
+        "@fontsource/source-serif-4": "^6.0.2",
         "firebase": "^13.5.1",
         "lucide-react": "^0.469.0",
         "react": "^18.3.1",

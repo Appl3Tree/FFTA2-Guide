@@ -351,7 +351,7 @@ function AppInner() {
         : "w-full max-w-6xl px-2 sm:px-6 lg:px-8 py-4 sm:py-8";
 
     return (
-        <div className="flex min-h-screen flex-col items-center bg-[#f4efe5] text-stone-900 transition-colors dark:bg-[#0d1018] dark:text-zinc-100">
+        <div className="flex min-h-screen flex-col items-center text-stone-900 transition-colors dark:text-zinc-100">
             <a
                 href="#guide-main"
                 className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-indigo-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
@@ -360,25 +360,75 @@ function AppInner() {
             </a>
 
             <main id="guide-main" className={mainClassName}>
-                <div className="rounded-xl border border-stone-300/90 bg-[#fffdf8] shadow-sm dark:border-zinc-800/90 dark:bg-[#141824] dark:shadow-2xl dark:shadow-black/30">
+                <div className="grimoire-folio">
                     {/* Top Rift Grimoire banner — NO overflow-hidden so tooltips never clip */}
                     <header
                         role="banner"
-                        className="relative rounded-t-xl border-b border-indigo-900/20 bg-gradient-to-br from-[#1f2647] via-[#2a2752] to-[#3f2648] text-white"
+                        className="grimoire-banner text-white"
                     >
-                        <div className="h-1.5 w-full rounded-t-xl bg-[linear-gradient(90deg,_#f59e0b,_#10b981,_#0ea5e9,_#8b5cf6,_#f59e0b)]" />
-                        <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-start lg:justify-between">
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-widest text-amber-200/90">
-                                    Grimoire of the Rift · Jylland 100% Companion
-                                </p>
-                                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                                    FFTA2 Progression &amp; Completion Guide
-                                </h1>
-                                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-indigo-100/90">
-                                    300 Quest Report missions · 47 EX/ME events · Bestiary &amp; Scions ·
-                                    Bazaar &amp; Gear · Jobs &amp; Blue Magick · Brightmoon Tor · 185 RetroAchievements
-                                </p>
+                        <div className="grimoire-banner-filigree w-full" aria-hidden="true" />
+                        <div className="relative flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-start lg:justify-between">
+                            <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
+                                <svg
+                                    viewBox="0 0 64 64"
+                                    aria-hidden="true"
+                                    className="mt-1 hidden h-12 w-12 shrink-0 sm:block"
+                                >
+                                    <polygon
+                                        points="32,3 61,32 32,61 3,32"
+                                        fill="none"
+                                        stroke="#f5c55b"
+                                        strokeWidth="1.6"
+                                    />
+                                    <polygon
+                                        points="32,10 54,32 32,54 10,32"
+                                        fill="#111630"
+                                        stroke="#818cf8"
+                                        strokeWidth="1.2"
+                                    />
+                                    <rect
+                                        x="22"
+                                        y="20"
+                                        width="20"
+                                        height="24"
+                                        fill="none"
+                                        stroke="#fde68a"
+                                        strokeWidth="1.5"
+                                    />
+                                    <polygon
+                                        points="32,24 37,32 32,40 27,32"
+                                        fill="#38bdf8"
+                                    />
+                                </svg>
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <a
+                                            href="https://appl3tree.github.io/FF-Guides/"
+                                            className="grimoire-hub-link inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        >
+                                            <span aria-hidden="true" className="text-amber-300">
+                                                ←
+                                            </span>
+                                            <span>All Guides</span>
+                                        </a>
+                                        <p className="inline-flex items-center gap-2 font-mono text-[0.7rem] font-medium uppercase tracking-[0.16em] text-amber-200">
+                                            <span
+                                                aria-hidden="true"
+                                                className="grimoire-seal h-2.5 w-2.5 shrink-0"
+                                            >
+                                                <span className="grimoire-seal-core bg-amber-300" />
+                                            </span>
+                                            <span>Grimoire of the Rift · Jylland 100% Companion</span>
+                                        </p>
+                                    </div>
+                                    <h1 className="mt-2 font-display text-2xl font-bold tracking-wide text-amber-50 sm:text-3xl">
+                                        FFTA2 Progression &amp; Completion Guide
+                                    </h1>
+                                    <p className="mt-1.5 max-w-2xl font-serif text-sm leading-relaxed text-indigo-100">
+                                        300 Quest Report missions · 47 EX/ME events · Bestiary &amp; Scions ·
+                                        Bazaar &amp; Gear · Jobs &amp; Blue Magick · Brightmoon Tor · 185 RetroAchievements
+                                    </p>
+                                </div>
                             </div>
                             <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
                                 <AuthSyncControl />
@@ -387,29 +437,29 @@ function AppInner() {
                                     <button
                                         type="button"
                                         onClick={() => setBackupOpen(true)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={backupOpen}
                                         aria-label="Open progress backup and restore"
                                     >
-                                        <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <Database className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         <span>Backup</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setSettingsOpen(true)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={settingsOpen}
                                         aria-label="Open checklist settings"
                                     >
-                                        <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <Settings className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         <span>Checklists</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setWideLayout((prev) => !prev)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-pressed={wideLayout}
                                         aria-label={
                                             wideLayout
@@ -418,9 +468,9 @@ function AppInner() {
                                         }
                                     >
                                         {wideLayout ? (
-                                            <Minimize2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <Minimize2 className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         ) : (
-                                            <Maximize2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <Maximize2 className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         )}
                                         <span>{wideLayout ? "Default width" : "Full width"}</span>
                                     </button>
@@ -431,9 +481,9 @@ function AppInner() {
 
                     <nav
                         aria-label="Primary guide sections"
-                        className="sticky top-0 z-30 flex border-b border-stone-300 bg-[#faf5eb]/95 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-[#111521]/95 dark:shadow-black/30"
+                        className="grimoire-index sticky top-0 z-30 flex backdrop-blur"
                     >
-                        <div className="grid min-w-0 flex-1 auto-cols-[minmax(6.75rem,1fr)] grid-flow-col overflow-x-auto lg:grid-flow-row lg:grid-cols-7">
+                        <div className="grid min-w-0 flex-1 auto-cols-[minmax(6.75rem,1fr)] grid-flow-col divide-x divide-amber-800/15 overflow-x-auto lg:grid-flow-row lg:grid-cols-7 dark:divide-indigo-400/15">
                             {APP_VIEWS.map((view) => {
                                 const Icon = view.icon;
                                 const selected = activeView === view.id;
@@ -447,13 +497,20 @@ function AppInner() {
                                             navPointerScrollRef.current = window.scrollY;
                                         }}
                                         onClick={() => selectView(view.id)}
-                                        className={`flex min-h-14 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 lg:px-2.5 lg:text-xs xl:text-sm dark:focus-visible:ring-amber-300 ${
+                                        className={`flex min-h-14 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 lg:px-2.5 lg:text-xs xl:text-sm dark:focus-visible:ring-amber-300 ${
                                             selected
-                                                ? "border-indigo-700 bg-white text-indigo-950 dark:border-amber-400 dark:bg-zinc-900 dark:text-zinc-50"
-                                                : "border-transparent text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-zinc-400 dark:hover:bg-zinc-900/70 dark:hover:text-zinc-100"
+                                                ? "border-amber-700 bg-[#fffdf8] text-indigo-950 dark:border-amber-400 dark:bg-[#192035] dark:text-amber-100"
+                                                : "border-transparent text-stone-800 hover:bg-amber-900/10 hover:text-stone-950 dark:text-zinc-300 dark:hover:bg-indigo-950/70 dark:hover:text-amber-50"
                                         }`}
                                     >
-                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <Icon
+                                            className={`h-4 w-4 shrink-0 ${
+                                                selected
+                                                    ? "text-amber-700 dark:text-amber-300"
+                                                    : "text-indigo-800/80 dark:text-indigo-300/80"
+                                            }`}
+                                            aria-hidden="true"
+                                        />
                                         <span className="truncate">{view.label}</span>
                                     </button>
                                 );
@@ -467,10 +524,10 @@ function AppInner() {
                             aria-haspopup="dialog"
                             aria-label="Open global search (Ctrl+K)"
                             title="Global search (Ctrl+K)"
-                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-stone-300 px-3 text-emerald-800 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600 dark:border-zinc-800 dark:text-emerald-300 dark:hover:bg-zinc-900 dark:hover:text-emerald-200 dark:focus-visible:ring-emerald-300"
+                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-amber-800/30 px-3 text-indigo-900 transition-colors hover:bg-amber-100/70 hover:text-indigo-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:border-amber-400/25 dark:text-amber-200 dark:hover:bg-indigo-950/80 dark:hover:text-amber-100 dark:focus-visible:ring-amber-300"
                         >
                             <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-                            <kbd className="hidden rounded border border-emerald-700/30 bg-emerald-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 sm:inline dark:border-emerald-500/30 dark:bg-emerald-950/70 dark:text-emerald-200">
+                            <kbd className="hidden rounded-sm border border-amber-800/40 bg-[#fffdf8] px-1.5 py-0.5 font-mono text-[10px] font-medium text-indigo-950 sm:inline dark:border-amber-400/40 dark:bg-[#111625] dark:text-amber-200">
                                 Ctrl+K
                             </kbd>
                         </button>
@@ -480,20 +537,22 @@ function AppInner() {
                         aria-labelledby="active-view-title"
                         className="min-h-[60vh] px-3 pb-6 pt-5 sm:px-6 sm:pb-8 sm:pt-7"
                     >
-                        <div className="mb-5 border-b border-stone-200 pb-4 sm:mb-6 dark:border-zinc-800">
-                            <div className="flex items-start gap-3">
-                                <ActiveViewIcon
-                                    className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700 dark:text-amber-300"
+                        <div className="grimoire-rubric mb-5 pb-4 sm:mb-6">
+                            <div className="flex items-start gap-3.5">
+                                <span
                                     aria-hidden="true"
-                                />
+                                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-amber-800/50 bg-[#f7f0e1] text-indigo-900 shadow-[inset_0_0_0_2px_#fffdf8,inset_0_0_0_3px_rgba(46,52,107,0.3)] dark:border-amber-400/50 dark:bg-[#192033] dark:text-amber-300 dark:shadow-[inset_0_0_0_2px_#141824,inset_0_0_0_3px_rgba(129,140,248,0.32)]"
+                                >
+                                    <ActiveViewIcon className="h-4 w-4 shrink-0" />
+                                </span>
                                 <div>
                                     <h2
                                         id="active-view-title"
-                                        className="text-xl font-semibold text-stone-950 sm:text-2xl dark:text-zinc-50"
+                                        className="font-display text-xl font-bold tracking-wide text-stone-950 sm:text-2xl dark:text-amber-50"
                                     >
                                         {activeViewMeta.title}
                                     </h2>
-                                    <p className="mt-1 max-w-3xl text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
+                                    <p className="mt-1 max-w-3xl font-serif text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
                                         {activeViewMeta.description}
                                     </p>
                                 </div>
@@ -717,8 +776,8 @@ function AuthSyncControl() {
 
     if (authStatus === "disabled") {
         return (
-            <div className="relative inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs text-indigo-100">
-                <Cloud className="h-3.5 w-3.5 shrink-0 text-indigo-200" aria-hidden="true" />
+            <div className="grimoire-banner-control relative inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs text-indigo-100">
+                <Cloud className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
                 <span>Guide data saved locally</span>
                 <StorageHelpTooltip text={storageHelpText} />
             </div>
@@ -727,7 +786,7 @@ function AuthSyncControl() {
 
     return (
         <div className="flex flex-col items-stretch gap-1 lg:items-end">
-            <div className="inline-flex items-center justify-between gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-1 text-xs text-white shadow-sm">
+            <div className="grimoire-banner-control inline-flex items-center justify-between gap-2 rounded-sm px-3 py-1 text-xs text-white">
                 <span className="inline-flex min-w-0 items-center gap-2">
                     {statusIcon}
                     <span className="truncate">

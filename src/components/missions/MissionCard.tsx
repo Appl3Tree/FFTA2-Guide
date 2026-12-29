@@ -235,10 +235,10 @@ export const MissionCard = React.memo(function MissionCard({
     const headerSummary = (
         <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="shrink-0 font-mono text-xs text-stone-600 dark:text-zinc-400">
+                <span className="grimoire-arc-plate shrink-0 px-1.5 py-0.5 font-mono text-[0.72rem] font-medium tabular-nums text-indigo-950 dark:text-amber-200">
                     {id}
                 </span>
-                <h3 className="min-w-0 text-sm font-semibold text-stone-900 dark:text-zinc-50 sm:text-base">
+                <h3 className="min-w-0 font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50 sm:text-base">
                     {name}
                 </h3>
                 {mission.missable ? (
@@ -514,7 +514,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         <dt className="text-stone-600 dark:text-zinc-400">
                             Fee
                         </dt>
-                        <dd className="font-medium">
+                        <dd className="font-mono font-medium tabular-nums">
                             {NUMBER_FORMAT.format(fee)} gil
                         </dd>
                     </div>
@@ -524,7 +524,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         <dt className="text-stone-600 dark:text-zinc-400">
                             Days
                         </dt>
-                        <dd className="font-medium">{days}</dd>
+                        <dd className="font-mono font-medium tabular-nums">{days}</dd>
                     </div>
                 )}
                 <div className="flex justify-between gap-2">
@@ -558,7 +558,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         <dt className="text-stone-600 dark:text-zinc-400">
                             Gil
                         </dt>
-                        <dd className="font-medium">
+                        <dd className="font-mono font-medium tabular-nums">
                             {NUMBER_FORMAT.format(rewards.gil)}
                         </dd>
                     </div>
@@ -569,7 +569,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                             <dt className="text-stone-600 dark:text-zinc-400">
                                 Ability Points
                             </dt>
-                            <dd className="font-medium">
+                            <dd className="font-mono font-medium tabular-nums">
                                 {rewards.abilityPoints}
                             </dd>
                         </div>
@@ -597,7 +597,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         <dt className="text-stone-600 dark:text-zinc-400">
                             Clan Points
                         </dt>
-                        <dd className="font-medium">{clanPoints}</dd>
+                        <dd className="font-mono font-medium tabular-nums">{clanPoints}</dd>
                     </div>
                 )}
                 {talentChanges.length > 0 && (
@@ -1022,7 +1022,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                         <h4 className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                             Request
                                         </h4>
-                                        <p className="mt-1 text-xs italic leading-relaxed text-stone-800 dark:text-zinc-200/90 sm:text-sm">
+                                        <p className="mt-1 font-serif text-xs italic leading-relaxed text-stone-800 dark:text-zinc-200/90 sm:text-sm">
                                             {description}
                                         </p>
                                     </section>
@@ -1056,7 +1056,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                             <h4 className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                 Request
                             </h4>
-                            <p className="mt-1 text-xs italic leading-relaxed text-stone-800 dark:text-zinc-200/90 sm:text-sm">
+                            <p className="mt-1 font-serif text-xs italic leading-relaxed text-stone-800 dark:text-zinc-200/90 sm:text-sm">
                                 {description}
                             </p>
                         </section>

@@ -160,100 +160,104 @@ export function Panel({
 
     return (
         <section
-            className={`overflow-hidden rounded-lg border ${t.border} bg-[#fffdf8] shadow-sm shadow-stone-900/5 ring-1 ${t.ring} transition-colors dark:bg-[#141824]/95 dark:shadow-black/30`}
+            className="grimoire-panel transition-colors"
             data-panel-title={title}
             aria-labelledby={titleId}
             aria-describedby={subtitleId}
         >
-            <header
-                className={`group relative grid w-full items-center gap-x-3 gap-y-2 bg-[#faf5ea]/85 px-4 py-3 text-left text-stone-900 transition-colors sm:px-5 sm:py-3.5 dark:bg-[#181e2e]/85 dark:text-zinc-50 ${
-                    collapsible
-                        ? `grid-cols-[auto_minmax(0,1fr)_auto] hover:bg-[#fffdf8] dark:hover:bg-[#1c2336] ${
-                              headerAddon
-                                  ? "lg:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,19rem)_auto]"
-                                  : ""
-                          }`
-                        : `grid-cols-[auto_minmax(0,1fr)] ${
-                              headerAddon
-                                  ? "lg:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,19rem)]"
-                                  : ""
-                          }`
-                }`}
-            >
-                <span
-                    aria-hidden="true"
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full transition-transform group-hover:scale-110 motion-reduce:transition-none sm:h-10 sm:w-1.5 ${t.accent}`}
-                />
-                <div className="min-w-0 self-center">
-                    <HeadingTag
-                        id={titleId}
-                        className={`text-base font-semibold leading-tight sm:text-lg ${t.title}`}
-                    >
-                        {title}
-                    </HeadingTag>
-                    {subtitle ? (
-                        <p
-                            id={subtitleId}
-                            className="mt-1 min-w-0 text-xs leading-snug text-stone-600 sm:text-sm dark:text-zinc-300"
-                        >
-                            {subtitle}
-                        </p>
-                    ) : null}
-                </div>
-                {headerAddon ? (
-                    <div
-                        className={
-                            collapsible
-                                ? "col-span-2 col-start-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:self-center"
-                                : "col-start-2 row-start-2 min-w-0 lg:col-start-3 lg:row-start-1 lg:self-center"
-                        }
-                    >
-                        {headerAddon}
-                    </div>
-                ) : null}
-                {collapsible ? (
-                    <>
-                        <span
-                            aria-hidden="true"
-                            className={`col-start-3 row-start-1 flex min-h-9 w-11 shrink-0 items-center justify-center gap-1 justify-self-end rounded-md px-2 py-1 text-[0.72rem] font-semibold uppercase text-stone-800 dark:text-zinc-100 sm:w-[4.75rem] ${
-                                headerAddon
-                                    ? "lg:col-start-4"
-                                    : "lg:col-start-3"
-                            } ${t.track}`}
-                        >
-                            <span className="hidden sm:inline">
-                                {open ? "Hide" : "Show"}
-                            </span>
-                            {open ? (
-                                <ChevronUp className="h-4 w-4" />
-                            ) : (
-                                <ChevronDown className="h-4 w-4" />
-                            )}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={toggleOpen}
-                            aria-controls={hasOpened ? contentId : undefined}
-                            aria-describedby={subtitleId}
-                            aria-expanded={open}
-                            aria-labelledby={titleId}
-                            className="absolute inset-0 z-10 rounded-[7px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 dark:focus-visible:ring-sky-300"
-                        />
-                    </>
-                ) : null}
-            </header>
-
-            {hasOpened ? (
-                <div
-                    id={contentId}
-                    hidden={!open}
-                    className="border-t border-stone-200/90 bg-[#fffdf8] dark:border-zinc-800 dark:bg-[#0e111a]/70"
+            <div className={`grimoire-panel-inner border-l-[3px] ${t.border}`}>
+                <header
+                    className={`grimoire-panel-header group relative grid w-full items-center gap-x-3.5 gap-y-2 px-4 py-3 text-left text-stone-900 transition-colors sm:px-5 sm:py-3.5 dark:text-zinc-50 ${
+                        collapsible
+                            ? `grid-cols-[auto_minmax(0,1fr)_auto] ${
+                                  headerAddon
+                                      ? "lg:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,19rem)_auto]"
+                                      : ""
+                              }`
+                            : `grid-cols-[auto_minmax(0,1fr)] ${
+                                  headerAddon
+                                      ? "lg:grid-cols-[auto_minmax(0,1fr)_minmax(15rem,19rem)]"
+                                      : ""
+                              }`
+                    }`}
                 >
-                    <div className="space-y-4 p-4 text-sm text-stone-800 sm:p-5 dark:text-zinc-100">
-                        {children}
+                    <span
+                        aria-hidden="true"
+                        className="grimoire-seal mx-1 h-3.5 w-3.5 shrink-0"
+                    >
+                        <span className={`grimoire-seal-core ${t.accent}`} />
+                    </span>
+                    <div className="min-w-0 self-center">
+                        <HeadingTag
+                            id={titleId}
+                            className={`font-display text-base font-bold leading-tight tracking-wide sm:text-lg ${t.title}`}
+                        >
+                            {title}
+                        </HeadingTag>
+                        {subtitle ? (
+                            <p
+                                id={subtitleId}
+                                className="mt-1 min-w-0 font-serif text-xs leading-snug text-stone-700 sm:text-sm dark:text-zinc-300"
+                            >
+                                {subtitle}
+                            </p>
+                        ) : null}
                     </div>
-                </div>
-            ) : null}
+                    {headerAddon ? (
+                        <div
+                            className={
+                                collapsible
+                                    ? "col-span-2 col-start-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:self-center"
+                                    : "col-start-2 row-start-2 min-w-0 lg:col-start-3 lg:row-start-1 lg:self-center"
+                            }
+                        >
+                            {headerAddon}
+                        </div>
+                    ) : null}
+                    {collapsible ? (
+                        <>
+                            <span
+                                aria-hidden="true"
+                                className={`col-start-3 row-start-1 flex min-h-9 w-11 shrink-0 items-center justify-center gap-1 justify-self-end rounded-sm border border-amber-800/35 px-2 py-1 font-mono text-[0.7rem] font-medium uppercase tracking-wider text-stone-900 dark:border-amber-400/35 dark:text-zinc-100 sm:w-[4.9rem] ${
+                                    headerAddon
+                                        ? "lg:col-start-4"
+                                        : "lg:col-start-3"
+                                } ${t.track}`}
+                            >
+                                <span className="hidden sm:inline">
+                                    {open ? "Hide" : "Show"}
+                                </span>
+                                {open ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                )}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={toggleOpen}
+                                aria-controls={hasOpened ? contentId : undefined}
+                                aria-describedby={subtitleId}
+                                aria-expanded={open}
+                                aria-labelledby={titleId}
+                                className="absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:focus-visible:ring-amber-300"
+                            />
+                        </>
+                    ) : null}
+                </header>
+
+                {hasOpened ? (
+                    <div
+                        id={contentId}
+                        hidden={!open}
+                        className="grimoire-panel-body bg-[#fffdf8] dark:bg-[#0e111a]/75"
+                    >
+                        <div className="space-y-4 p-4 text-sm text-stone-800 sm:p-5 dark:text-zinc-100">
+                            {children}
+                        </div>
+                    </div>
+                ) : null}
+            </div>
         </section>
     );
 }

@@ -5,10 +5,32 @@
 @layer base {
   :root {
     color-scheme: light;
+    --rift-desk: #f4efe5;
+    --rift-paper: #fffdf8;
+    --rift-vellum: #f7f0e1;
+    --rift-vellum-deep: #ede2cc;
+    --rift-gold: #8c6322;
+    --rift-gold-soft: rgba(140, 99, 34, 0.56);
+    --rift-indigo: #2e346b;
+    --rift-indigo-soft: rgba(46, 52, 107, 0.34);
+    --rift-spine: #232854;
+    --rift-spine-edge: #b78532;
+    --rift-ink: #1c1917;
   }
 
   :root.dark {
     color-scheme: dark;
+    --rift-desk: #0d1018;
+    --rift-paper: #141824;
+    --rift-vellum: #192033;
+    --rift-vellum-deep: #111625;
+    --rift-gold: #d9a441;
+    --rift-gold-soft: rgba(217, 164, 65, 0.54);
+    --rift-indigo: #818cf8;
+    --rift-indigo-soft: rgba(129, 140, 248, 0.38);
+    --rift-spine: #0a0d16;
+    --rift-spine-edge: #d9a441;
+    --rift-ink: #f4f4f5;
   }
 
   html,
@@ -18,11 +40,31 @@
   }
 
   body {
-    @apply bg-[#f4efe5] text-stone-900 antialiased transition-colors duration-150;
+    @apply bg-[#f4efe5] font-sans text-stone-900 antialiased transition-colors duration-150;
+    background-image:
+      radial-gradient(ellipse 85% 42% at 50% 0%, rgba(161, 108, 28, 0.14), transparent 68%),
+      radial-gradient(ellipse 58% 44% at 100% 100%, rgba(46, 52, 107, 0.08), transparent 62%),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 31px,
+        rgba(140, 99, 34, 0.035) 31px,
+        rgba(140, 99, 34, 0.035) 32px
+      );
   }
 
   .dark body {
     @apply bg-[#0d1018] text-zinc-100;
+    background-image:
+      radial-gradient(ellipse 82% 44% at 50% 0%, rgba(99, 102, 241, 0.17), transparent 68%),
+      radial-gradient(ellipse 54% 42% at 100% 100%, rgba(217, 164, 65, 0.09), transparent 62%),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 31px,
+        rgba(129, 140, 248, 0.035) 31px,
+        rgba(129, 140, 248, 0.035) 32px
+      );
   }
 
   html.ffta2-no-anchor {
@@ -35,19 +77,252 @@
 }
 
 @layer components {
+  /* Bound Grimoire of the Rift outer folio: book spine + outer gold rule + inner indigo rule */
+  .grimoire-folio {
+    position: relative;
+    background-color: var(--rift-paper);
+    border: 1.5px solid var(--rift-gold);
+    border-left: 5px solid var(--rift-spine);
+    box-shadow:
+      0 0 0 3px var(--rift-desk),
+      0 0 0 4.5px var(--rift-indigo-soft),
+      0 14px 32px -14px rgba(28, 25, 23, 0.24);
+  }
+
+  .dark .grimoire-folio {
+    border-left-color: #363f7a;
+    box-shadow:
+      0 0 0 3px var(--rift-desk),
+      0 0 0 4.5px var(--rift-indigo-soft),
+      0 22px 46px -14px rgba(0, 0, 0, 0.72);
+  }
+
+  /* Illuminated Rift Grimoire top banner — NO overflow:hidden so tooltips never clip */
+  .grimoire-banner {
+    position: relative;
+    background-color: #192040;
+    background-image:
+      radial-gradient(ellipse 68% 120% at 10% 0%, rgba(217, 164, 65, 0.22), transparent 56%),
+      radial-gradient(ellipse 52% 115% at 92% 100%, rgba(56, 189, 248, 0.14), transparent 54%),
+      linear-gradient(135deg, #161d3a 0%, #242450 52%, #352145 100%);
+    border-bottom: 2px solid #d9a441;
+    box-shadow:
+      inset 0 1px 0 rgba(252, 211, 77, 0.42),
+      inset 0 -4px 0 #141933,
+      inset 0 -5px 0 rgba(129, 140, 248, 0.5);
+  }
+
+  .grimoire-banner::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    border: 1px solid rgba(252, 211, 77, 0.28);
+  }
+
+  /* Top-edge gilt & rift-indigo double rule */
+  .grimoire-banner-filigree {
+    height: 6px;
+    background-image: linear-gradient(
+      90deg,
+      #8c6322 0%,
+      #f5c55b 18%,
+      #3b478f 50%,
+      #f5c55b 82%,
+      #8c6322 100%
+    );
+    border-bottom: 1px solid rgba(15, 20, 42, 0.85);
+  }
+
+  /* Engraved Rift-Grimoire controls inside the dark royal-indigo banner */
+  .grimoire-banner-control {
+    border: 1px solid rgba(245, 197, 91, 0.44);
+    background-color: rgba(16, 22, 46, 0.62);
+    color: #fef9ec;
+    box-shadow:
+      inset 0 1px 0 rgba(253, 230, 138, 0.2),
+      inset 0 -1px 0 rgba(12, 16, 36, 0.65);
+  }
+
+  .grimoire-banner-control:hover {
+    border-color: rgba(252, 211, 77, 0.82);
+    background-color: rgba(34, 42, 82, 0.82);
+    color: #ffffff;
+  }
+
+  /* Primary hub back-link plate */
+  .grimoire-hub-link {
+    border: 1px solid rgba(252, 211, 77, 0.68);
+    border-left: 3px solid #f5c55b;
+    background-color: rgba(17, 23, 49, 0.78);
+    color: #fef3c7;
+    box-shadow:
+      inset 0 1px 0 rgba(254, 243, 199, 0.24),
+      0 2px 6px rgba(8, 10, 22, 0.35);
+  }
+
+  .grimoire-hub-link:hover {
+    border-color: #fde68a;
+    background-color: rgba(38, 46, 92, 0.9);
+    color: #ffffff;
+  }
+
+  /* Sticky chapter index rail */
+  .grimoire-index {
+    background-color: rgba(247, 240, 225, 0.96);
+    border-bottom: 1.5px solid var(--rift-gold);
+    box-shadow:
+      inset 0 -3px 0 var(--rift-vellum),
+      inset 0 -4px 0 var(--rift-indigo-soft),
+      0 3px 10px -6px rgba(28, 25, 23, 0.2);
+  }
+
+  .dark .grimoire-index {
+    background-color: rgba(17, 22, 37, 0.96);
+    box-shadow:
+      inset 0 -3px 0 #141824,
+      inset 0 -4px 0 var(--rift-indigo-soft),
+      0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  }
+
+  /* View chapter rubric rule */
+  .grimoire-rubric {
+    border-bottom: 1.5px solid var(--rift-gold-soft);
+    box-shadow:
+      inset 0 -3px 0 var(--rift-paper),
+      inset 0 -4px 0 var(--rift-indigo-soft);
+  }
+
+  /* Engraved gold-and-indigo double-rule Panel frame (real inner rule, never overridden by Tailwind ring) */
+  .grimoire-panel {
+    position: relative;
+    background-color: var(--rift-paper);
+    border: 1.5px solid var(--rift-gold-soft);
+    padding: 3px;
+    box-shadow: 0 3px 12px -6px rgba(28, 25, 23, 0.16);
+  }
+
+  .dark .grimoire-panel {
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.56);
+  }
+
+  .grimoire-panel-inner {
+    border: 1px solid var(--rift-indigo-soft);
+    background-color: var(--rift-paper);
+  }
+
+  .grimoire-panel-header {
+    background-color: var(--rift-vellum);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 253, 248, 0.5) 0%,
+      rgba(237, 226, 204, 0.72) 100%
+    );
+  }
+
+  .grimoire-panel-header:hover {
+    background-color: #fbf5e8;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 253, 248, 0.85) 0%,
+      rgba(244, 235, 214, 0.88) 100%
+    );
+  }
+
+  .dark .grimoire-panel-header {
+    background-color: #192033;
+    background-image: linear-gradient(
+      180deg,
+      rgba(34, 42, 66, 0.92) 0%,
+      rgba(21, 27, 44, 0.96) 100%
+    );
+  }
+
+  .dark .grimoire-panel-header:hover {
+    background-color: #1e263d;
+    background-image: linear-gradient(
+      180deg,
+      rgba(42, 52, 82, 0.96) 0%,
+      rgba(26, 33, 54, 0.98) 100%
+    );
+  }
+
+  /* Engraved gold-and-indigo double divider between panel header and body */
+  .grimoire-panel-body {
+    border-top: 1px solid var(--rift-gold-soft);
+    box-shadow:
+      inset 0 2px 0 var(--rift-paper),
+      inset 0 3px 0 var(--rift-indigo-soft);
+  }
+
+  /* Diamond Rift seal ornament */
+  .grimoire-seal {
+    display: inline-grid;
+    place-items: center;
+    transform: rotate(45deg);
+    border: 1.5px solid var(--rift-gold);
+    background-color: var(--rift-paper);
+    box-shadow: 0 0 0 2px var(--rift-indigo-soft);
+  }
+
+  .grimoire-seal-core {
+    display: block;
+    width: 58%;
+    height: 58%;
+  }
+
+  /* Arc bookplate stamp for mission IDs (A1-01 .. EX-02) */
+  .grimoire-arc-plate {
+    border: 1px solid var(--rift-gold-soft);
+    background-color: var(--rift-vellum);
+    box-shadow: inset 2px 0 0 var(--rift-indigo);
+  }
+
+  /* Illuminated SVG diagram plate */
+  .grimoire-plate {
+    border: 1.5px solid var(--rift-gold-soft);
+    background-color: var(--rift-vellum);
+    padding: 3px;
+  }
+
+  .grimoire-plate-inner {
+    border: 1px solid var(--rift-indigo-soft);
+    background-color: var(--rift-paper);
+  }
+
+  /* Squared ledger progress gauge (single source of truth, no conflicting ring) */
   .ffta2-progress {
-    @apply block h-2 w-full appearance-none overflow-hidden rounded-full bg-stone-300/90 ring-1 ring-inset ring-stone-500/40 dark:bg-zinc-900 dark:ring-zinc-600/60;
+    display: block;
+    height: 0.5rem;
+    width: 100%;
+    appearance: none;
+    overflow: hidden;
+    border-radius: 1px;
+    border: 1px solid var(--rift-gold-soft);
+    background-color: var(--rift-vellum-deep);
   }
 
   .ffta2-progress::-webkit-progress-bar {
-    @apply rounded-full bg-stone-300/90 dark:bg-zinc-900;
+    background-color: var(--rift-vellum-deep);
   }
 
   .ffta2-progress::-webkit-progress-value {
-    @apply rounded-full bg-current transition-all duration-300;
+    background-color: currentColor;
+    transition: width 260ms ease;
   }
 
   .ffta2-progress::-moz-progress-bar {
-    @apply rounded-full bg-current transition-all duration-300;
+    background-color: currentColor;
+    transition: width 260ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ffta2-progress::-webkit-progress-value {
+      transition: none;
+    }
+
+    .ffta2-progress::-moz-progress-bar {
+      transition: none;
+    }
   }
 }

@@ -687,8 +687,8 @@ export function MissionTabs() {
 
                     {viewMode === "route" ? (
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold tabular-nums text-stone-700 dark:text-zinc-300">
-                                Story Progress: {completedStoryCount} /{" "}
+                            <span className="font-mono text-xs font-medium tabular-nums text-stone-800 dark:text-zinc-200">
+                                Story Progress: {completedStoryCount}/
                                 {storyRouteMissions.length} · 22 Story Missions
                                 (23 Battles — D4-16 is a 2-part sequence)
                             </span>
@@ -1081,7 +1081,7 @@ export function MissionTabs() {
                                                         )}
                                                         {checkpoint.badge}
                                                     </span>
-                                                    <h3 className="text-sm font-bold text-stone-950 dark:text-zinc-50">
+                                                    <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
                                                         {checkpoint.title}
                                                     </h3>
                                                 </div>
@@ -1244,7 +1244,7 @@ export function MissionTabs() {
                                                 >
                                                     <span className="min-w-0">
                                                         <span className="flex min-w-0 items-center gap-2">
-                                                            <span className="shrink-0 font-mono text-xs text-stone-600 dark:text-zinc-400">
+                                                            <span className="grimoire-arc-plate shrink-0 px-1.5 py-px font-mono text-[0.7rem] font-medium tabular-nums text-indigo-950 dark:text-amber-200">
                                                                 {mission.id}
                                                             </span>
                                                             <span className="min-w-0 truncate text-sm font-semibold">

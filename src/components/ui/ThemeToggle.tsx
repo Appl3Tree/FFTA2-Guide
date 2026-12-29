@@ -95,7 +95,7 @@ export function ThemeToggle(): JSX.Element {
             onClick={handleToggle}
             aria-label={actionLabel}
             title={actionLabel}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="grimoire-banner-control inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
             {isDark ? (
                 <Sun

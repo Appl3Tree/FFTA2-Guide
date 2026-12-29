@@ -18,7 +18,7 @@ function productionCspPlugin(authDomain?: string): Plugin {
         "script-src 'self' https://apis.google.com",
         "style-src 'self'",
         "img-src 'self' data:",
-        "font-src 'self' data:",
+        "font-src 'self'",
         `connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com ${safeAuthHost}`,
         `frame-src 'self' ${safeAuthHost} https://accounts.google.com`,
         "object-src 'none'",
@@ -44,6 +44,7 @@ export default defineConfig(({ mode }) => {
     base: "/FFTA2-Guide/",
     build: {
       outDir: "dist",
+      assetsInlineLimit: 0,
       rollupOptions: {
         output: {
           manualChunks(id) {

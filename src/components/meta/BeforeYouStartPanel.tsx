@@ -164,7 +164,7 @@ function TopicGroup({
                             {isOpen ? (
                                 <div
                                     id={contentId}
-                                    className="space-y-3 bg-[#faf5ea]/70 px-3 py-3 text-sm leading-relaxed text-stone-800 sm:px-4 dark:bg-zinc-950/50 dark:text-zinc-300"
+                                    className="space-y-3 bg-[#faf5ea]/70 px-3 py-3 font-serif text-sm leading-relaxed text-stone-800 sm:px-4 dark:bg-zinc-950/50 dark:text-zinc-300"
                                 >
                                     {topic.paragraphs.map((paragraph, index) => (
                                         <p key={`${topic.id}:paragraph:${index}`}>

@@ -18,8 +18,9 @@ export function JyllandAuctionRiftSvg() {
             role="region"
             aria-label="Jylland Auction House 6-Region Circuit and Grand Prize Schematic"
             tabIndex={0}
-            className="overflow-x-auto rounded-lg border border-stone-200 bg-[#fcfaf5] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-zinc-800 dark:bg-[#0e111a]"
+            className="grimoire-plate overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 dark:focus-visible:ring-amber-300"
         >
+            <div className="grimoire-plate-inner w-fit min-w-full p-2.5">
             <svg
                 viewBox="0 0 960 422"
                 role="img"
@@ -41,29 +42,42 @@ export function JyllandAuctionRiftSvg() {
                     Seventh Heaven, Tournesol, and Angel Ring.
                 </desc>
 
-                {/* Outer Rift Grimoire Frame */}
+                {/* Outer Rift Grimoire Frame — Engraved Gold-and-Indigo Double Rule */}
                 <rect
                     x="2"
                     y="2"
                     width="956"
                     height="418"
-                    rx="12"
+                    rx="2"
                     strokeWidth="1.5"
-                    className="fill-[#fffdf8] stroke-stone-300 dark:fill-[#141824] dark:stroke-slate-700"
+                    className="fill-[#fffdf8] stroke-amber-700/65 dark:fill-[#141824] dark:stroke-amber-400/55"
+                />
+                <rect
+                    x="6"
+                    y="6"
+                    width="948"
+                    height="410"
+                    rx="1"
+                    strokeWidth="0.9"
+                    className="fill-none stroke-indigo-900/35 dark:stroke-indigo-400/40"
+                />
+                <polygon
+                    points="22,20 27,25 22,30 17,25"
+                    className="fill-amber-600 dark:fill-amber-400"
                 />
 
                 {/* Header Banner */}
                 <text
-                    x="20"
+                    x="34"
                     y="30"
-                    className="fill-stone-900 font-sans text-[15px] font-bold dark:fill-zinc-50"
+                    className="fill-stone-900 font-display text-[14.5px] font-bold tracking-wide dark:fill-amber-50"
                 >
                     Jylland Auction House Circuit — 6 Regional Hubs &amp; Grand Prize Flow
                 </text>
                 <text
                     x="20"
                     y="48"
-                    className="fill-stone-600 font-sans text-[11px] dark:fill-zinc-400"
+                    className="fill-stone-700 font-serif text-[11px] dark:fill-zinc-300"
                 >
                     Auction Season opens for 20 days every 240-day year (220d rest · after B2-11) · Region Master (5× 1st) → Champions for Life → Artifact Grand Prizes
                 </text>
@@ -727,6 +741,7 @@ export function JyllandAuctionRiftSvg() {
                     ★ +1 Starting Coin per 10 played (1/2/3/5)
                 </text>
             </svg>
+            </div>
         </div>
     );
 }
@@ -748,8 +763,9 @@ export function BrightmoonTorSvg() {
             role="region"
             aria-label="Brightmoon Tor 3-Tower Progression and Reward Schematic"
             tabIndex={0}
-            className="overflow-x-auto rounded-lg border border-stone-200 bg-[#fcfaf5] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-zinc-800 dark:bg-[#0e111a]"
+            className="grimoire-plate overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 dark:focus-visible:ring-amber-300"
         >
+            <div className="grimoire-plate-inner w-fit min-w-full p-2.5">
             <svg
                 viewBox="0 0 940 448"
                 role="img"
@@ -770,29 +786,42 @@ export function BrightmoonTorSvg() {
                     repeatable Orb of Minwu steals from Blackwinds.
                 </desc>
 
-                {/* Outer Plate */}
+                {/* Outer Plate — Engraved Gold-and-Indigo Double Rule */}
                 <rect
                     x="2"
                     y="2"
                     width="936"
                     height="444"
-                    rx="12"
+                    rx="2"
                     strokeWidth="1.5"
-                    className="fill-[#fffdf8] stroke-stone-300 dark:fill-[#141824] dark:stroke-slate-700"
+                    className="fill-[#fffdf8] stroke-amber-700/65 dark:fill-[#141824] dark:stroke-amber-400/55"
+                />
+                <rect
+                    x="6"
+                    y="6"
+                    width="928"
+                    height="436"
+                    rx="1"
+                    strokeWidth="0.9"
+                    className="fill-none stroke-indigo-900/35 dark:stroke-indigo-400/40"
+                />
+                <polygon
+                    points="22,20 27,25 22,30 17,25"
+                    className="fill-amber-600 dark:fill-amber-400"
                 />
 
                 {/* Title Bar */}
                 <text
-                    x="20"
+                    x="34"
                     y="30"
-                    className="fill-stone-900 font-sans text-[15px] font-bold dark:fill-zinc-50"
+                    className="fill-stone-900 font-display text-[14.5px] font-bold tracking-wide dark:fill-amber-50"
                 >
                     Brightmoon Tor — 3-Tower Endgame Gauntlet
                 </text>
                 <text
                     x="20"
                     y="48"
-                    className="fill-stone-600 font-sans text-[11px] dark:fill-zinc-400"
+                    className="fill-stone-700 font-serif text-[11px] dark:fill-zinc-300"
                 >
                     HP &amp; MP carry over across floors · Bring Faerie Shoes or a Gria unit for every Floor 3 gap treasure/crystal · Clear each Tor in order
                 </text>
@@ -1270,6 +1299,7 @@ export function BrightmoonTorSvg() {
                     3) Floor 3 secret paths in all 3 towers require Faerie Shoes (Teleport) or a Gria (Fly).  4) Surround a crystal to warp up to 3 units together.
                 </text>
             </svg>
+            </div>
         </div>
     );
 }
