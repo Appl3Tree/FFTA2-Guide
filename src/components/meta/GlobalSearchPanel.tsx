@@ -743,6 +743,8 @@ export function GlobalSearchPanel({
         const focusFrame = window.requestAnimationFrame(() =>
             searchInputRef.current?.focus(),
         );
+        const returnFocusEl = returnFocusRef?.current ?? null;
+        const triggerEl = triggerRef.current ?? null;
 
         return () => {
             window.cancelAnimationFrame(focusFrame);
@@ -756,8 +758,8 @@ export function GlobalSearchPanel({
             }
             if (!skipReturnFocusRef.current) {
                 (
-                    returnFocusRef?.current ??
-                    triggerRef.current ??
+                    returnFocusEl ??
+                    triggerEl ??
                     previouslyFocused
                 )?.focus();
             }

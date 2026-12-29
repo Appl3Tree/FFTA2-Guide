@@ -59,7 +59,7 @@ export interface Reward {
 
 export type MissionTag = string;
 
-export interface RequiredTalents extends ClanTalentChanges {}
+export type RequiredTalents = ClanTalentChanges;
 
 export interface MissionRecruitmentResult {
     job: string;

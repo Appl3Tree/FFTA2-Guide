@@ -1,4 +1,4 @@
-import { ABILITIES, ABILITY_SETS, type AbilityMeta } from "./abilities/abilities";
+import { ABILITIES, type AbilityMeta } from "./abilities/abilities";
 import { EQUIPMENT } from "./equipment/equipment";
 import { RACE_JOBS } from "./races/raceJobs";
 import { JOB_ABILITY_ORDER } from "./abilityJobOrder";

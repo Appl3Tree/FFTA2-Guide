@@ -517,7 +517,7 @@ function AbilityChecklistView({
         if (!targets.some((target) => target.id === selectedId)) {
             setSelectedId(targets[0]?.id ?? "");
         }
-    }, [selectedId, targets]);
+    }, [selectedId, setSelectedId, targets]);
 
     const panelId =
         checklistKey === "abilityRace"

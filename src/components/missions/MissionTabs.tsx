@@ -557,7 +557,7 @@ export function MissionTabs() {
 
     React.useEffect(() => {
         if (!missionTrackingEnabled) setCompletionFilter("ALL");
-    }, [missionTrackingEnabled]);
+    }, [missionTrackingEnabled, setCompletionFilter]);
 
     const selectedMission =
         missions.find((mission) => mission.id === selectedMissionId) ?? null;
@@ -584,7 +584,7 @@ export function MissionTabs() {
     };
 
     const isFlutegrassCutoffPending =
-        Boolean(checked["mission:D4-01"]) && !Boolean(checked["mission:ME-08"]);
+        Boolean(checked["mission:D4-01"]) && !checked["mission:ME-08"];
 
     const resetFilters = () => {
         setActiveArc("ALL");
