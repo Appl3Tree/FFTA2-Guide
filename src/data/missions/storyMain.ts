@@ -42,7 +42,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         enemies: [
             {
                 name: "Klesta",
-                job: "crushatrice",
+                job: "Crushatrice",
                 notes: "Boss target. Territorial Marking creates pressure while the smaller Cockatrices interfere.",
                 abilities: {
                     A1: {
@@ -142,16 +142,28 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "A1-11",
         arc: "A1",
         name: "The Yellow Wings",
+        description: "Drive off those brigands, the Yellow Wings, before I lose what little business I got left! They've been squatting the highroad, demanding gil from all what pass by. If I can't use that highroad, I can't get to Camoa; and if I can't get to Camoa, I'm finished! -Kagran, Merchant",
         rank: 3,
+        fee: 100,
         questType: "Story Battle",
+        canDispatch: false,
+        canCancel: false,
+        members: 5,
         days: undefined,
         region: "Targ Wood",
-        objective: "Drive off the Yellow Wings bandits clogging the highroad.",
-        law: "Ice: weapons and abilities that use ice damage are forbidden.",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
+        objective: "Defeat all Foes!",
+        law: "Forbidden: Ice – Weapons and abilities that use ice are forbidden.",
         enemies: [
             {
                 name: "Kidd",
                 job: "Thief",
+                notes: "Bandit leader. Steals gil and carries Safeguard so his gear cannot be stolen or broken.",
                 abilities: {
                     A1: {
                         setId: "thievery",
@@ -171,6 +183,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "Animist",
+                notes: "Buffs with 100% Wool (Protect/Shell) when given free turns.",
                 abilities: {
                     A1: {
                         setId: "calling",
@@ -190,6 +203,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "White Monk",
+                notes: "Priority melee threat with high physical damage. Remove early.",
                 abilities: {
                     A1: {
                         setId: "discipline",
@@ -209,6 +223,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "Black Mage",
+                notes: "Area spell threat that forces your squad to spread out until defeated.",
                 abilities: {
                     A1: {
                         setId: "black-magick",
@@ -229,12 +244,13 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
             {
                 name: "Yellow Wings",
-                job: "iArcher",
+                job: "Archer",
+                notes: "Uses Focus to boost ranged damage from the back line.",
                 abilities: {
                     A1: {
                         setId: "precision",
                         abilityIds: [
-                        "focus"
+                            "focus"
                         ]
                     },
                     A2: null,
@@ -248,9 +264,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Focus on thinning the bandits first so they don’t surround your casters.",
-            "Use non-ice offensive options; keep any ice mages on support duties if you brought them.",
-            "Once the trash is under control, dogpile the leader with buffs and focused damage."
+            "Prioritize the White Monk and Black Mage first so the bandits cannot surround or nuke your casters.",
+            "Use non-ice offensive options; keep any ice mages on Fire, Thunder, or support duties.",
+            "Once the support bandits are thinned out, focus down Kidd and watch for Steal Gil."
         ],
         rewards: {
             gil: 1750,
@@ -263,36 +279,44 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "A1-16",
         arc: "A1",
         name: "You Say Tomato",
+        description: "You say tomato, I say kill them all! Why kill vegetables, you ask? Har! Did I mention quivering stalks, or slavering fangs? I was out for a stroll the other day and one bit clean through me britches! I doubt me or me britches are the only victims here. Help! -Gusah, Greengrocer",
         rank: 5,
+        fee: 100,
         questType: "Story Battle",
+        canDispatch: false,
+        canCancel: false,
+        members: 5,
         days: undefined,
         region: "Camoa",
+        prerequisite: "The Yellow Wings; visit Camoa",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
         objective: "Defeat all Foes!",
-        law: "Lightning: weapons and abilities that use lightning damage are forbidden.",
+        law: "Forbidden: Lightning – Weapons and abilities that use lightning are forbidden.",
         enemies: [
             {
                 name: "Randomized Name",
-                job: "Mandragora",
-                quantity: 3,
+                job: "Deadly Nightshade",
+                quantity: 4,
+                notes: "The 'tomatoes' — weak plant foes that can inflict Blind and Silence; three start on the right side of the map.",
             },
             {
                 name: "Randomized Name",
                 job: "Alraune",
                 quantity: 1,
-            },
-            {
-                name: "Randomized Name",
-                job: "Hornhead",
-                quantity: 1,
+                notes: "Strongest enemy on the field. Hits harder and spreads status pressure; clean it up once the Deadly Nightshades fall.",
             },
         ],
         strategy: [
-            "Adelle joins as a guest Thief for this fight — a welcome extra body.",
-            "The three Mandragoras ('tomatoes') on the right side of the map are the first priority; they go down easily.",
-            "The Alraune can inflict poison with its toxic attack, so keep a White Mage ready to Esuna.",
-            "Grab the treasure chest on the lower right with your fastest unit before enemies reach it.",
-            "Finish with the Hornhead; it hits hard but falls once the smaller enemies are cleared.",
-            "Avoid all lightning-element weapons and abilities for the duration."
+            "Adelle joins as a guest Thief alongside Cid, giving your clan extra bodies to control the map.",
+            "Clear the four Deadly Nightshades ('tomatoes') first — three start on the right side and go down quickly.",
+            "Both the Deadly Nightshades and the Alraune can inflict Blind and Silence, so keep Esuna or curative items ready.",
+            "Grab the treasure chest on the lower right with a fast unit before ending the battle.",
+            "Finish the Alraune last and avoid all lightning-element weapons and abilities under the law."
         ],
         rewards: {
             gil: 560,
@@ -305,33 +329,49 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "B2-01",
         arc: "B2",
         name: "Wanted: Ugohr",
+        description: "-WANTED!- Wanted: Ugohr, a green-colored shelling, last spotted on Baptiste Hill. One reported case of injury arising from contact with said beast. Payment to be made by injured party. -Jylland Defenders of the Peace",
         rank: 8,
+        fee: 200,
         questType: "Story Battle",
+        canDispatch: false,
+        canCancel: false,
+        members: 6,
+        days: undefined,
         region: "Baptiste Hill",
+        prerequisite: "You Say Tomato; visit Camoa",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
         objective: "Defeat Ugohr!",
-        law: "Restoring MP: any action that restores MP is forbidden.",
+        law: "Forbidden: Restoring MP – Actions that restore MP are forbidden.",
         enemies: [
             {
                 name: "Ugohr",
-                job: "Shelling",
+                job: "Great Tortoise",
                 quantity: 1,
+                notes: "The mark — a giant Great Tortoise with high physical defense and Counter. Flank from behind or hit with magick.",
             },
             {
                 name: "Randomized Name",
                 job: "Wolf",
                 quantity: 2,
+                notes: "Fast melee beasts; intercept them from behind before they reach your healer.",
             },
             {
                 name: "Randomized Name",
                 job: "Cockatrice",
                 quantity: 2,
+                notes: "Priority support foes — their Peck hits hard and they gain Quicken at critical HP, so finish them cleanly.",
             },
         ],
         strategy: [
-            "You can defeat all enemies for extra loot and EXP, or focus straight on Ugohr to end it fast.",
-            "Prioritize the Cockatrices early — their Peck can inflict Petrify, which snowballs badly.",
-            "Avoid MP-restoring actions entirely; plan spell usage upfront and rely on items or physical jobs for sustained damage.",
-            "Ugohr (the giant turtle/Shelling) is the mark — pin it with melee while ranged units chip away from safety."
+            "You can defeat all enemies for extra loot and EXP, or focus straight on Ugohr to end the mission fast.",
+            "Prioritize the Cockatrices early — their Peck hurts and critical-HP Quicken can catch wounded units off guard.",
+            "Avoid MP-restoring actions entirely; budget spell casts upfront and lean on items or physical jobs for sustained damage.",
+            "Ugohr (the Great Tortoise) is the mark — pin it with melee from behind while ranged and magick units chip away from safety."
         ],
         rewards: {
             gil: 1650,
@@ -344,39 +384,56 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "B2-06",
         arc: "B2",
         name: "Wanted: Gilmunto",
+        description: "-WANTED!- Wanted: Gilmunto, possibly a variant strain of nidhogg, known to lurk in the foothills of the Aldanna Range. Vicious and violent, should be considered dangerous in the extreme! Those without faith in their sword arm, give this one wide berth. -Jylland Defenders of the Peace",
         rank: 12,
+        fee: 300,
         questType: "Story Battle",
+        canDispatch: false,
+        canCancel: false,
+        members: 6,
+        days: undefined,
         region: "The Aldanna Range",
+        prerequisite: "Wanted: Ugohr; visit Graszton",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
         objective: "Defeat Gilmunto!",
-        law: "Fire: weapons and abilities that deal fire damage are forbidden.",
+        law: "Forbidden: Fire – Weapons and abilities that deal fire damage are forbidden.",
         enemies: [
             {
                 name: "Gilmunto",
                 job: "Asp",
                 quantity: 1,
+                notes: "The mark — a durable, high-damage serpent with multi-target attacks. Bring steady healing and save it for last unless rushing.",
             },
             {
                 name: "Randomized Name",
                 job: "Worgen",
                 quantity: 2,
+                notes: "Fast wolf-type harassers. Defeat first to protect your backline.",
             },
             {
                 name: "Randomized Name",
                 job: "Yellow Jelly",
                 quantity: 1,
+                notes: "Absorbs Lightning; remove after the Worgens with non-lightning attacks.",
             },
             {
                 name: "Randomized Name",
                 job: "Thunder Drake",
                 quantity: 1,
+                notes: "Absorbs Lightning and punishes clustered allies with lightning area attacks. Clear before Gilmunto.",
             },
         ],
         strategy: [
             "Gilmunto is the real threat — an Asp with high attack power and dangerous area pressure.",
             "Worgens act as wolf-type harassers; clear them early to protect your backline.",
-            "The Yellow Jelly absorbs most magic and can be tricky — use physical attacks on it.",
-            "The Thunder Drake can punish clustered units with lightning attacks, so keep a healer ready.",
-            "Fire is banned — rely on ice, water, or physical damage while avoiding lightning on the Jelly and Drake.",
+            "Both the Yellow Jelly and Thunder Drake absorb lightning, so avoid thunder attacks on them.",
+            "Keep your squad spread out and healed before the Thunder Drake or Gilmunto acts.",
+            "Fire is banned — rely on ice, water, or physical damage while saving Gilmunto for focused burst.",
             "Bring Protect/Shell to weather the early turns while you pick off the Worgens."
         ],
         rewards: {
@@ -389,36 +446,51 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
     {
         id: "B2-11",
         arc: "B2",
-        name: "Now That’s a Fire",
+        name: "Now That's a Fire!",
+        description: "Zedlei Forest has been bombed! Looking for a clan to rid our woods of an infestation of bombs! With auction season upon us, who doesn't want a few more clan points in the bank? -Society for Woodland Preservation",
         rank: 14,
+        fee: 300,
         questType: "Story Battle",
+        canDispatch: false,
+        canCancel: false,
+        members: 6,
+        days: undefined,
         region: "Zedlei Forest",
+        prerequisite: "Wanted: Gilmunto",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
         objective: "Defeat all Foes!",
-        law: "Restoring MP: actions that restore MP are forbidden.",
+        law: "Forbidden: Restoring MP – Actions that restore MP are forbidden.",
         enemies: [
             {
                 name: "Randomized Name",
                 job: "Bomb",
                 quantity: 3,
+                notes: "Fire-elemental Bombs. Weak to Ice, but they gain Quicken and Self-Destruct at critical HP — finish them cleanly.",
             },
             {
                 name: "Randomized Name",
-                job: "Red Jelly",
+                job: "Red Marshmallow",
                 quantity: 2,
+                notes: "Fire-elemental Flan (not a Bomb). Absorbs Fire and resists physical chip damage; hit it with Ice or Water spells.",
             },
             {
                 name: "Randomized Name",
                 job: "Floating Eye",
                 quantity: 2,
+                notes: "Lowest threat overall, though they can inflict Confuse/Blind and use Death Dive at critical HP.",
             },
         ],
         strategy: [
-            "Seven enemies total — an even fight on paper, but level disparity can hurt.",
-            "Bombs will Self-Destruct near low HP — keep units spread out to avoid catching multiple allies in the blast.",
-            "Red Jellies absorb fire and resist magic generally; use physical or water-element attacks on them.",
-            "Floating Eyes can inflict confusion and blind, so bring Esuna or Remedy items.",
-            "MP restoring is banned — plan your spell slots carefully and lean on physical jobs for sustained output.",
-            "Take down a few enemies before they can act to avoid being overwhelmed by seven units acting in sequence."
+            "Focus down a few enemies quickly so the group cannot chain turns against wounded party members.",
+            "Bombs trigger Quicken and Self-Destruct at critical HP — keep units spread out and burst them down with Ice spells.",
+            "Red Marshmallows are fire-absorbing Flans (not Bombs) — avoid Fire and hit them with Ice or Water magick.",
+            "Floating Eyes can inflict Confuse and Blind and use Death Dive at critical HP, so keep Esuna or Remedy ready.",
+            "MP restoration is forbidden — budget spell casts carefully and lean on physical jobs for sustained output."
         ],
         rewards: {
             gil: 2870,
@@ -431,30 +503,44 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "B2-16",
         arc: "B2",
         name: "Pearls in the Deep",
+        description: "Tis the season: zingu pearl season in the Galerria Deep! All those who wish to go pearl hunting must register by accepting this quest. WARNING: Unregistered pearl hunters will be caught and tried as poachers. -Galerria Jewelers",
         rank: 17,
+        fee: 300,
         questType: "Story Battle",
-        region: "The Galleria Deep",
+        canDispatch: false,
+        canCancel: false,
+        members: 6,
+        days: undefined,
+        region: "The Galerria Deep",
+        prerequisite: "Now That's a Fire!; complete an auction",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 0,
+        },
         objective: "Defeat the Lord of the Flowsand!",
-        law: "Nu Mou Actions Only: Nu Mou units may only move and perform basic attacks.",
+        law: "Forbidden: Actions by Nu Mou – Actions by Nu Mou units are forbidden.",
         enemies: [
             {
                 name: "Lord of the Flowsand",
                 job: "Yowie",
                 quantity: 1,
+                notes: "The mark — high HP and dangerous Draw In attacks that pull allies into the pit and heal itself. You start with high ground.",
             },
             {
                 name: "Randomized Name",
                 job: "Antlion",
                 quantity: 3,
+                notes: "Support pit beasts that advance from the sands while you pressure the mark.",
             },
         ],
         strategy: [
-            "Your Nu Mou units — usually your most powerful mages — are reduced to basic attacks only. Plan around their absence.",
-            "The mark, Lord of the Flowsand, uses a pull ability to drag units adjacent to it — positioning matters enormously.",
-            "The support Antlions will advance on you relentlessly; pick them off as they come rather than letting them swarm.",
-            "You start with the high ground advantage — use it to keep melee enemies at a distance and exploit range.",
-            "Bring a Bishop with Aero to deal damage on the wing, supplementing your restricted Nu Mou.",
-            "Once the Antlion support is controlled, commit everything to the Lord of the Flowsand for the win."
+            "Actions by Nu Mou are forbidden, so bench Nu Mou units (or leave them waiting) and bring non-Nu Mou healers and casters.",
+            "The mark, Lord of the Flowsand, uses Draw In to pull units into the pit and drain HP — positioning matters enormously.",
+            "You start with the high ground advantage — hold the ledge to punish advancing Antlions and use ranged attacks safely.",
+            "Bring a Bishop with Aero or ranged attackers from other races to chip down the Flowsand Lord without relying on Nu Mou.",
+            "Once the Antlion pressure is under control, commit everything to the Lord of the Flowsand to end the battle."
         ],
         rewards: {
             gil: 3490,
@@ -692,12 +778,19 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Golem-type enemies that the Alchemist can control via Beastmaster."
             },
         ],
-        strategy: [    ],
+        strategy: [
+            "The Alchemist is the only required target. Remove the two Headless and Ranger if they block the route, but do not harm the protected female Raptor under the law.",
+            "Unequip Counter/Bonecrusher so retaliations do not accidentally strike the Gria Raptor (Harming Females law), and watch for the Ranger's Mirror Items and the Alchemist's Beastmaster control over the Headless golems.",
+            "PERMANENT MISSABLE CUTOFF: Visit Sant D'alsa Bluff right after accepting D4-01 or clearing the Aisenfield fight — before crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar, which triggers the hard permanent lock on ME-08 (Flutegrass Battle).",
+            "Flutegrass can make the Shining Lute, but that lute has another acquisition route; the Brilliant Theorbo from the standard request is the harder instrument to replace.",
+            "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save — Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; also winnable in D1-07 The Rivalry of the Rupies) vs. Brilliant Theorbo (Strawood + Spiral Vine; otherwise obtainable by clearing E1-04 Bonga Bugle - Mistleaf in 4–5 rounds — 1–3 rounds awards Nirvana instead — or winning Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis)."
+        ],
         rewards: {
             gil: 4730,
             cp: 54,
             loot: "Emperor Scale ×2, Star Fragments ×3"
         },
+        notes: "Permanent missable warning: after winning the Aisenfield battle for Strawood, visit Sant D'alsa Bluff before returning to Fluorgis / crafting Hurdy's instrument so you do not permanently miss ME-08 (Flutegrass).",
         tags: ["story", "law-gimmick"]
     },
     {
@@ -817,41 +910,68 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         questType: "Story Battle",
         fee: 500,
         region: "The Ruins of Delgantua",
-        objective: "Defeat Illua!",
-        law: "Being Robbed: having gil or items stolen is forbidden.",
+        objective: "Phase 1: Defeat Illua! Phase 2: Defeat the Neukhia!",
+        law: "Phase 1: Being Robbed (Judge banished at battle start). Phase 2: Opportunity Commands.",
         enemies: [
             {
                 name: "Illua",
-                job: "Spellblade",
+                job: "Nightshade",
                 quantity: 1,
-                notes: "Unique boss with a powerful personal ability set. Removes the judge — no clan privilege and no unit revival for the duration."
+                notes: "Phase 1 — Ruins of Delgantua boss. Banishes the Judge at Turn 0 (no clan privilege or unit revival), uses Dimensional Rift (cuts HP by 75%), and has Reflex to evade basic attacks."
             },
             {
                 name: "Ewen",
                 job: "Nightfall",
                 quantity: 1,
-                notes: "Uses Throw, Unspell, and Dual Wield — can dual-wield for devastating physical combos."
+                notes: "Phase 1 — Uses Throw, Unspell, and Dual Wield for devastating physical combos."
             },
             {
                 name: "Randomized Name",
                 job: "Elementalist",
                 quantity: 1,
-                notes: "Uses Fire Whip, Boulder Crush, and Sliprain — wide elemental coverage."
+                notes: "Phase 1 — Uses Fire Whip, Boulder Crush, and Sliprain for wide elemental coverage."
             },
             {
                 name: "Randomized Name",
                 job: "Spellblade",
                 quantity: 1,
-                notes: "Viera Spellblade with Poison Blade, Sleep Blade, and more — can apply debilitating status effects through weapon attacks."
+                notes: "Phase 1 — Viera Spellblade with Poison Blade, Sleep Blade, and debilitating status weapon attacks."
+            },
+            {
+                name: "Randomized Name",
+                job: "Seer",
+                quantity: 1,
+                notes: "Phase 1 — Support caster adding healing and Magick Frenzy pressure."
+            },
+            {
+                name: "Randomized Name",
+                job: "Illusionist",
+                quantity: 1,
+                notes: "Phase 1 — Party-wide elemental magick threat across the ruins."
+            },
+            {
+                name: "Neukhia Pod",
+                job: "Neukhia Pod",
+                quantity: 1,
+                notes: "Phase 2 — Zellea / The Rift boss flanked by 4 purple magickal cannon Charge nodes."
+            },
+            {
+                name: "Randomized Name",
+                job: "Plague",
+                quantity: 2,
+                notes: "Phase 2 — Rift-spawned monsters flanking the Neukhia Pod and the 4 purple magickal cannon nodes."
             },
         ],
-        strategy: [  ],
+        strategy: [
+            "Phase 1: Illua banishes the Judge on Turn 0 (no clan privilege or revival), so protect healers and bring Reraise. Watch for Dimensional Rift cutting HP by 75% and Illua's Reflex evading basic attacks — finish her with skills, magick, or guaranteed-hit abilities.",
+            "Phase 2: Avoid Opportunity Commands under the active law. Use the 4 purple magickal cannon Charge nodes (which are legal) to fire the cannon; firing it 4 times before defeating the Neukhia Pod unlocks the missable Fire The Cannon! RetroAchievement."
+        ],
         rewards: {
             gil: 6550,
             cp: 68,
             loot: "Crusader Tonic ×1"
         },
-        tags: ["story", "law-gimmick"]
+        tags: ["story", "multi-battle", "boss", "law-gimmick"]
     },
     {
         id: "E5-01",
@@ -941,7 +1061,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "E5-11",
         arc: "E5",
         name: "Pirate Problems",
-        description: "\"Lord Even, was it? Heard you're in possession of that rarest of treasures, the 'Black Cat,' and we're coming to Camoa for it! See you soon! Swiftest of the Sky Pirates, Vaan & Penelo\" Wanted: Someone to deal with sky pirates. -Fohgginus Eden",
+        description: "\"Lord Eden, was it? Heard you're in possession of that rarest of treasures, the 'Black Cat,' and we're coming to Camoa for it! See you soon! Swiftest of the Sky Pirates, Vaan & Penelo\" Wanted: Someone to deal with sky pirates. -Fohgginus Eden",
         rank: 46,
         questType: "Story Battle",
         fee: 500,
@@ -1009,12 +1129,39 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         enemies: [
             {
                 name: "Illua",
-                job: "Spellblade",
+                job: "Nightshade",
                 quantity: 1,
-                notes: "Final boss of the main arc. Very fast and hits extremely hard."
+                notes: "Final boss of the main arc. Very fast, hits extremely hard, and banishes the Judge on Turn 0 unless D4-07 (I've Been Had, Kupo!) was cleared first."
+            },
+            {
+                name: "Randomized Name",
+                job: "Red Mage",
+                quantity: 1,
+                notes: "Viera support caster with Doublecast and elemental/healing coverage."
+            },
+            {
+                name: "Randomized Name",
+                job: "Summoner",
+                quantity: 1,
+                notes: "Viera summon caster providing wide-area magick and Phoenix support."
+            },
+            {
+                name: "Randomized Name",
+                job: "Time Mage",
+                quantity: 1,
+                notes: "Male support caster protected if Harming Males remains active; provides Haste and Quick support."
+            },
+            {
+                name: "Randomized Name",
+                job: "Arcanist",
+                quantity: 1,
+                notes: "Male support caster protected if Harming Males remains active; uses Graviga and arcane pressure."
             },
         ],
-        strategy: [   ],
+        strategy: [
+            "MISSABLE CUTOFF (My Judge!): Clear D4-07 (I've Been Had, Kupo!) before starting E5-16. Without clearing D4-07 first, Illua banishes the Judge on Turn 0, permanently locking out the missable My Judge! RetroAchievement; once D4-07 is cleared, Ezel's card triggers automatically and keeps Harming Males active for the fight.",
+            "Focus Illua directly to end the battle, and avoid harming the male Time Mage and Arcanist while Harming Males is active."
+        ],
         rewards: {
             gil: 9870,
             cp: 94,
@@ -1035,9 +1182,15 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         enemies: [
             {
                 name: "Illua",
-                job: "Spellblade",
+                job: "Nightshade",
                 quantity: 1,
                 notes: "Powered up by the Grimoire of the Rift. Very dangerous — she is even more formidable than the previous encounter."
+            },
+            {
+                name: "Randomized Name",
+                job: "Behemoth",
+                quantity: 2,
+                notes: "Initial Inner Sanctum spawns alongside Illua before additional Rift reinforcements arrive."
             },
         ],
         strategy: [

@@ -286,7 +286,7 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
     "fire-drake": {
         id: 'fire-drake',
         job: 'Fire Drake',
-        description: "Scales cover the body of this migty wyrm. Its breath scorches the earth.",
+        description: "Scales cover the body of this mighty wyrm. Its breath scorches the earth.",
         absorb: ["Fire"],
         immune: null,
         half: null,
@@ -341,10 +341,10 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
         id: 'jormungand',
         job: 'Jormungand',
         description: "This powerful drake breathes gouts of dark flame that sow misery and despair.",
-        absorb: null,
+        absorb: ["Dark"],
         immune: null,
-        half: null,
-        weak: null
+        half: ["Fire", "Ice", "Lightning"],
+        weak: ["Holy"]
     },
     nidhogg: {
         id: 'nidhogg',
@@ -368,10 +368,10 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
         id: 'opion',
         job: 'Opion',
         description: "The fangs of this powerful drake are harder than any metal worked by hand of man.",
-        absorb: null,
+        absorb: ["Dark"],
         immune: null,
-        half: null,
-        weak: null
+        half: ["Fire", "Ice", "Lightning"],
+        weak: ["Holy"]
     },
     zahak: {
         id: 'zahak',
@@ -574,7 +574,7 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
     "magick-pot": {
         id: 'magick-pot',
         job: 'Magick Pot',
-        description: null,
+        description: "A whimsical pot spirit that rewards Elixirs with huge AP/loot rather than fighting normally.",
         absorb: ["All elements"],
         immune: null,
         half: null,
@@ -838,8 +838,8 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
         description: 'Wolves are often found in the wild places of Ivalice, where they prey on unwary travelers.',
         absorb: null,
         immune: null,
-        half: ["Earth",],
-        weak:["Water",] 
+        half: ["Earth"],
+        weak: ["Water"]
     },
     worgen: {
         id: 'worgen',

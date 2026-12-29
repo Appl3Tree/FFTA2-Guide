@@ -493,7 +493,7 @@ export const OPTIONAL_MISSIONS_B4: Mission[] = [
     enemies: [
         { name: "Duke Snakeheart", job: "Arcanist", quantity: 1, notes: "Guest to protect. Keep him alive while clearing the Duelhorn attackers." },
         { name: "Randomized Name", job: "Ninja", quantity: 1, notes: "Primary threat. Uses Earth Veil, Oblivion, Magick Frenzy, and Blink Counter; defeating this unit effectively ends the enemy push." },
-        { name: "Night Dancer", job: "Dancer", quantity: 1, notes: "Has Charisma, Traumatize, Lancet, and Ribbon-bearer." },
+        { name: "Night Dancer", job: "Trickster", quantity: 1, notes: "Cross-dressing male Bangaa Trickster with Charisma, Traumatize, Lancet, and Ribbon-bearer." },
         { name: "Randomized Name", job: "Seer", quantity: 1, notes: "Support caster with Esuna, Sandstorm, and Expose Weakness." },
         { name: "Randomized Name", job: "Master Monk", quantity: 1, notes: "Uses Withering Strike, Body Slam, Greased Lightning, and Counter." },
     ],

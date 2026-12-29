@@ -102,7 +102,7 @@ export const OPTIONAL_MISSIONS_C5: Mission[] = [
         objective: "Defeat all Foes!",
         law: "Forbidden: Restoring MP – Actions that restore MP are forbidden.",
     enemies: [
-        { name: "Randomized Name", job: "Deathscythe", quantity: 1, notes: "Uses Doom, Shackle, Daraga, and Blood Price. Priority target." },
+        { name: "Randomized Name", job: "Deathscythe", quantity: 1, notes: "Uses Doom, Shackle, Darkga, and Blood Price. Priority target." },
         { name: "Randomized Name", job: "Nidhogg", quantity: 1, notes: "Uses Fire and Ice Breath." },
         { name: "Randomized Name", job: "Great Malboro", quantity: 1, notes: "Uses Eerie Sound Wave, Goo, and Putrid Breath — heavy debuffer." },
         { name: "Randomized Name", job: "Lamia", quantity: 1, notes: "Uses Night, Twister, and Hand Slap." },
@@ -158,9 +158,9 @@ export const OPTIONAL_MISSIONS_C5: Mission[] = [
         id: "C5-05",
         arc: "C5",
         name: "Ravager",
-        description: "To Clan Gully, Think you're all that? Prove it! I'm waiting in the Galleria Deep! Tigrina, Ravager",
+        description: "To Clan Gully, Think you're all that? Prove it! I'm waiting in the Galerria Deep! Tigrina, Ravager",
         rank: 44,
-        region: "The Galleria Deep",
+        region: "The Galerria Deep",
         fee: 500,
         days: 20,
         questType: "Meet Objectives",
@@ -187,7 +187,8 @@ export const OPTIONAL_MISSIONS_C5: Mission[] = [
         rewards: {
             gil: 6720,
             cp: 88,
-            loot: "Scarletite ×1"
+            loot: "Scarletite ×1",
+            other: "Ravager job"
         },
         notes: "",
         tags: ["optional"]
@@ -226,7 +227,8 @@ export const OPTIONAL_MISSIONS_C5: Mission[] = [
         rewards: {
             gil: 3050,
             cp: 52,
-            loot: "Hero Tonic ×4"
+            loot: "Hero Tonic ×4",
+            other: "Lanista job"
         },
         notes: "",
         tags: ["optional"]

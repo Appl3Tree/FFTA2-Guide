@@ -24,19 +24,19 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     // =========================
     // A2 block
     // =========================
-    "A2-01": ["optional", "multi-battle", "elite", "treasure"], // Camoa Cup – cup tournament, unlocks esper item :contentReference[oaicite:5]{index=5}
+    "A2-01": ["optional", "multi-battle", "elite", "treasure"], // Camoa Cup – cup tournament, awards Scion accessory
     "A2-02": ["optional"], // The Sun Seal
     "A2-03": ["optional"], // The Moon Seal
-    "A2-04": ["optional", "hunt", "notorious-mark"], // Wanted: The Cyanwolf 
-    "A2-05": ["optional", "multi-battle", "elite", "treasure"], // Graszton Cup :contentReference[oaicite:7]{index=7}
+    "A2-04": ["optional", "hunt", "notorious-mark"], // Wanted: The Cyanwolf
+    "A2-05": ["optional", "multi-battle", "elite", "treasure"], // Graszton Cup
     "A2-06": ["optional"], // The Stone With No Name
-    "A2-07": ["optional"], // The Whom Gods Bow
+    "A2-07": ["optional"], // To Whom Gods Bow
     "A2-08": ["optional"], // An Unfamiliar Land
-    "A2-09": ["optional", "multi-battle", "elite", "treasure"], // Moorabella Cup :contentReference[oaicite:8]{index=8}
+    "A2-09": ["optional", "multi-battle", "elite", "treasure"], // Moorabella Cup
     "A2-10": ["optional"], // Odd Places
     "A2-11": ["optional"], // What Was Lost
     "A2-12": ["optional"], // The Way of the Meek
-    "A2-13": ["optional", "multi-battle", "elite", "treasure"], // Fluorgis Cup :contentReference[oaicite:9]{index=9}
+    "A2-13": ["optional", "multi-battle", "elite", "treasure"], // Fluorgis Cup
     "A2-14": ["optional"], // The Way of the Timid
     "A2-15": ["optional", "story-cameo", "chain"], // Pirate Attack – part of Vaan/Penelo pirate arc 
     "A2-16": ["optional", "hunt", "notorious-mark"], // Wanted: Big Eyes 
@@ -44,7 +44,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     // =========================
     // A3 block
     // =========================
-    "A3-01": ["optional", "multi-battle", "elite", "treasure"], // Goug Cup :contentReference[oaicite:12]{index=12}
+    "A3-01": ["optional", "multi-battle", "elite", "treasure"], // Goug Cup
     "A3-03": ["optional", "hunt", "notorious-mark"], // Wanted: The Mirage Bunny
     "A3-05": ["optional", "multi-battle", "elite", "treasure"], // Loar Cup 
     "A3-06": ["optional", "hunt", "notorious-mark"], // Wanted: Florah 
@@ -67,7 +67,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "A4-06": ["optional", "hunt", "notorious-mark"], // Wanted: Floraxion
     "A4-08": ["optional", "hunt", "notorious-mark"], // Wanted: Musician!
     "A4-10": ["optional", "hunt", "notorious-mark"], // Wanted: Moogle Rangers
-    "A4-11": ["optional", "hunt", "notorious-mark", "elite", "job-unlock"], // Red King of Cinquleur – also unlocks Red Mage via Cinquleur chain :contentReference[oaicite:18]{index=18}
+    "A4-11": ["optional", "hunt", "notorious-mark", "elite"], // Red King of Cinquleur
     "A4-12": ["optional", "hunt", "notorious-mark"], // Wanted: Tutor
     "A4-14": ["optional", "hunt", "notorious-mark", "elite"], // Wanted: The Mutadragons – late-game high-rank mark tied into Adelle chain 
     "A4-15": ["optional", "hunt", "notorious-mark", "elite"], // Blue King of Cinquleur
@@ -82,7 +82,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "A5-07": ["optional", "hunt", "notorious-mark", "elite"], // Black King of Cinquleur
     "A5-08": ["optional", "hunt", "notorious-mark"], // Wanted: Caretaker
     "A5-11": ["optional", "hunt", "notorious-mark", "elite"], // White King of Cinquleur
-    "A5-14": ["optional", "hunt", "notorious-mark", "elite", "boss", "chain"], // The Five Kings – all Cinquleur at once :contentReference[oaicite:21]{index=21}
+    "A5-14": ["optional", "hunt", "notorious-mark", "elite", "boss", "chain"], // The Five Kings – all Cinquleur at once
 
     // =========================
     // B1 block
@@ -113,7 +113,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "B2-08": ["optional"], // It's a Trap!
     "B2-09": ["optional", "hunt", "notorious-mark"], // Wanted: Lang Bros
     "B2-10": ["optional"], // Books of Magick
-    "B2-11": ["story"], // Now That's a Fire
+    "B2-11": ["story"], // Now That's a Fire!
     "B2-13": ["optional"], // The Ultimate Book
     "B2-14": ["optional"], // Clan Mates
     "B2-15": ["optional"], // For the Cause
@@ -131,7 +131,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "B3-11": ["optional", "chain"], // Duelhorn – named clan chain quest 
     "B3-13": ["optional"], // Wanted: Barmaid
     "B3-14": ["optional", "chain"], // Making Port – Duelhorn chain 
-    "B3-16": ["optional", "job-unlock"], // Knowing the Beast – unlocks Beastmaster :contentReference[oaicite:36]{index=36}
+    "B3-16": ["optional", "job-unlock"], // Knowing the Beast – unlocks Beastmaster
 
     // =========================
     // B4 block
@@ -139,31 +139,31 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "B4-01": ["optional", "chain"], // Great Land Festival – House Bowen / Al-Cid related festival
     "B4-02": ["optional", "chain"], // Strong Lady – Duelhorn chain (Night Dancer) 
     "B4-03": ["optional"], // I Want to Forget
-    "B4-04": ["optional", "job-unlock"], // The Goug Consortium – unlocks Fusilier :contentReference[oaicite:38]{index=38}
-    "B4-05": ["optional", "chain"], // Wanted: Sidekick – Duelhorn chain (Snakeheart) 
-    "B4-06": ["optional", "chain", "protection"], // Caravan Cry – protect Alys 
+    "B4-04": ["optional", "job-unlock"], // The Goug Consortium – unlocks Fusilier
+    "B4-05": ["optional", "chain"], // Wanted: Sidekick – Duelhorn chain (Snakeheart)
+    "B4-06": ["optional", "chain", "protection"], // Caravan Cry – protect Alys
     "B4-07": ["optional"], // Under the Weather
-    "B4-08": ["optional", "job-unlock"], // The Eastwatch – unlocks Parivir :contentReference[oaicite:41]{index=41}
+    "B4-08": ["optional", "job-unlock"], // The Eastwatch – unlocks Parivir
     "B4-09": ["optional", "hunt", "notorious-mark"], // Wanted: Shiny Maces
-    "B4-10": ["optional", "chain", "boss"], // Aid the Serpent – Duelhorn chain, Duke Snakeheart boss 
-    "B4-11": ["optional", "job-unlock"], // A Chill in the Night – part of job/ability unlock path (iffy; leaving empty feels safer)
-    "B4-12": ["optional", "job-unlock"], // To Be a Spellblade – unlocks Spellblade + protection objective :contentReference[oaicite:43]{index=43}
-    "B4-13": ["optional", "job-unlock"], // Banbanga! – unlocks Master Monk :contentReference[oaicite:44]{index=44}
-    "B4-14": ["optional", "chain"], // Caravan Cry II – Duelhorn chain, protect Duke Snakeheart 
-    "B4-15": ["optional", "hunt", "notorious-mark", "elite"], // Blue King of Cinquleur already tagged in A4; this is different: Show of Strength (Duelhorn); leave as ["optional"]
-    "B4-16": ["optional", "job-unlock"], // Lord Grayrl! – unlocks Viking :contentReference[oaicite:46]{index=46}
+    "B4-10": ["optional", "chain", "boss"], // Aid the Serpent – Duelhorn chain, Duke Snakeheart boss
+    "B4-11": ["optional", "chain"], // A Chill in the Night
+    "B4-12": ["optional", "job-unlock"], // To Be a Spellblade – unlocks Spellblade + protection objective
+    "B4-13": ["optional"], // Wanted: Artillery
+    "B4-14": ["optional", "chain"], // Caravan Cry II – Duelhorn chain, protect Duke Snakeheart
+    "B4-15": ["optional", "chain", "protection"], // Show of Strength – protect Ghi
+    "B4-16": ["optional", "job-unlock"], // Lord Grayrl! – unlocks Viking
 
     // =========================
     // B5 block
     // =========================
     "B5-01": ["optional", "hunt", "notorious-mark"], // Wanted: Woodcutter
     "B5-02": ["optional"], // Summons (Duelhorn chain, but leaving untagged beyond chain)
-    "B5-03": ["optional", "hunt", "elite"], // Hunted – Ultima esper hunt :contentReference[oaicite:47]{index=47}
-    "B5-04": ["optional", "chain", "job-unlock"], // Geomancer's Way - Snow :contentReference[oaicite:48]{index=48}
+    "B5-03": ["optional", "hunt", "elite"], // Hunted – Frimelda chain
+    "B5-04": ["optional", "chain", "job-unlock"], // Geomancer's Way - Snow
     "B5-05": ["optional"], // Wanted: Assistant
     "B5-06": ["optional", "chain", "boss", "multi-battle"], // Three-Point Strategy – Duelhorn multi-city bosses
-    "B5-07": ["optional", "chain", "recruit", "multi-battle", "protection"], // Memories Forged – Duelhorn epilogue chain
-    "B5-08": ["optional", "chain", "job-unlock"], // Geomancer's Way - Mist :contentReference[oaicite:50]{index=50}
+    "B5-07": ["optional", "chain", "recruit", "multi-battle", "protection"], // Memories Forged – recruits Frimelda
+    "B5-08": ["optional", "chain", "job-unlock"], // Geomancer's Way - Mist
     "B5-10": ["optional", "chain", "boss"], // The Last Duelhorn – Maquis boss 
     "B5-11": ["optional", "chain", "boss"], // The Way of the Sword – Frimelda duel 
     "B5-14": ["optional", "chain"], // Lethean Draught – Duelhorn epilogue chain
@@ -176,17 +176,17 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "C1-01": ["optional", "chain"], // It's a Secret to Everybody – part of harvest/food chain 
     "C1-02": ["optional"], // Hellhound Astray
     "C1-03": ["optional"], // My Little Carrot
-    "C1-04": ["optional", "chain"], // An Earnest Multitde – Earnest chain
+    "C1-04": ["optional", "chain"], // An Earnest Multitude – Earnest chain
     "C1-05": ["optional", "chain"], // Foodstuffs: Nutrition – Foodstuffs chain 
     "C1-06": ["optional", "chain"], // Foodstuffs: Bon Appetit – Foodstuffs chain
     "C1-07": ["optional", "chain"], // An Earnest Quandary – Earnest chain
     "C1-09": ["optional", "chain"], // House Bowen's Challenge – Bowen chain
     "C1-10": ["optional", "chain"], // Yellow Wings in Trouble – Bowen chain
     "C1-11": ["optional", "chain"], // An Earnest Search – Earnest chain
-    "C1-12": ["optional", "job-unlock"], // The Nu Mou Nobles – unlocks Arcanist :contentReference[oaicite:58]{index=58}
+    "C1-12": ["optional", "job-unlock"], // The Nu Mou Nobles – unlocks Arcanist
     "C1-13": ["optional", "chain"], // Seeding the Harvest – harvest chain
     "C1-14": ["optional", "chain"], // A Harvest Hand – harvest chain
-    "C1-15": ["optional", "job-unlock"], // The Bangaa Brotherhood – unlocks Cannoneer :contentReference[oaicite:59]{index=59}
+    "C1-15": ["optional", "job-unlock"], // The Bangaa Brotherhood – unlocks Cannoneer
     "C1-16": ["optional"], // It's the Thought
 
     // =========================
@@ -219,34 +219,34 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "C3-09": ["optional"], // Stuck in the Muck
     "C3-10": ["optional", "chain", "protection"], // Poachers Spotted – poaching chain
     "C3-11": ["story"], // Rumors Abound
-    "C3-13": ["optional", "job-unlock"], // Kyrra, Dragoon – unlocks Dragoon :contentReference[oaicite:65]{index=65}
-    "C3-14": ["optional", "job-unlock"], // Green Dominion – unlocks Green Mage :contentReference[oaicite:66]{index=66}
+    "C3-13": ["optional", "job-unlock"], // Kyrra, Dragoon – unlocks Dragoon
+    "C3-14": ["optional", "job-unlock"], // Green Dominion – unlocks Green Mage
     "C3-15": ["optional"], // An Unseen Foe
     "C3-16": ["story"], // Sleepless Nights
 
     // =========================
     // C4 block
     // =========================
-    "C4-01": ["optional", "job-unlock", "boss"], // Veis, Assassin – unlocks Assassin :contentReference[oaicite:67]{index=67}
-    "C4-02": ["optional", "job-unlock"], // To Be a Fighter – unlocks Fighter :contentReference[oaicite:68]{index=68}
-    "C4-05": ["optional", "job-unlock"], // Popocho's Chocobos – unlocks Chocobo Knight :contentReference[oaicite:69]{index=69}
-    "C4-06": ["optional", "job-unlock"], // Of Kupos and Cannons – unlocks Flintlock :contentReference[oaicite:70]{index=70}
-    "C4-07": ["optional", "job-unlock"], // Instrument of Inspiration – unlocks Raptor :contentReference[oaicite:71]{index=71}
+    "C4-01": ["optional", "job-unlock", "boss"], // Veis, Assassin – unlocks Assassin
+    "C4-02": ["optional", "job-unlock"], // To Be a Fighter – unlocks Fighter
+    "C4-05": ["optional", "job-unlock"], // Popocho's Chocobos – unlocks Chocobo Knight
+    "C4-06": ["optional", "job-unlock"], // Of Kupos and Cannons – unlocks Flintlock
+    "C4-07": ["optional", "job-unlock"], // Instrument of Inspiration – unlocks Raptor
     "C4-08": ["optional"], // Loar Airships Grounded
-    "C4-09": ["optional", "job-unlock"], // Treasured Tomes – unlocks Scholar :contentReference[oaicite:72]{index=72}
-    "C4-10": ["optional", "job-unlock"], // Sleight of Hand – unlocks Trickster :contentReference[oaicite:73]{index=73}
+    "C4-09": ["optional", "job-unlock"], // Treasured Tomes – unlocks Scholar
+    "C4-10": ["optional", "job-unlock"], // Sleight of Hand – unlocks Trickster
     "C4-11": ["optional"], // Kidnapping!?
-    "C4-13": ["optional", "job-unlock"], // Banbanga! – unlocks Master Monk :contentReference[oaicite:74]{index=74}
-    "C4-14": ["optional", "job-unlock"], // The Cat's Meow – unlocks Seer :contentReference[oaicite:75]{index=75}
+    "C4-13": ["optional", "job-unlock"], // Banbanga! – unlocks Master Monk
+    "C4-14": ["optional", "job-unlock"], // The Cat's Meow – unlocks Seer
     "C4-15": ["optional"], // The Storage Shed
 
-    "C5-01": ["optional", "chain", "job-unlock"], // Geomancer's Way - Rain :contentReference[oaicite:76]{index=76}
-    "C5-02": ["optional", "chain", "job-unlock"], // Geomancer's Way - Sun :contentReference[oaicite:77]{index=77}
+    "C5-01": ["optional", "chain", "job-unlock"], // Geomancer's Way - Rain
+    "C5-02": ["optional", "chain", "job-unlock"], // Geomancer's Way - Sun
     "C5-03": ["optional"], // Starstruck
-    "C5-04": ["optional", "timed"], // Moorabella Nightwatch – defeat foes in limited rounds :contentReference[oaicite:78]{index=78}
-    "C5-05": ["optional", "job-unlock", "hunt"], // Ravager – unlocks Ravager :contentReference[oaicite:79]{index=79}
-    "C5-06": ["optional", "job-unlock"], // A Lanista's Pride – unlocks Lanista :contentReference[oaicite:80]{index=80}
-    "C5-08": ["optional", "timed"], // Goug Nightwatch – timed nightwatch quest :contentReference[oaicite:81]{index=81}
+    "C5-04": ["optional", "timed"], // Moorabella Nightwatch – defeat foes in limited rounds
+    "C5-05": ["optional", "job-unlock", "hunt"], // Ravager – unlocks Ravager
+    "C5-06": ["optional", "job-unlock"], // A Lanista's Pride – unlocks Lanista
+    "C5-08": ["optional", "timed"], // Goug Nightwatch – timed nightwatch quest
     "C5-13": ["optional", "chain"], // A Lasting Peace – Duelhorn epilogue story 
     "C5-16": ["optional", "chain", "boss", "elite"], // Unplumbed Depths – final Heritor ability quest 
 
@@ -259,7 +259,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "D1-07": ["optional", "chain", "protection"], // The Rivalry of the Rupies – protect NPCs 
     "D1-09": ["optional"], // Tree Hugging
     "D1-10": ["optional", "chain"], // The Nu Mou of the Rupies – Rupies chain
-    "D1-13": ["optional", "chain"], // Memories – heritor story chain :contentReference[oaicite:86]{index=86}
+    "D1-13": ["optional", "chain"], // Memories – heritor story chain
     "D1-14": ["optional", "chain"], // 'Tis the Season – seasonal chain
 
     // =========================
@@ -269,7 +269,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "D2-02": ["optional", "chain", "timed"], // The Wonders of Ordalia – timed travel 
     "D2-03": ["optional", "chain", "timed"], // The Wonders of Loar – timed travel 
     "D2-04": ["optional", "chain"], // The Forgotten Places
-    "D2-05": ["optional", "chain", "treasure"], // Chita on Weapons - Masters – weapon chain :contentReference[oaicite:90]{index=90}
+    "D2-05": ["optional", "chain", "treasure"], // Chita on Weapons - Masters – weapon chain
     "D2-06": ["optional", "hunt", "multi-battle"], // Bug Hunt
     "D2-07": ["optional", "chain"], // The Show's Not Over – performance chain
     "D2-08": ["optional"], // Fluffy Flier?
@@ -309,7 +309,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "D4-11": ["story", "story-cameo", "recruit"], // Wanted: Sky Pirate Vaan – Vaan recruitment chain 
     "D4-12": ["optional"], // A Small Favor
     "D4-14": ["optional", "chain", "timed"], // Ordalia Airships Grounded – airship law/time related 
-    "D4-16": ["story"], // A Request – heritor chain entry :contentReference[oaicite:97]{index=97}
+    "D4-16": ["story", "multi-battle", "boss"], // A Request – story milestone
 
     // =========================
     // D5 block
@@ -318,7 +318,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "D5-02": ["optional", "timed"], // The Camoa Nightwatch – timed watch 
     "D5-03": ["optional"], // Stowaways
     "D5-05": ["optional"], // Wanted: Devotees!
-    "D5-06": ["optional", "timed"], // Fluorgis Nightwatch :contentReference[oaicite:100]{index=100}
+    "D5-06": ["optional", "timed"], // Fluorgis Nightwatch
     "D5-08": ["optional"], // A Lost Companion
     "D5-12": ["optional"], // Help!
     "D5-13": ["optional", "chain", "hunt", "boss", "elite", "law-sensitive"], // Bringer of Doom – heritor chain, special law 
@@ -395,9 +395,9 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     // =========================
     "E5-01": ["story"], // The Dig
     "E5-06": ["story"], // Through Another's Eyes
-    "E5-08": ["optional", "story-cameo"], // A Bride for Montblanc – Montblanc-focused quest :contentReference[oaicite:111]{index=111}
-    "E5-11": ["story", "story-cameo", "recruit"], // Pirate Problems – Vaan/Penelo chain, Montblanc conditions 
-    "E5-12": ["optional", "chain"], // Wanted: Friends, Kupo!
+    "E5-08": ["optional", "story-cameo"], // A Bride for Montblanc – Montblanc-focused quest
+    "E5-11": ["story", "story-cameo", "recruit"], // Pirate Problems – Vaan/Penelo chain
+    "E5-12": ["optional", "chain", "recruit", "story-cameo"], // Wanted: Friends, Kupo! – recruits Montblanc
     "E5-15": ["optional", "story-cameo", "law-sensitive"], // A Dashing Duel – Al-Cid fight, special Viera law 
     "E5-16": ["story"], // The Ritual – heritor/Adelle-related quest 
 
@@ -441,7 +441,7 @@ export const MISSION_TAGS: Record<string, MissionTag[]> = {
     "ME-29": ["optional", "map-event", "auction", "law-sensitive"], // The Camoa Braves
     "ME-30": ["optional", "map-event", "boss", "law-sensitive"], // The Veluga Pirates
     "ME-31": ["optional", "map-event", "auction", "law-sensitive"], // Chita's Weaponers
-    "ME-32": ["optional", "map-event", "auction", "law-sensitive"], // Prima Donna
+    "ME-32": ["optional", "map-event", "auction", "choice", "law-sensitive"], // Prima Donna
     "ME-33": ["optional", "map-event", "chain", "law-sensitive"], // With a Smile
     "ME-34": ["optional", "map-event", "auction", "law-sensitive"], // Zedlei Consortium
     "ME-35": ["optional", "map-event", "collection"], // Seeker of Slaughter

@@ -10,9 +10,10 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         paragraphs: [
             "Clan privileges are battle bonuses you choose before judge-led fights. They keep working only while the Judge remains in the battle; breaking the law turns off the privilege, removes revival support, and costs the law bonus for that fight.",
             "Trials are the main source of new privileges and privilege upgrades, but the title row matters. Clearing a higher row does not grant every lower row beneath it. If you want every privilege tied to a trial family, you must earn those rows or repeat the upgrade rows until the privilege has advanced step by step.",
-            "Your visible clan title comes from the most recently completed trial and is mainly a display label. Changing it does not remove benefits earned from earlier trial rows; those benefits stack. Talent changes and unlocked privilege upgrades also remain in effect."
+            "Your active clan title comes from your most recently completed trial row, and only that active title's shop and pub fee discount applies — title discounts never stack. Earning a smaller-discount title after a larger one replaces the active discount, so finish a round of trials on the highest-discount title you can reliably clear. Applied talent changes, unlocked privileges, and your highest reached Clan Rank remain permanent."
         ],
         bullets: [
+            "Only the currently active Clan Title's shop and pub fee discount applies; discounts never stack across titles.",
             "Only one clan privilege can be active at a time in battle.",
             "Only the highest version of a privilege applies; you do not run Power 1, Power 2, and Power 3 at the same time.",
             "Different trial families place rewards differently: single-talent trials often have empty rows, while hybrid trials can offer meaningful privileges across every difficulty.",
@@ -27,13 +28,31 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         paragraphs: [
             "Auctions are how your clan controls regions. They unlock after the story reaches the auction system, then expand as later travel opens. Winning control is not just cosmetic: controlled areas can spawn rival clan fights, reduce shop and pub costs, improve sell value, and trigger citizen rewards.",
             "Auction season happens once per year in each major locale. Registering costs Clan Points, then bidding uses auction coins. Ties are dangerous because a defending clan wins tied bids automatically, so watch rival coin totals instead of throwing high-value coins away early.",
-            "If you take every area in a region, you become Region Champ and permanently control that region. After that, you can still enter auctions there, but the reward changes from area control to items."
+            "Once you win 1st place 5 times to unlock the Region Master title, sweeping every area in a city during a post-intro auction makes your clan Champions for Life and grants permanent control of that region. Starting the next year, future auctions there switch from area control to Treasure/Artifact Auctions."
         ],
         bullets: [
             "Auctions open after Now That's a Fire! and completing the introductory auction step.",
             "Entering an auction costs CP, and bidding uses 1-, 2-, 3-, and 5-coin auction tokens rather than gil.",
             "Winning territory can lead to rival clan battles, which are valuable for gil and Clan Points but can be rough if attempted too early.",
-            "Auction records can add starting coins, unlock the Token Shop, award CP, and eventually allow the Region Master title."
+            "Auction records can add starting coins, unlock the Token Emporium, award CP, and unlock the Region Master title (5× 1st place), which enables sweeping a city's territories as Champions for Life."
+        ]
+    },
+    {
+        id: "auction-prizes-records",
+        title: "Auction House Grand Prizes & 11 Auction Records",
+        subtitle: "Regional artifact pools and permanent milestone rewards.",
+        tone: "amber",
+        paragraphs: [
+            "Jylland is the region spanning two continents — Loar (Camoa, Graszton, Moorabella) and western Ordalia (Fluorgis, Goug). Winning 1st place 5 times unlocks the Region Master title, which enables sweeping every territory in a city during a post-intro auction to hold them as Champions for Life and open Treasure/Artifact Auctions the next year. Winning every lot in an artifact auction yields one of that city's eight Grand Prizes; saving before auction season opens lets you reload until the prize pool rolls the item you want.",
+            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding: 1-Coin 5 CP, 2-Coin 10 CP, 3-Coin 20–30 CP — check the in-game Token Emporium prompt, 5-Coin 70 CP), and Region Master's 50% local shop and pub discount."
+        ],
+        bullets: [
+            "Camoa Grand Prizes (Camoa, Targ Wood, Baptiste Hill): Black Hat, Ever Robe, Gleisburst, Judicer's Coat, Mjolnir, Ribbon, Veil of Wiyu, Zeus Mace.",
+            "Graszton Grand Prizes (Graszton, Bisga Greenlands, Aldanna Range, Zedlei Forest): Genji Armor, Genji Gloves, Genji Helm, Genji Shield, Ninja Tabi, Ragetsu-denbu, Scarab Charm, Tome of Ending.",
+            "Moorabella Grand Prizes (Moorabella, Galerria Deep, Rupie Mountains, Ruins of Delgantua): Diabolique, Estrella, Gaius Caligae, Red Robe, Sage's Robe, Seventh Heaven, Soulsaber, The Fallen Angel.",
+            "Fluorgis Grand Prizes (Fluorgis, Tramdine Fens, Sant D'alsa Bluff, Nazan Mines): Galmia Frock, Galmia Shoes, Golden Skullcap, Kotetsu, Lordly Robe, Shield of the Four, Staff of the Magi, Tournesol.",
+            "Goug Grand Prizes (Goug, Aisenfield, Kthili Sands, Neslowe Passage): Angel Ring, Bomb Arm, Dragon Whisker, Ensanguined Shield, Joker, Malbow, Rocket Punch, Tonberrian.",
+            "11 Auction Records: Hold Region Master & sweep all areas in a city → Champions for Life (Treasure/Artifact Auctions next year); Played (20 rounds) → Token Emporium opens; Bonuses (20 earned) → Ribbon; 1st Place (5) → Region Master title (enables Champions for Life + 50% local discount); 2nd Place (5) → Ether; 3rd Place (5) → 10,000 Gil; 1-/2-/3-/5-Coin Tokens (10 played each) → +1 starting token of that denomination; Passes (20) → 200 CP."
         ]
     },
     {
@@ -93,13 +112,13 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         subtitle: "Powerful summons with strict timing.",
         tone: "purple",
         paragraphs: [
-            "Scions are large summon effects tied to the Smash Gauge and specific accessories. A unit needs the right accessory equipped and at least 25% Smash Gauge before it can use that Scion; saving more gauge strengthens the effect.",
+            "Scions are large summon effects tied to the Smash Gauge and specific accessories. The Smash Gauge fills with successful actions and turns orange (summonable) at roughly one-third full (~3 actions, or faster with Smash Gauge Bonus privileges); saving more gauge strengthens the effect.",
             "Scion abilities are not mastered through AP and are not permanently learned. If the unit removes the accessory, that Scion command is no longer available.",
             "Several missions and laws forbid summoning Scions, and gauge timing can be awkward, so use them as a powerful option rather than your only hard-fight plan. Smash Gauge Bonus privileges help if you want to build around them."
         ],
         bullets: [
             "Accessory equipped: required for the specific Scion command.",
-            "Smash Gauge at 25% or more: required before the summon can be used; saving more gauge strengthens its effect.",
+            "Smash Gauge orange (~1/3 full, ~3 successful actions, or faster with Smash Gauge Bonus privileges): required before the summon can be used; saving more gauge strengthens its effect.",
             "Once per battle: a Scion cannot be summoned a second time in the same fight.",
             "No AP mastery: Scion commands come from the accessory, not permanent learning.",
             "When a mission law bans Scions, plan a normal damage route instead of treating the summon as backup."
@@ -116,7 +135,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
             "For practical routing, treat chocobo hunting as a side project once the relevant class and regions are available. Do not stall main progression for it unless you specifically want a Chocobo Knight plan."
         ],
         bullets: [
-            "Targ Wood: Yellow; Kthili Sands: Red; Galleria Deep: Black.",
+            "Targ Wood: Yellow; Kthili Sands: Red; Galerria Deep: Black.",
             "Zedlei Forest: Green; Aldanna Range: Brown; Rupie Mountains: White.",
             "Goug can produce a random chocobo color.",
             "Random encounters follow location-specific timing, so clearing one starts that location's longer defeated-encounter respawn cycle."
@@ -159,6 +178,38 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
             "Not every side mission is created equal. Some exist mostly for flavor or minor rewards, while others unlock powerful jobs, repeatable loot, or entire new segments of the game. Prioritize chains that expand what your clan can do or open new strategies.",
             "Examples include story-adjacent arcs that introduce important characters, mission lines that lead to rare weapons or accessories, and chains that deepen the Heritor, sky pirate, or clan storyline payoffs. When these show up, the notes will make it clear why they are worth your time.",
             "You do not need to juggle a spreadsheet of quest names. A highlighted chain is worth attention because finishing it now can make the upcoming story smoother or save tedious cleanup later."
+        ]
+    },
+    {
+        id: "brightmoon-tor",
+        title: "Brightmoon Tor (All 3 Towers)",
+        subtitle: "Endgame endurance towers, one-time Tears, and repeatable Moon Maidens.",
+        tone: "indigo",
+        paragraphs: [
+            "Brightmoon Tor is a three-tower endurance dungeon unlocked by clearing its prerequisite quests and reading the corresponding pub Rumors in order: 'The Mysterious Tower', 'The Mysterious Tower, Part 2', and 'The Mysterious Tower, Part 3'. HP and MP carry over between floors unless a unit levels up, and units with Invisible cannot activate exit crystals.",
+            "Each tower hides one unique, one-time Tear accessory behind a gap that requires a Gria or a unit equipped with Faerie Shoes. If you miss a Tear, you can re-enter the tower to claim it; after clearing a tower once, a Floor 2 shortcut crystal lets repeat runs warp straight to that tower's Watch."
+        ],
+        bullets: [
+            "Tower 1 — Graszton (Melby Point): Unlocks after The Star Seal (A1-15), The Sun Seal (A2-02), The Moon Seal (A2-03), Bonga Bugle - Silversun (E1-02), and reading the Rumor 'The Mysterious Tower'. Lv. 35–50 climb ending in a Watch with Fury, Mirror Mail Humbaba, and two Lv. 90 Nemeshis. Take Floor 2's right crystal, clear Floor 3, and send a Gria or Faerie Shoes unit across the gap to inspect the urn for the Crimson Tear (+20 Attack).",
+            "Tower 2 — Aisenfield (Gaol's March): Unlocks after clearing Tower 1, completing Seeking the Stone (D4-06), and reading the Rumor 'The Mysterious Tower, Part 2' (Lv. 59–60 climb; Watch holds four Lv. 99 Evil Eyes and Lv. 99 Orthros). Take the post-clear crystal on Floor 1, clear Floor 3 to reveal the gap-isolated crystal, and send your Gria/Faerie Shoes unit through it last to reach the Floor 4 urn containing the Snowy Tear (+20 Magick).",
+            "Tower 3 — Zellea, the Forbidden Land (Footfalls of Despair): Unlocks postgame (Game Complete) after clearing Tower 2 and reading the Rumor 'The Mysterious Tower, Part 3' (Lv. 69–76 climb; back-to-back Lv. 99 Third Watch and Final Watch with Cerayn). Use Floor 1's post-clear crystal and Floor 3's gap-isolated crystal (last unit) to reach the Floor 5 Azure Tear (+20 Evasion, +10 Speed).",
+            "Repeatable Moon Maiden & Blackwind Orb of Minwu steals: Clearing Tower 3's Final Watch awards a repeatable Moon Maiden (+5 to Attack, Defense, Magick, Resistance, Evasion, and Speed) with no limit on copies. Inside Brightmoon Tor, Blackwind Cockatrices carry Orb of Minwu, making them a repeatable farming source via Thief's Steal Accessory."
+        ]
+    },
+    {
+        id: "difficulty-and-loot-rules",
+        title: "Normal vs. Hard Mode & Battle Loot Rules",
+        subtitle: "Difficulty scaling, Loot Lv. 1–4 steals, Law Bonuses, and missable cutoffs.",
+        tone: "red",
+        paragraphs: [
+            "FFTA2 lets you select Normal or Hard Mode when starting a new save (it cannot be changed mid-playthrough). Hard Mode raises enemy combat threat and increases Dispatch mission difficulty thresholds, so borderline dispatch setups that pass on Normal can fail on Hard. Quest unlocks, Bazaar recipes, Auction pools, and unique item availability do not change between modes.",
+            "In battle, enemies carry four rank-tiered Loot pools (matching Thief's Loot Lv. 1–4 skills), four consumable item slots, and gil purse tiers. Actual drop selection and hidden sparkle-tile pickups are handled by the game's internal battle calculation script, while upholding the active battle Law guarantees extra Law Bonus items from that mission's Law Bonus pool."
+        ],
+        bullets: [
+            "Hunter's Hunting passive grants an extra loot drop on a killing blow — huge for farming rare Bazaar ingredients.",
+            "Thief's Steal Accessory farms repeatable Orbs of Minwu (Brightmoon Tor Blackwinds) and Armlet of Whispers (postgame Lv. 99 Redhawk in ME-23), whereas Ribbons are indestructible and unstealable.",
+            "Breaking the Law forfeits the mission's Law Bonus items, disables your active Clan Privilege, and removes Judge revival.",
+            "Unique & missable loot: Strawood (1 per save from D4-01 Making Music) and Flutegrass (permanently missable — must visit Sant D'alsa Bluff for ME-08 right after D4-01 before returning to Fluorgis or crafting Hurdy's instrument)."
         ]
     },
     {

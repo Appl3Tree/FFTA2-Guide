@@ -330,43 +330,6 @@ export const OPTIONAL_MISSIONS_A1: Mission[] = [
         tags: ["optional"]
     },
     {
-        id: "A1-11",
-        arc: "A1",
-        name: "The Yellow Wings",
-        description: "Drive off those brigands, the Yellow Wings, before I lose what little business I got left! They've been squatting the highroad, demanding gil from all what pass by. If I can't use that highroad, I can't get to Camoa; and if I can't get to Camoa, I'm finished! Kagran, Merchant",
-        rank: 3,
-        region: "Targ Wood",
-        fee: 100,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 5,
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat all Foes!",
-        law: "Forbidden: Ice – Weapons and abilities that use ice are forbidden.",
-    enemies: [
-        { name: "Yellow Wings", job: "White Monk", quantity: 1, notes: "PRIORITY 1: Bangaa dogman that dishes out heavy damage. Eliminate first." },
-        { name: "Yellow Wings", job: "Black Mage", quantity: 1, notes: "PRIORITY 2: Forces you to spread out. Kill so you can gang up safely." },
-        { name: "Yellow Wings", job: "Archer", quantity: 1, notes: "Boosts and hits for extra damage. Third priority." },
-        { name: "Yellow Wings", job: "Animist", quantity: 1, notes: "Uses 100% Wool whenever possible." },
-        { name: "Yellow Wings", job: "Thief", quantity: 1, notes: "Steals your gil — kill or keep gil-light units away." },
-    ],
-        strategy: [       ],
-        rewards: {
-            gil: 1750,
-            cp: 6,
-            loot: "Lamia Scale ×2, Sanative Needle ×3, Earth Stone ×3"
-        },
-        notes: "",
-        tags: ["story", "clan-fight"]
-    },
-    {
         id: "A1-14",
         arc: "A1",
         name: "A Voice from the Well",
@@ -444,39 +407,5 @@ export const OPTIONAL_MISSIONS_A1: Mission[] = [
         },
         notes: "",
         tags: ["optional"]
-    },
-    {
-        id: "A1-16",
-        arc: "A1",
-        name: "You Say Tomato",
-        description: "You say tomato, I say kill them all! Why kill vegetables, you ask? Har! Did I mention quivering stalks, or slavering fangs? I was out for a stroll the other day and one bit clean through me britches! I doubt me or me britches are the only victims here. Help! -Gusah, Greengrocer",
-        rank: 5,
-        region: "Camoa",
-        fee: 100,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 5,
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat all Foes!",
-        law: "Forbidden: Lightning – Weapons and abilities that use lightning are forbidden.",
-    enemies: [
-        { name: "Randomized Name", job: "Deadly Nightshade", quantity: 4, notes: "The 'tomatoes' — weak, no real challenge. Three sit on the right side of the map." },
-        { name: "Randomized Name", job: "Alraune", quantity: 1, notes: "Strongest foe ('hornhead'). Toxic attacks deal sustained damage. Kill last." },
-    ],
-        strategy: [      ],
-        rewards: {
-            gil: 560,
-            cp: 10,
-            loot: "Fury Fragments ×2, Silk Thread ×2, Rabbit Pelt ×2"
-        },
-        notes: "",
-        tags: ["story", "escort-adjacent"]
     }
 ];

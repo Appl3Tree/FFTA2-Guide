@@ -6,7 +6,10 @@ import { STORY_OPTIONAL_MISSIONS } from "./storyOptional";
 import { MISSION_COMPLETION_REWARDS } from "./missionCompletionRewards";
 
 function mergeMissionTags(a: Mission, b: Mission): string[] | undefined {
-    const tags = Array.from(new Set([...(a.tags ?? []), ...(b.tags ?? [])]));
+    const raw = Array.from(new Set([...(a.tags ?? []), ...(b.tags ?? [])]));
+    const tags = raw.includes("story")
+        ? raw.filter((tag) => tag !== "optional")
+        : raw;
     return tags.length > 0 ? tags : undefined;
 }
 
@@ -40,7 +43,7 @@ export function mergeMissionsById(
         const existing = missions.get(mission.id);
         missions.set(
             mission.id,
-            existing ? mergeMission(mission, existing) : mission,
+            existing ? mergeMission(existing, mission) : mission,
         );
     }
 

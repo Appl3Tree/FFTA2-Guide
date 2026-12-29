@@ -225,7 +225,7 @@ if (!recruitment) {
         ["Bangaa", ["Greenfire", "Bloodfire"]],
         ["Nu Mou", ["Rosefire", "Coppersun"]],
         ["Moogle", ["Goldsun", "Silversun"]],
-        ["Viera", ["Ashleaf", "Mintleaf"]],
+        ["Viera", ["Ashleaf", "Mistleaf"]],
         ["Seeq / Gria", ["Emberleaf", "Plumfrost"]],
     ]);
     if (recruitment.groups.length !== expectedGroups.size) {

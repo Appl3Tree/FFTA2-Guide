@@ -182,7 +182,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
         {
             id: "ra-law-abiding-citizen",
             name: "Law Abiding Citizen",
-            description: "During \"Grounded! Beat the Mission without breaking the law",
+            description: "During \"Grounded!\" Beat the Mission without breaking the law",
             missable: true,
         },
         // NEW
@@ -327,7 +327,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
         {
             id: "ra-elemental-block",
             name: "Elemental Block",
-            description: "During \"The Dig\" Don't use any Fire, Ice or Lightning Attacks_Spells_Weapons",
+            description: "During \"The Dig\" Don't use any Fire, Ice or Lightning Attacks, Spells, or Weapons",
             missable: true,
         },
         // NEW
@@ -1531,7 +1531,7 @@ export const GLOBAL_RETRO_ACHIEVEMENTS: GlobalRetroAchievement[] = [
     {
         id: "ra-law-abiding-citizen",
         name: "Law Abiding Citizen",
-        description: "During \"Grounded! Beat the Mission without breaking the law",
+        description: "During \"Grounded!\" Beat the Mission without breaking the law",
         category: "Quest Challenges",
         missable: true,
     },
@@ -1629,7 +1629,7 @@ export const GLOBAL_RETRO_ACHIEVEMENTS: GlobalRetroAchievement[] = [
     {
         id: "ra-elemental-block",
         name: "Elemental Block",
-        description: "During \"The Dig\" Don't use any Fire, Ice or Lightning Attacks_Spells_Weapons",
+        description: "During \"The Dig\" Don't use any Fire, Ice or Lightning Attacks, Spells, or Weapons",
         category: "Quest Challenges",
         missable: true,
     },

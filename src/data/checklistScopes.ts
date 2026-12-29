@@ -1,14 +1,27 @@
 import type { ChecklistKey } from "../components/ChecklistPreferencesContext";
-import type { GlobalRetroAchievement } from "../types/ffta2";
 import { BAZAAR_RECIPES } from "./bazaarRecipes";
+import {
+    bazaarScopeId as bazaarScopeIdFromCategory,
+    clanTrialScopeId,
+    equipmentScopeId,
+    globalRetroScopeId,
+    missionScopeId,
+    scopeSlug,
+} from "./checklistScopeIds";
 import { CLAN_TRIALS } from "./meta/clanTrials";
 import { EQUIPMENT, type EquipmentMeta } from "./equipment/equipment";
-import type { Mission } from "../types/ffta2";
 import { GLOBAL_RETRO_ACHIEVEMENTS } from "./retroAchievements";
 import {
     NAMED_RECRUIT_ABILITY_TARGETS,
     RACE_ABILITY_TARGETS,
 } from "./abilityTracking";
+
+export {
+    clanTrialScopeId,
+    equipmentScopeId,
+    globalRetroScopeId,
+    missionScopeId,
+};
 
 export interface ChecklistScopeOption {
     id: string;
@@ -29,14 +42,6 @@ const EQUIPMENT_CATEGORY_LABELS: Record<string, string> = {
     Other: "Other items",
 };
 
-function slug(value: string): string {
-    return value
-        .toLowerCase()
-        .replace(/&/g, "and")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-}
-
 export const MISSION_SCOPE_OPTIONS: ChecklistScopeOption[] = [
     {
         id: "quest-report",
@@ -49,12 +54,6 @@ export const MISSION_SCOPE_OPTIONS: ChecklistScopeOption[] = [
         description: "Extra missions and map events outside the Quest Report.",
     },
 ];
-
-export function missionScopeId(mission: Mission): string {
-    return mission.arc === "EX" || mission.arc === "ME"
-        ? "other-missions"
-        : "quest-report";
-}
 
 export const CLAN_TRIAL_SCOPE_OPTIONS: ChecklistScopeOption[] = CLAN_TRIALS.map(
     (trial) => ({
@@ -72,7 +71,7 @@ const RETRO_CATEGORIES = [...new Set(
 
 export const RETRO_SCOPE_OPTIONS: ChecklistScopeOption[] = [
     ...RETRO_CATEGORIES.map((category) => ({
-        id: `global-${slug(category)}`,
+        id: `global-${scopeSlug(category)}`,
         label: category,
         description: "Global RetroAchievements category.",
     })),
@@ -83,12 +82,6 @@ export const RETRO_SCOPE_OPTIONS: ChecklistScopeOption[] = [
     },
 ];
 
-export function globalRetroScopeId(
-    achievement: GlobalRetroAchievement,
-): string {
-    return `global-${slug(achievement.category ?? "Miscellaneous")}`;
-}
-
 export const EQUIPMENT_SCOPE_OPTIONS: ChecklistScopeOption[] = Object.entries(
     Object.values(EQUIPMENT).reduce<Record<string, number>>((counts, item) => {
         const category = item.category ?? "Other";
@@ -98,14 +91,10 @@ export const EQUIPMENT_SCOPE_OPTIONS: ChecklistScopeOption[] = Object.entries(
 )
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([category, total]) => ({
-        id: slug(category),
+        id: scopeSlug(category),
         label: EQUIPMENT_CATEGORY_LABELS[category] ?? category,
         description: `${total} items.`,
     }));
-
-export function equipmentScopeId(item: EquipmentMeta): string {
-    return slug(item.category ?? "Other");
-}
 
 const BAZAAR_SCOPE_COUNTS = BAZAAR_RECIPES.reduce<Record<string, number>>(
     (counts, recipe) => {
@@ -122,14 +111,31 @@ export const BAZAAR_SCOPE_OPTIONS: ChecklistScopeOption[] = Object.entries(
 )
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([category, total]) => ({
-        id: slug(category),
+        id: scopeSlug(category),
         label: EQUIPMENT_CATEGORY_LABELS[category] ?? category,
         description: `${total} recipes.`,
     }));
 
-export function bazaarScopeId(result: string): string {
+const KNOWN_EQUIPMENT_CATEGORY_SLUGS = new Set(
+    Object.keys(EQUIPMENT_CATEGORY_LABELS).map((category) =>
+        scopeSlug(category),
+    ),
+);
+
+export function bazaarScopeId(
+    result: string | Pick<EquipmentMeta, "category">,
+): string {
+    if (typeof result !== "string") {
+        return bazaarScopeIdFromCategory(result);
+    }
     const item = EQUIPMENT_BY_NAME.get(result.toLowerCase());
-    return slug(item?.category ?? "Other");
+    if (item) {
+        return bazaarScopeIdFromCategory(item);
+    }
+    const candidateSlug = scopeSlug(result);
+    return KNOWN_EQUIPMENT_CATEGORY_SLUGS.has(candidateSlug)
+        ? candidateSlug
+        : "other";
 }
 
 export const CHECKLIST_SCOPE_OPTIONS: Record<

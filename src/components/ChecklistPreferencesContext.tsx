@@ -1,4 +1,5 @@
 import React from "react";
+import { isPlainProgressMap, isSafePreferenceKey } from "../lib/progressSync";
 import { useProgress } from "./ProgressContext";
 
 export type ChecklistKey =
@@ -44,7 +45,7 @@ const DEFAULT_CHECKLISTS: ChecklistState = {
 
 const DEFAULT_SCOPES: ChecklistPreferences["scopes"] = {
     missions: {
-        "other-missions": false,
+        "other-missions": true,
     },
 };
 
@@ -59,51 +60,36 @@ const ChecklistPreferencesContext =
     React.createContext<ChecklistPreferencesValue | null>(null);
 
 function parsePreferences(raw: unknown): ChecklistPreferences {
-    if (!raw || typeof raw !== "object") return DEFAULT_PREFERENCES;
+    if (!isPlainProgressMap(raw)) return DEFAULT_PREFERENCES;
 
-    try {
-        const parsed = raw as Partial<ChecklistPreferences>;
-        const storedChecklists: Partial<ChecklistState> =
-            parsed.checklists ?? {};
-        const storedScopes =
-            parsed.scopes && typeof parsed.scopes === "object"
-                ? parsed.scopes
-                : {};
-        const storedMissionScopes =
-            storedScopes.missions &&
-            typeof storedScopes.missions === "object"
-                ? storedScopes.missions
-                : {};
-        const checklists = Object.fromEntries(
-            (Object.keys(DEFAULT_CHECKLISTS) as ChecklistKey[]).map((key) => [
-                key,
-                typeof storedChecklists[key] === "boolean"
-                    ? storedChecklists[key]
-                    : DEFAULT_CHECKLISTS[key],
-            ]),
-        ) as ChecklistState;
+    const checklists = { ...DEFAULT_CHECKLISTS };
+    const scopes = { ...DEFAULT_SCOPES };
+    const storedChecklists = isPlainProgressMap(raw.checklists) ? raw.checklists : undefined;
+    const storedScopes = isPlainProgressMap(raw.scopes) ? raw.scopes : undefined;
+    for (const key of Object.keys(DEFAULT_CHECKLISTS) as ChecklistKey[]) {
+        const enabled = storedChecklists?.[key];
+        if (typeof enabled === "boolean") checklists[key] = enabled;
 
-        return {
-            trackingEnabled:
-                typeof parsed.trackingEnabled === "boolean"
-                    ? parsed.trackingEnabled
-                    : true,
-            namedRecruitAbilityChecksRace:
-                typeof parsed.namedRecruitAbilityChecksRace === "boolean"
-                    ? parsed.namedRecruitAbilityChecksRace
-                    : false,
-            checklists,
-            scopes: {
-                ...storedScopes,
-                missions: {
-                    ...DEFAULT_SCOPES.missions,
-                    ...storedMissionScopes,
-                },
-            },
-        };
-    } catch {
-        return DEFAULT_PREFERENCES;
+        const storedScope = storedScopes?.[key];
+        if (!isPlainProgressMap(storedScope)) continue;
+        const scope = Object.assign(Object.create(null) as Record<string, boolean>, DEFAULT_SCOPES[key]);
+        for (const scopeId of Object.keys(storedScope)) {
+            const scopeEnabled = storedScope[scopeId];
+            if (typeof scopeEnabled === "boolean" && isSafePreferenceKey(scopeId)) scope[scopeId] = scopeEnabled;
+        }
+        scopes[key] = scope;
     }
+
+    return {
+        trackingEnabled: typeof raw.trackingEnabled === "boolean"
+            ? raw.trackingEnabled
+            : DEFAULT_PREFERENCES.trackingEnabled,
+        namedRecruitAbilityChecksRace: typeof raw.namedRecruitAbilityChecksRace === "boolean"
+            ? raw.namedRecruitAbilityChecksRace
+            : DEFAULT_PREFERENCES.namedRecruitAbilityChecksRace,
+        checklists,
+        scopes,
+    };
 }
 
 export function ChecklistPreferencesProvider({
@@ -162,6 +148,7 @@ export function ChecklistPreferencesProvider({
 
     const setScopeEnabled = React.useCallback(
         (key: ChecklistKey, scopeId: string, enabled: boolean) => {
+            if (!isSafePreferenceKey(scopeId)) return;
             updatePreferences((current) => ({
                 ...current,
                 scopes: {

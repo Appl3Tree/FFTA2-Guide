@@ -69,38 +69,6 @@ export const OPTIONAL_MISSIONS_D2: Mission[] = [
         tags: ["optional"]
     },
     {
-        id: "D2-04",
-        arc: "D2",
-        name: "The Forgotten Places",
-        description: "-Annual Wayfarer's Expedition!- Visit all the below areas within 13 days and receive a stamp in your wayfarer's log to win valuable prizes! Marsa Wayfarer's Association List of Destinations: - The Galleria Deep - Nazan Mines - The Ruins of Delgantua - The Neslowe Passage",
-        rank: 21,
-        region: "The Galleria Deep, Nazan Mines, The Ruins of Delgantua, The Neslowe Passage",
-        fee: 400,
-        days: 13,
-        questType: "Meet Objectives",
-        canDispatch: true,
-        canCancel: true,
-        members: 1,
-        prerequisite: "Pirate Problems; The Wonders of Loar; visit any town",
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 51,
-        },
-    enemies: [],
-        strategy: [
-            "Dispatch mission — visit The Galleria Deep, Nazan Mines, The Ruins of Delgantua, and The Neslowe Passage within 13 days.",
-        ],
-        rewards: {
-            gil: 1750,
-            cp: 42,
-            loot: "Mind Ceffyl ×1"
-        },
-        notes: "",
-        tags: ["optional"]
-    },
-    {
         id: "D2-03",
         arc: "D2",
         name: "The Wonders of Loar",
@@ -131,6 +99,38 @@ export const OPTIONAL_MISSIONS_D2: Mission[] = [
         },
         notes: "",
         tags: ["optional", "chain", "timed"]
+    },
+    {
+        id: "D2-04",
+        arc: "D2",
+        name: "The Forgotten Places",
+        description: "-Annual Wayfarer's Expedition!- Visit all the below areas within 13 days and receive a stamp in your wayfarer's log to win valuable prizes! Marsa Wayfarer's Association List of Destinations: - The Galerria Deep - Nazan Mines - The Ruins of Delgantua - The Neslowe Passage",
+        rank: 21,
+        region: "The Galerria Deep, Nazan Mines, The Ruins of Delgantua, The Neslowe Passage",
+        fee: 400,
+        days: 13,
+        questType: "Meet Objectives",
+        canDispatch: true,
+        canCancel: true,
+        members: 1,
+        prerequisite: "Pirate Problems; The Wonders of Loar; visit any town",
+        requiredTalents: {
+            negotiation: 0,
+            aptitude: 0,
+            teamwork: 0,
+            adaptability: 51,
+        },
+    enemies: [],
+        strategy: [
+            "Dispatch mission — visit The Galerria Deep, Nazan Mines, The Ruins of Delgantua, and The Neslowe Passage within 13 days.",
+        ],
+        rewards: {
+            gil: 1750,
+            cp: 42,
+            loot: "Mind Ceffyl ×1"
+        },
+        notes: "",
+        tags: ["optional"]
     },
     {
         id: "D2-05",
@@ -397,7 +397,7 @@ export const OPTIONAL_MISSIONS_D2: Mission[] = [
         id: "D2-12",
         arc: "D2",
         name: "One Red Phial",
-        description: "Ever heard the story of the",
+        description: "Ever heard the story of the \"one red phial of antidote\"? Where that guy traded one phial of antidote for something, and then traded that and so on until he had a chocobo? Well, I decided to give it a go, too! I'm up to a bottle of silver liquid now, and I want to trade it for a chunk of adamantite. C'mon, you know you want it! -Aerning the Lazy",
         rank: 17,
         region: "Tramdine Fens",
         fee: 300,

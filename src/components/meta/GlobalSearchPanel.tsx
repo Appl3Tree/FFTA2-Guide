@@ -1,7 +1,16 @@
 // src/components/meta/GlobalSearchPanel.tsx
 import React from "react";
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
-import type { Mission } from "../../types/ffta2";
+import {
+    AlertTriangle,
+    ChevronDown,
+    ChevronUp,
+    Eye,
+    EyeOff,
+    Search,
+    Shield,
+    X,
+} from "lucide-react";
+import type { GlobalRetroAchievement, Mission } from "../../types/ffta2";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
 import {
     EQUIPMENT,
@@ -9,6 +18,7 @@ import {
     HELMET_RULES,
     ARMOR_RULES,
     SHIELD_RULE,
+    type EquipRule,
     type EquipmentMeta,
 } from "../../data/equipment/equipment";
 import {
@@ -21,13 +31,22 @@ import {
     GLOBAL_RETRO_ACHIEVEMENTS,
     RETRO_ACHIEVEMENTS_BY_MISSION_ID,
 } from "../../data/retroAchievements";
-import type { GlobalRetroAchievement } from "../../types/ffta2";
-import { BAZAAR_RECIPES } from "../../data/bazaarRecipes";
+import {
+    BAZAAR_RECIPES,
+    BAZAAR_RECIPE_NOTES,
+    BAZAAR_SECTION_NOTES,
+} from "../../data/bazaarRecipes";
 import { isRepeatCraftResult } from "../../data/bazaarRepeatCraft";
+import { CONSUMABLES, type ConsumableItem } from "../../data/consumables";
+import { LOOT_CATALOG, type LootSourceEntry } from "../../data/lootCatalog";
 import { resolveEnemyLoadout } from "../../utils/resolveAbilities";
 import { resolveEnemyEquipment } from "../../utils/resolveEquipment";
-import { useGuidePreference, useProgress } from "../ProgressContext";
-import { getEnemyMetaForJob } from "../../data/bestiary/bestiary";
+import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
+import {
+    ENEMIES,
+    getEnemyMetaForJob,
+    type EnemyMeta,
+} from "../../data/bestiary/bestiary";
 import { getMissionPhaseSummary } from "../../utils/missionPhases";
 import {
     getMissionSearchScore,
@@ -38,14 +57,20 @@ import { RepeatCraftBadge } from "../ui/RepeatCraftBadge";
 import {
     globalRetroScopeId,
     missionScopeId,
-} from "../../data/checklistScopes";
+    scopeSlug,
+} from "../../data/checklistScopeIds";
+import { buildEquipmentStatEntries } from "../../utils/equipmentStats";
 import {
     getClanTalentChangeEntries,
     splitRewardEntries,
 } from "../../utils/rewardPresentation";
 import { getAbilityTeachingLabel } from "../../utils/abilityPresentation";
 import { getAbilityJobReferences } from "../../data/jobReferenceDetails";
-import { getBlueMagickReference } from "../../data/blueMagickReference";
+import {
+    BLUE_MAGICK_REFERENCE,
+    getBlueMagickReference,
+} from "../../data/blueMagickReference";
+import { getBestiaryFamily } from "../../data/referenceEncyclopedia";
 import {
     CLAN_TRIALS,
     getClanRankForTrialTitle,
@@ -56,10 +81,71 @@ type TabKey =
     | "clan"
     | "equipment"
     | "abilities"
+    | "bestiary"
     | "bazaar"
+    | "items"
     | "retros";
 
+type AppViewTarget =
+    | "guide"
+    | "missions"
+    | "codex"
+    | "clan"
+    | "collection"
+    | "abilities"
+    | "challenges";
+
+const GLOBAL_SEARCH_TABS: readonly TabKey[] = [
+    "missions",
+    "clan",
+    "equipment",
+    "abilities",
+    "bestiary",
+    "bazaar",
+    "items",
+    "retros",
+];
+
 const GLOBAL_SEARCH_RESULT_LIMIT = 50;
+
+const FINALE_SPOILER_ENEMY_IDS: Readonly<Record<string, true>> = {
+    neukhia: true,
+    "neukhia-pod": true,
+    "neukhia-wisp": true,
+};
+
+const FINALE_SPOILER_RETRO_IDS: Readonly<Record<string, true>> = {
+    "ra-my-judge": true,
+    "ra-the-end": true,
+    "ra-all-or-nothing": true,
+};
+
+const FINALE_SPOILER_PREP: Readonly<Record<string, readonly string[]>> = {
+    "EX-01": [
+        "Missable challenge cutoff: open the single battlefield treasure chest and uphold Forbidden: Buffs before defeating the primary target.",
+        "Equip high-mobility footwear such as Ninja Tabi so your frontline can chase a fast-moving target.",
+        "Build around direct damage and direct HP healing; do not rely on stat or status buffs because the Law forbids them.",
+    ],
+    "EX-02": [
+        "Missable challenge cutoff: destroy both auxiliary boss targets before defeating the central core.",
+        "Unequip every Reaction ability before entering so automatic counters never violate the Law.",
+        "Bring mobile units that can split across zones and steady healing for continuous chip damage.",
+    ],
+};
+
+function maskFinaleBossNames(
+    id: string,
+    description: string,
+    revealFinaleSpoilers: boolean,
+): string {
+    if (revealFinaleSpoilers || !FINALE_SPOILER_RETRO_IDS[id]) {
+        return description;
+    }
+    return description.replace(
+        /"Illua"|Illua|"Neukhia"|Neukhia/g,
+        "the finale boss",
+    );
+}
 
 interface EquipmentWithBlob {
     item: EquipmentMeta;
@@ -102,13 +188,109 @@ interface ClanTrialWithBlob {
     blob: string;
 }
 
-function pushText(parts: string[], value?: string | string[] | null) {
-    if (!value) return;
-    if (Array.isArray(value)) {
-        parts.push(...value);
-    } else {
-        parts.push(value);
+interface BestiaryBlueMagickLink {
+    abilityId: string;
+    name: string;
+    description: string[];
+    note: string | null;
+}
+
+interface BestiaryWithBlob {
+    enemy: EnemyMeta;
+    family: string;
+    blueMagickSpells: BestiaryBlueMagickLink[];
+    blob: string;
+}
+
+interface ConsumableWithBlob {
+    kind: "consumable";
+    key: string;
+    item: ConsumableItem;
+    blob: string;
+}
+
+interface LootWithBlob {
+    kind: "loot";
+    key: string;
+    entry: LootSourceEntry;
+    blob: string;
+}
+
+type SearchableItemEntry = ConsumableWithBlob | LootWithBlob;
+
+function formatAbilityDescription(
+    description?: string | string[] | null,
+): string | null {
+    if (!description) return null;
+    if (Array.isArray(description)) {
+        const joined = description.filter(Boolean).join(" ").trim();
+        return joined.length > 0 ? joined : null;
     }
+    const trimmed = description.trim();
+    return trimmed.length > 0 ? trimmed : null;
+}
+
+function buildBlueMagickByMonster(): Map<string, BestiaryBlueMagickLink[]> {
+    const byMonster = new Map<string, BestiaryBlueMagickLink[]>();
+
+    for (const [abilityId, ref] of Object.entries(BLUE_MAGICK_REFERENCE)) {
+        const ability =
+            ABILITIES[abilityId] ??
+            (abilityId === "cornered" ? ABILITIES["limit-glove"] : undefined);
+        const link: BestiaryBlueMagickLink = {
+            abilityId: ability?.id ?? abilityId,
+            name: ability?.name ?? abilityId,
+            description: ability?.description ?? [],
+            note: ref.note,
+        };
+
+        for (const source of ref.sources) {
+            const key = source.trim().toLowerCase();
+            if (!key) continue;
+            const list = byMonster.get(key) ?? [];
+            if (!list.some((item) => item.abilityId === link.abilityId)) {
+                list.push(link);
+            }
+            byMonster.set(key, list);
+        }
+    }
+
+    for (const list of byMonster.values()) {
+        list.sort((left, right) => left.name.localeCompare(right.name));
+    }
+
+    return byMonster;
+}
+
+function bestiaryBlob(
+    enemy: EnemyMeta,
+    family: string,
+    blueMagickSpells: BestiaryBlueMagickLink[],
+): string {
+    const parts: string[] = [enemy.id, enemy.job, family];
+
+    if (enemy.description) parts.push(enemy.description);
+    if (enemy.weak?.length) {
+        parts.push("weak", "weakness", ...enemy.weak);
+    }
+    if (enemy.absorb?.length) {
+        parts.push("absorb", "absorbs", ...enemy.absorb);
+    }
+    if (enemy.immune?.length) {
+        parts.push("immune", "immunity", ...enemy.immune);
+    }
+    if (enemy.half?.length) {
+        parts.push("half", "halves", "resist", "resists", ...enemy.half);
+    }
+    if (blueMagickSpells.length > 0) {
+        parts.push("blue magic", "blue magick");
+        for (const spell of blueMagickSpells) {
+            parts.push(spell.name, spell.abilityId, ...spell.description);
+            if (spell.note) parts.push(spell.note);
+        }
+    }
+
+    return parts.join(" ").toLowerCase();
 }
 
 function matchesSearchTerms(blob: string, query: string): boolean {
@@ -130,94 +312,37 @@ function getEnemyDisplayName(enemy: Mission["enemies"][number], fallback: string
 }
 
 function equipmentBlob(e: EquipmentMeta): string {
-    const parts: string[] = [];
+    const parts: string[] = [e.name];
 
-    parts.push(e.name);
-    if ((e as any).category) parts.push((e as any).category as string);
-    if ((e as any).weaponType) parts.push((e as any).weaponType as string);
-    if ((e as any).armorType) parts.push((e as any).armorType as string);
-    if ((e as any).helmetType) parts.push((e as any).helmetType as string);
-    if ((e as any).shieldType) parts.push((e as any).shieldType as string);
-    if ((e as any).accessoryType) parts.push((e as any).accessoryType as string);
+    if (e.category) parts.push(e.category);
+    if (e.weaponType) parts.push(e.weaponType);
+    if (e.armorType) parts.push(e.armorType);
+    if (e.helmetType) parts.push(e.helmetType);
+    if (e.accessoryType) parts.push(e.accessoryType);
+    if (e.bazaar_category) parts.push(e.bazaar_category);
+    if (e.price != null) parts.push(`${e.price} gil`);
+    if (e.description) parts.push(e.description);
+    if (e.notes) parts.push(e.notes);
 
-    if ((e as any).bazaar_category) {
-        parts.push(String((e as any).bazaar_category));
-    }
-
-    if ((e as any).price != null) {
-        parts.push(`${String((e as any).price)} gil`);
+    for (const stat of buildEquipmentStatEntries(e)) {
+        parts.push(`${stat.label} ${stat.value}`);
     }
 
-    if ((e as any).description) {
-        parts.push(String((e as any).description));
-    }
-    if ((e as any).notes) {
-        parts.push(String((e as any).notes));
-    }
+    if (e.immunity) parts.push(...e.immunity);
+    if (e.absorb) parts.push(...e.absorb);
+    if (e["half-damage"]) parts.push(...e["half-damage"]);
+    if (e.status) parts.push(...e.status);
+    if (e.element) parts.push(...e.element);
+    if (e.weak) parts.push(...e.weak);
+    if (e.additionalEffect) parts.push(e.additionalEffect);
+    if (e.gender) parts.push(e.gender);
+    if (e.rangeMin != null) parts.push(`range min ${e.rangeMin}`);
+    if (e.rangeMax != null) parts.push(`range max ${e.rangeMax}`);
+    if (e.moveBonus != null) parts.push(`move bonus ${e.moveBonus}`);
+    if (e.jumpBonus != null) parts.push(`jump bonus ${e.jumpBonus}`);
 
-    const statsSource: any = e;
-    const statKeys = [
-        "atk",
-        "def",
-        "mag",
-        "rst",
-        "eva",
-        "spd",
-        "jump",
-        "move",
-        "hp",
-        "mp",
-    ];
-    for (const key of statKeys) {
-        if (statsSource[key] != null && statsSource[key] !== 0) {
-            parts.push(`${key.toUpperCase()} ${String(statsSource[key])}`);
-        }
-    }
-
-    if ((e as any).immunity) {
-        parts.push(...((e as any).immunity as string[]));
-    }
-    if ((e as any).absorb) {
-        parts.push(...((e as any).absorb as string[]));
-    }
-    if ((e as any)["half-damage"]) {
-        parts.push(...((e as any)["half-damage"] as string[]));
-    }
-    if ((e as any).status) {
-        parts.push(...((e as any).status as string[]));
-    }
-    if ((e as any).element) {
-        parts.push(...((e as any).element as string[]));
-    }
-    if ((e as any).weak) {
-        parts.push(...((e as any).weak as string[]));
-    }
-
-    if ((e as any).additionalEffect) {
-        parts.push(String((e as any).additionalEffect));
-    }
-
-    if ((e as any).gender) {
-        parts.push(String((e as any).gender));
-    }
-
-    if ((e as any).rangeMin != null) {
-        parts.push(`range min ${String((e as any).rangeMin)}`);
-    }
-    if ((e as any).rangeMax != null) {
-        parts.push(`range max ${String((e as any).rangeMax)}`);
-    }
-    if ((e as any).moveBonus != null) {
-        parts.push(`move bonus ${String((e as any).moveBonus)}`);
-    }
-    if ((e as any).jumpBonus != null) {
-        parts.push(`jump bonus ${String((e as any).jumpBonus)}`);
-    }
-
-    if ((e as any).teaches) {
-        for (const [job, ids] of Object.entries(
-            (e as any).teaches as Record<string, string[]>,
-        )) {
+    if (e.teaches) {
+        for (const [job, ids] of Object.entries(e.teaches)) {
             parts.push(job);
             for (const id of ids) {
                 parts.push(getAbilityTeachingLabel(job, id));
@@ -288,15 +413,18 @@ function retroBlob(ach: GlobalRetroAchievement, missable: boolean): string {
 }
 
 function bazaarBlob(r: BazaarRecipe): string {
-    const parts: string[] = [];
-    parts.push(r.id, r.section, r.result);
-    if ((r as any).rank) parts.push((r as any).rank as string);
+    const parts: string[] = [r.id, r.section, r.result];
+    if (r.rank) parts.push(r.rank);
     if (Array.isArray(r.loot)) {
         parts.push(...r.loot);
     }
     if (isRepeatCraftResult(r.result)) {
         parts.push("repeat craft", "multi craft", "one stock");
     }
+    const sectionNote = BAZAAR_SECTION_NOTES[r.section];
+    if (sectionNote) parts.push(sectionNote);
+    const recipeNote = BAZAAR_RECIPE_NOTES[r.id];
+    if (recipeNote) parts.push(recipeNote);
     return parts.join(" ").toLowerCase();
 }
 
@@ -338,22 +466,22 @@ type RuleDetails = {
 };
 
 function buildSubtypeLabel(item: EquipmentMeta): string | null {
-    const cat = item.category as string | undefined;
+    const cat = item.category;
 
-    if (cat === "Weapon" && (item as any).weaponType) {
-        return `Weapon – ${(item as any).weaponType}`;
+    if (cat === "Weapon" && item.weaponType) {
+        return `Weapon – ${item.weaponType}`;
     }
 
-    if (cat === "Helmet" && (item as any).helmetType) {
-        return `Helmet – ${(item as any).helmetType}`;
+    if (cat === "Helmet" && item.helmetType) {
+        return `Helmet – ${item.helmetType}`;
     }
 
-    if (cat === "Armor" && (item as any).armorType) {
-        return `Armor – ${(item as any).armorType}`;
+    if (cat === "Armor" && item.armorType) {
+        return `Armor – ${item.armorType}`;
     }
 
-    if (cat === "Accessory" && (item as any).accessoryType) {
-        return `Accessory – ${(item as any).accessoryType}`;
+    if (cat === "Accessory" && item.accessoryType) {
+        return `Accessory – ${item.accessoryType}`;
     }
 
     if (cat === "Shield") {
@@ -364,15 +492,15 @@ function buildSubtypeLabel(item: EquipmentMeta): string | null {
 }
 
 function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
-    const cat = item.category as string | undefined;
-    let rule: any | undefined;
+    const cat = item.category;
+    let rule: EquipRule | undefined;
 
-    if (cat === "Weapon" && (item as any).weaponType) {
-        rule = WEAPON_RULES[item.weaponType as keyof typeof WEAPON_RULES];
-    } else if (cat === "Helmet" && (item as any).helmetType) {
-        rule = HELMET_RULES[item.helmetType as keyof typeof HELMET_RULES];
-    } else if (cat === "Armor" && (item as any).armorType) {
-        rule = ARMOR_RULES[item.armorType as keyof typeof ARMOR_RULES];
+    if (cat === "Weapon" && item.weaponType) {
+        rule = WEAPON_RULES[item.weaponType];
+    } else if (cat === "Helmet" && item.helmetType) {
+        rule = HELMET_RULES[item.helmetType];
+    } else if (cat === "Armor" && item.armorType) {
+        rule = ARMOR_RULES[item.armorType];
     } else if (cat === "Shield") {
         rule = SHIELD_RULE;
     }
@@ -389,12 +517,17 @@ function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
         details.jobs = `Everyone except ${rule.disallowedJobs.join(", ")}`;
     }
 
-    if (cat !== "Shield" && rule.requiresPassives && rule.requiresPassives.length > 0) {
+    if (
+        cat !== "Shield" &&
+        rule.requiresPassives &&
+        rule.requiresPassives.length > 0
+    ) {
         details.requiresPassives = rule.requiresPassives.join(", ");
     }
 
     if (rule.handsRequired) {
-        details.hands = rule.handsRequired === 1 ? "1 (one-handed)" : "2 (two-handed)";
+        details.hands =
+            rule.handsRequired === 1 ? "1 (one-handed)" : "2 (two-handed)";
     }
 
     if (typeof rule.canDualWield === "boolean") {
@@ -407,8 +540,6 @@ function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
 
     if (rule.genderRestriction === "femaleOnly") {
         details.gender = "Female only (unless a passive allows)";
-    } else if (rule.genderRestriction === "maleOnly") {
-        details.gender = "Male only (unless a passive allows)";
     }
 
     if (
@@ -423,49 +554,6 @@ function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
     }
 
     return details;
-}
-
-function buildStatEntries(item: EquipmentMeta): { label: string; value: string | number }[] {
-    const entries: { label: string; value: string | number }[] = [];
-    const src: any = item;
-
-    if ((src.atk ?? 0) > 0) {
-        entries.push({ label: "ATK", value: src.atk });
-    }
-    if ((src.def ?? 0) > 0) {
-        entries.push({ label: "DEF", value: src.def });
-    }
-    if ((src.mag ?? 0) > 0) {
-        entries.push({ label: "MAG", value: src.mag });
-    }
-    if ((src.rst ?? 0) > 0) {
-        entries.push({ label: "RST", value: src.rst });
-    }
-    if ((src.eva ?? 0) > 0) {
-        entries.push({ label: "EVA", value: src.eva });
-    }
-    if ((src.spd ?? 0) > 0) {
-        entries.push({ label: "SPD", value: src.spd });
-    }
-    if ((src.jump ?? 0) > 0) {
-        entries.push({ label: "Jump", value: src.jump });
-    }
-    if ((src.moveBonus ?? 0) > 0) {
-        entries.push({ label: "Move bonus", value: `+${src.moveBonus}` });
-    }
-    if ((src.jumpBonus ?? 0) > 0) {
-        entries.push({ label: "Jump bonus", value: `+${src.jumpBonus}` });
-    }
-
-    if (src.rangeMin != null && src.rangeMax != null) {
-        const rangeValue =
-            src.rangeMin === src.rangeMax
-                ? String(src.rangeMin)
-                : `${src.rangeMin}-${src.rangeMax}`;
-        entries.push({ label: "Range", value: rangeValue });
-    }
-
-    return entries;
 }
 
 const EQUIPMENT_BY_NAME: Record<string, EquipmentMeta> = (() => {
@@ -488,30 +576,35 @@ function CollapsibleSection({
     defaultOpen?: boolean;
 }) {
     const [open, setOpen] = React.useState(defaultOpen);
+    const contentId = React.useId();
 
     if (!children) return null;
 
     return (
-        <section className="border border-zinc-800/80 rounded-md bg-zinc-950/40">
+        <section className="rounded-md border border-stone-300 bg-[#faf5ea]/65 dark:border-zinc-800/80 dark:bg-zinc-950/40">
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
+                aria-controls={open ? contentId : undefined}
                 aria-expanded={open}
-                className="flex min-h-11 w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300"
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-300"
             >
-                <span className="text-xs font-semibold text-zinc-100">
+                <span className="text-xs font-semibold text-stone-950 dark:text-zinc-100">
                     {title}
                 </span>
-                <span className="flex items-center gap-1 text-[0.65rem] text-zinc-400">
+                <span className="flex items-center gap-1 text-[0.65rem] text-stone-600 dark:text-zinc-400">
                     {open ? (
-                        <ChevronUp className="h-3.5 w-3.5 text-zinc-400" />
+                        <ChevronUp className="h-3.5 w-3.5 text-stone-600 dark:text-zinc-400" />
                     ) : (
-                        <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+                        <ChevronDown className="h-3.5 w-3.5 text-stone-600 dark:text-zinc-400" />
                     )}
                 </span>
             </button>
             {open && (
-                <div className="px-2 pb-2 pt-0 space-y-1.5 text-[0.7rem] text-zinc-100">
+                <div
+                    id={contentId}
+                    className="space-y-1.5 px-2 pb-2 pt-0 text-[0.7rem] text-stone-900 dark:text-zinc-100"
+                >
                     {children}
                 </div>
             )}
@@ -521,9 +614,9 @@ function CollapsibleSection({
 
 function renderChevron(open: boolean) {
     return open ? (
-        <ChevronUp className="h-3.5 w-3.5 text-zinc-400" />
+        <ChevronUp className="h-3.5 w-3.5 text-stone-600 dark:text-zinc-400" />
     ) : (
-        <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+        <ChevronDown className="h-3.5 w-3.5 text-stone-600 dark:text-zinc-400" />
     );
 }
 
@@ -538,7 +631,7 @@ export function GlobalSearchPanel({
     open?: boolean;
     returnFocusRef?: React.RefObject<HTMLButtonElement>;
 }) {
-    const { checked, setCheck } = useProgress();
+    const { checked, setCheck } = useCheckedProgress();
     const { isScopeEnabled } = useChecklistPreferences();
 
     const [internalOpen, setInternalOpen] = React.useState(initialOpen);
@@ -563,9 +656,48 @@ export function GlobalSearchPanel({
         "filters.global-search.query",
         "",
     );
+    const [finaleSpoilersPref, setFinaleSpoilersPref] = useGuidePreference(
+        "display.finaleSpoilers",
+        false,
+    );
+    const finaleCleared = Boolean(checked["mission:EX-02"]);
+    const revealFinaleSpoilers = finaleSpoilersPref || finaleCleared;
+
+    const [, setCodexTab] = useGuidePreference<string>(
+        "selection.codex.tab",
+        "bestiary",
+    );
+    const [, setCodexConsumableQuery] = useGuidePreference(
+        "filters.codex.consumableQuery",
+        "",
+    );
+    const [, setCodexConsumableCategory] = useGuidePreference<string>(
+        "filters.codex.consumableCategory",
+        "All",
+    );
+    const [, setCodexLootQuery] = useGuidePreference(
+        "filters.codex.lootQuery",
+        "",
+    );
+    const [, setCodexLootCategory] = useGuidePreference<string>(
+        "filters.codex.lootCategory",
+        "All",
+    );
+    const [, setCodexLootMissableOnly] = useGuidePreference(
+        "filters.codex.lootMissableOnly",
+        false,
+    );
+    const [, setBazaarPanelQuery] = useGuidePreference(
+        "filters.bazaar.query",
+        "",
+    );
     const triggerRef = React.useRef<HTMLButtonElement>(null);
-    const dialogRef = React.useRef<HTMLDivElement>(null);
+    const dialogRef = React.useRef<HTMLDialogElement>(null);
     const searchInputRef = React.useRef<HTMLInputElement>(null);
+    const skipReturnFocusRef = React.useRef(false);
+    const tabRefs = React.useRef<Partial<Record<TabKey, HTMLButtonElement | null>>>(
+        {},
+    );
 
     const [openMissions, setOpenMissions] = React.useState<
         Record<string, boolean>
@@ -577,6 +709,9 @@ export function GlobalSearchPanel({
         Record<string, boolean>
     >({});
     const [openAbilities, setOpenAbilities] = React.useState<
+        Record<string, boolean>
+    >({});
+    const [openBestiary, setOpenBestiary] = React.useState<
         Record<string, boolean>
     >({});
     const [openBazaarSections, setOpenBazaarSections] = React.useState<
@@ -592,54 +727,106 @@ export function GlobalSearchPanel({
     React.useEffect(() => {
         if (!open) return;
 
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
+        skipReturnFocusRef.current = false;
+        const previouslyFocused = document.activeElement as HTMLElement | null;
+        const dialog = dialogRef.current;
+        document.body.classList.add("ffta2-modal-open");
+
+        if (dialog && !dialog.open) {
+            if (typeof dialog.showModal === "function") {
+                dialog.showModal();
+            } else {
+                dialog.setAttribute("open", "");
+            }
+        }
+
         const focusFrame = window.requestAnimationFrame(() =>
             searchInputRef.current?.focus(),
         );
 
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                setOpen(false);
-                return;
-            }
-
-            if (event.key !== "Tab" || !dialogRef.current) return;
-
-            const focusable = Array.from(
-                dialogRef.current.querySelectorAll<HTMLElement>(
-                    'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-                ),
-            ).filter((element) => !element.hasAttribute("hidden"));
-
-            if (focusable.length === 0) return;
-
-            const first = focusable[0]!;
-            const last = focusable[focusable.length - 1]!;
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-
-        document.addEventListener("keydown", handleKeyDown);
         return () => {
             window.cancelAnimationFrame(focusFrame);
-            document.body.style.overflow = previousOverflow;
-            document.removeEventListener("keydown", handleKeyDown);
-            (returnFocusRef?.current ?? triggerRef.current)?.focus();
+            document.body.classList.remove("ffta2-modal-open");
+            if (dialog?.open) {
+                if (typeof dialog.close === "function") {
+                    dialog.close();
+                } else {
+                    dialog.removeAttribute("open");
+                }
+            }
+            if (!skipReturnFocusRef.current) {
+                (
+                    returnFocusRef?.current ??
+                    triggerRef.current ??
+                    previouslyFocused
+                )?.focus();
+            }
         };
-    }, [open, returnFocusRef, setOpen]);
+    }, [open, returnFocusRef]);
+
+    const handleDialogKeyDown = (
+        event: React.KeyboardEvent<HTMLDialogElement>,
+    ) => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            setOpen(false);
+            return;
+        }
+
+        if (event.key !== "Tab" || !dialogRef.current) return;
+
+        const focusable = Array.from(
+            dialogRef.current.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), input:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])',
+            ),
+        ).filter((element) => !element.hasAttribute("hidden"));
+
+        if (focusable.length === 0) return;
+
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (!dialogRef.current.contains(document.activeElement)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    };
+
+    const handleTabKeyDown = (
+        event: React.KeyboardEvent<HTMLButtonElement>,
+        index: number,
+    ) => {
+        let nextIndex: number | null = null;
+        if (event.key === "ArrowRight") {
+            nextIndex = (index + 1) % GLOBAL_SEARCH_TABS.length;
+        } else if (event.key === "ArrowLeft") {
+            nextIndex =
+                (index - 1 + GLOBAL_SEARCH_TABS.length) %
+                GLOBAL_SEARCH_TABS.length;
+        } else if (event.key === "Home") {
+            nextIndex = 0;
+        } else if (event.key === "End") {
+            nextIndex = GLOBAL_SEARCH_TABS.length - 1;
+        }
+
+        if (nextIndex !== null) {
+            event.preventDefault();
+            const nextTab = GLOBAL_SEARCH_TABS[nextIndex]!;
+            setActiveTab(nextTab);
+            tabRefs.current[nextTab]?.focus();
+        }
+    };
 
     // Missable Retro IDs (from any source)
     const missableRetroIds = React.useMemo(() => {
         const s = new Set<string>();
         Object.values(RETRO_ACHIEVEMENTS_BY_MISSION_ID).forEach((arr) => {
-            arr.forEach((ach: any) => {
+            arr.forEach((ach) => {
                 if (ach.missable) s.add(ach.id);
             });
         });
@@ -708,13 +895,35 @@ export function GlobalSearchPanel({
         return all;
     }, []);
 
+    // Bestiary (all 97 entries + Blue Magick spell links)
+    const bestiaryWithBlob: BestiaryWithBlob[] = React.useMemo(() => {
+        const blueMagickByMonster = buildBlueMagickByMonster();
+        return Object.values(ENEMIES)
+            .sort((left, right) =>
+                left.job.localeCompare(right.job) ||
+                left.id.localeCompare(right.id),
+            )
+            .map((enemy) => {
+                const family = getBestiaryFamily(enemy.id);
+                const blueMagickSpells =
+                    blueMagickByMonster.get(enemy.job.trim().toLowerCase()) ??
+                    [];
+                return {
+                    enemy,
+                    family,
+                    blueMagickSpells,
+                    blob: bestiaryBlob(enemy, family, blueMagickSpells),
+                };
+            });
+    }, []);
+
     // Global RetroAchievements
     const retroEntries: RetroEntry[] = React.useMemo(() => {
         const list: RetroEntry[] = [];
 
-        for (const ach of GLOBAL_RETRO_ACHIEVEMENTS as GlobalRetroAchievement[]) {
+        for (const ach of GLOBAL_RETRO_ACHIEVEMENTS) {
             const missable =
-                missableRetroIds.has(ach.id) || (ach as any).missable === true;
+                missableRetroIds.has(ach.id) || ach.missable === true;
             list.push({
                 id: ach.id,
                 key: `retro:${ach.id}`,
@@ -744,11 +953,7 @@ export function GlobalSearchPanel({
 
         const map = new Map<string, BazaarRecipeWithBlob[]>();
         for (const r of withBlob) {
-            const key =
-                (r.recipe as any).section ??
-                (r.recipe as any).category ??
-                (r.recipe as any).group ??
-                "Miscellaneous";
+            const key = r.recipe.section || "Miscellaneous";
             const bucket = map.get(key);
             if (bucket) {
                 bucket.push(r);
@@ -762,8 +967,8 @@ export function GlobalSearchPanel({
             .map(([section, recipes]) => ({
                 section,
                 recipes: recipes.sort((a, b) => {
-                    const rankA = (a.recipe as any).rank ?? "";
-                    const rankB = (b.recipe as any).rank ?? "";
+                    const rankA = a.recipe.rank ?? "";
+                    const rankB = b.recipe.rank ?? "";
                     const rc = rankA.localeCompare(rankB);
                     if (rc !== 0) return rc;
                     return a.recipe.result.localeCompare(b.recipe.result);
@@ -833,6 +1038,20 @@ export function GlobalSearchPanel({
         [abilitiesWithBlob, q],
     );
 
+    const filteredBestiary = React.useMemo(
+        () =>
+            bestiaryWithBlob.filter((entry) => {
+                if (
+                    !revealFinaleSpoilers &&
+                    FINALE_SPOILER_ENEMY_IDS[entry.enemy.id]
+                ) {
+                    return false;
+                }
+                return !q || matchesSearchTerms(entry.blob, q);
+            }),
+        [bestiaryWithBlob, q, revealFinaleSpoilers],
+    );
+
     const filteredRetros = React.useMemo(
         () =>
             !q
@@ -841,6 +1060,59 @@ export function GlobalSearchPanel({
                       matchesSearchTerms(r.blob, q),
                   ),
         [retroEntries, q],
+    );
+
+    const itemsWithBlob: SearchableItemEntry[] = React.useMemo(() => {
+        const consumables: ConsumableWithBlob[] = CONSUMABLES.map((item) => ({
+            kind: "consumable",
+            key: `consumable:${item.id}`,
+            item,
+            blob: [
+                "consumable",
+                item.name,
+                item.category,
+                item.shopPurchasable && item.price != null
+                    ? `${item.price} gil`
+                    : "reward special only",
+                item.effect,
+                ...item.cures,
+                item.description,
+                item.acquisition,
+            ]
+                .join(" ")
+                .toLowerCase(),
+        }));
+
+        const loot: LootWithBlob[] = LOOT_CATALOG.map((entry) => ({
+            kind: "loot",
+            key: `loot:${entry.name.toLowerCase()}`,
+            entry,
+            blob: [
+                "loot",
+                entry.name,
+                entry.category,
+                entry.rank ? `rank ${entry.rank}` : "",
+                entry.missable ? "missable" : "",
+                entry.sourceNotes,
+                ...entry.missionRewards.map(
+                    (r) => `${r.missionId} ${r.missionName} ${r.arc}`,
+                ),
+            ]
+                .join(" ")
+                .toLowerCase(),
+        }));
+
+        return [...consumables, ...loot];
+    }, []);
+
+    const filteredItems = React.useMemo(
+        () =>
+            !q
+                ? itemsWithBlob
+                : itemsWithBlob.filter((entry) =>
+                      matchesSearchTerms(entry.blob, q),
+                  ),
+        [itemsWithBlob, q],
     );
 
     const filteredBazaarSections = React.useMemo(
@@ -862,6 +1134,8 @@ export function GlobalSearchPanel({
     const clanTrialsCount = filteredClanTrials.length;
     const equipmentCount = filteredEquipment.length;
     const abilitiesCount = filteredAbilities.length;
+    const bestiaryCount = filteredBestiary.length;
+    const itemsCount = filteredItems.length;
     const retrosCount = filteredRetros.length;
     const bazaarCount = filteredBazaarSections.reduce(
         (acc, s) => acc + s.recipes.length,
@@ -874,6 +1148,8 @@ export function GlobalSearchPanel({
     );
     const visibleEquipment = filteredEquipment.slice(0, GLOBAL_SEARCH_RESULT_LIMIT);
     const visibleAbilities = filteredAbilities.slice(0, GLOBAL_SEARCH_RESULT_LIMIT);
+    const visibleBestiary = filteredBestiary.slice(0, GLOBAL_SEARCH_RESULT_LIMIT);
+    const visibleItems = filteredItems.slice(0, GLOBAL_SEARCH_RESULT_LIMIT);
     const visibleRetros = filteredRetros.slice(0, GLOBAL_SEARCH_RESULT_LIMIT);
 
     const tabCounts: Record<TabKey, number> = {
@@ -881,7 +1157,9 @@ export function GlobalSearchPanel({
         clan: clanTrialsCount,
         equipment: equipmentCount,
         abilities: abilitiesCount,
+        bestiary: bestiaryCount,
         bazaar: bazaarCount,
+        items: itemsCount,
         retros: retrosCount,
     };
 
@@ -890,7 +1168,9 @@ export function GlobalSearchPanel({
         clan: "Clan Trials",
         equipment: "Equipment",
         abilities: "Abilities",
+        bestiary: "Bestiary",
         bazaar: "Bazaar",
+        items: "Consumables & Loot",
         retros: "RetroAchievements",
     };
     const visibleTabCounts: Record<TabKey, number> = {
@@ -898,8 +1178,77 @@ export function GlobalSearchPanel({
         clan: visibleClanTrials.length,
         equipment: visibleEquipment.length,
         abilities: visibleAbilities.length,
+        bestiary: visibleBestiary.length,
         bazaar: bazaarCount,
+        items: visibleItems.length,
         retros: visibleRetros.length,
+    };
+
+    const jumpToAppView = (view: AppViewTarget, focusElementId?: string) => {
+        skipReturnFocusRef.current = true;
+        setOpen(false);
+        if (typeof window === "undefined") return;
+
+        const targetHash = `#${view}`;
+        if (window.location.hash !== targetHash) {
+            window.location.hash = targetHash;
+        } else {
+            window.dispatchEvent(new HashChangeEvent("hashchange"));
+        }
+
+        const focusTarget = (attemptsLeft: number) => {
+            const target =
+                (focusElementId
+                    ? document.getElementById(focusElementId)
+                    : null) ??
+                document.getElementById("active-view-title") ??
+                document.getElementById("guide-main");
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (!target.hasAttribute("tabindex")) {
+                    target.setAttribute("tabindex", "-1");
+                }
+                target.focus({ preventScroll: true });
+                return;
+            }
+            if (attemptsLeft > 0) {
+                window.setTimeout(() => focusTarget(attemptsLeft - 1), 60);
+            }
+        };
+
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => focusTarget(6));
+        });
+    };
+
+    const jumpToBlueMagickAbility = (spell: BestiaryBlueMagickLink) => {
+        setQuery(spell.name);
+        setActiveTab("abilities");
+        setOpenAbilities((prev) => ({
+            ...prev,
+            [spell.abilityId]: true,
+        }));
+    };
+
+    const jumpToBazaarForLoot = (lootName: string) => {
+        setQuery(lootName);
+        setActiveTab("bazaar");
+    };
+
+    const jumpToCodexItem = (kind: "consumable" | "loot", itemName: string) => {
+        setCodexTab("consumables-loot");
+        if (kind === "consumable") {
+            setCodexConsumableCategory("All");
+            setCodexConsumableQuery(itemName);
+            setCodexLootQuery("");
+            jumpToAppView("codex", "codex-consumables-heading");
+        } else {
+            setCodexLootCategory("All");
+            setCodexLootMissableOnly(false);
+            setCodexLootQuery(itemName);
+            setCodexConsumableQuery("");
+            jumpToAppView("codex", "codex-loot-heading");
+        }
     };
 
     if (!open) {
@@ -914,102 +1263,112 @@ export function GlobalSearchPanel({
                 aria-haspopup="dialog"
                 aria-label="Open global search"
                 title="Global search"
-                className="fixed z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-emerald-300/50 bg-emerald-600/95 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 sm:min-h-11 sm:w-auto sm:gap-2 sm:px-4"
-                style={{
-                    bottom: "max(1rem, env(safe-area-inset-bottom))",
-                    right: "max(1rem, env(safe-area-inset-right))",
-                }}
+                className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-emerald-300/60 bg-emerald-700 text-sm font-semibold text-white shadow-lg shadow-emerald-900/25 transition-colors hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:min-h-11 sm:w-auto sm:gap-2 sm:px-4 dark:border-emerald-300/50 dark:bg-emerald-600/95 dark:shadow-emerald-500/30 dark:hover:bg-emerald-500 dark:focus-visible:ring-emerald-200"
             >
-                <Search className="h-4 w-4" />
+                <Search className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Global search</span>
             </button>
         );
     }
 
     return (
-        <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-            <div
-                className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                onClick={() => setOpen(false)}
-                aria-hidden="true"
-            />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="global-search-title"
-                className="relative flex max-h-[calc(100dvh-0.75rem)] w-full max-w-5xl flex-col overflow-hidden rounded-t-lg border border-zinc-800 bg-zinc-950/95 shadow-2xl shadow-black/60 sm:max-h-[90dvh] sm:rounded-lg"
-            >
+        <dialog
+            ref={dialogRef}
+            aria-labelledby="global-search-title"
+            onCancel={(event) => {
+                event.preventDefault();
+                setOpen(false);
+            }}
+            onClick={(event) => {
+                if (event.target === dialogRef.current) {
+                    setOpen(false);
+                }
+            }}
+            onKeyDown={handleDialogKeyDown}
+            className="fixed inset-0 z-50 m-0 hidden h-dvh max-h-none w-screen max-w-none overscroll-contain items-end justify-center bg-transparent p-0 text-inherit backdrop:bg-stone-950/60 backdrop:backdrop-blur-sm open:flex sm:items-center sm:p-4 dark:backdrop:bg-black/75"
+        >
+            <div className="relative flex max-h-[calc(100dvh-0.75rem)] w-full max-w-5xl flex-col overflow-hidden rounded-t-lg border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl shadow-stone-950/20 sm:max-h-[90dvh] sm:rounded-lg dark:border-zinc-800 dark:bg-[#141824] dark:text-zinc-100 dark:shadow-black/60">
                 {/* Header */}
-                <div className="flex items-start gap-3 px-4 py-3 border-b border-zinc-800/80 bg-zinc-950 sm:items-center sm:px-5">
-                    <Search className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300 sm:mt-0" />
-                    <div className="flex-1 flex flex-col gap-2">
+                <div className="flex items-start gap-3 border-b border-stone-200 bg-[#faf5ea] px-4 py-3 sm:items-center sm:px-5 dark:border-zinc-800/80 dark:bg-[#181e2e]">
+                    <Search
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 sm:mt-0 dark:text-emerald-300"
+                    />
+                    <div className="flex flex-1 flex-col gap-2">
                         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
                             <h2
                                 id="global-search-title"
-                                className="text-sm font-semibold text-zinc-100"
+                                className="text-sm font-semibold text-stone-950 dark:text-zinc-100"
                             >
                                 Global search
                             </h2>
-                            <span className="text-xs text-emerald-300">
-                                Missions • Clan Trials • Equipment • Abilities • Bazaar • RetroAchievements
+                            <span className="text-xs text-emerald-800 dark:text-emerald-300">
+                                Missions • Clan Trials • Equipment • Abilities • Bestiary • Bazaar • Consumables &amp; Loot • RetroAchievements
                             </span>
                         </div>
-                        <div className="flex min-h-11 items-center gap-2 rounded-md border border-zinc-800/80 bg-zinc-900/80 px-3 py-1">
-                            <Search className="h-4 w-4 shrink-0 text-zinc-500" />
+                        <div className="flex min-h-11 items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1 dark:border-zinc-700/80 dark:bg-zinc-900/80">
+                            <Search
+                                aria-hidden="true"
+                                className="h-4 w-4 shrink-0 text-stone-500 dark:text-zinc-400"
+                            />
                             <input
                                 ref={searchInputRef}
                                 type="search"
                                 aria-label="Search all app content"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search missions, trials, equipment, abilities, recipes, and achievements..."
-                                className="min-w-0 flex-1 border-none bg-transparent text-base text-zinc-100 outline-none placeholder:text-zinc-500 sm:text-sm"
+                                placeholder="Search missions, trials, equipment, consumables, loot, abilities, bestiary, recipes, and achievements..."
+                                className="min-w-0 flex-1 border-none bg-transparent text-base text-stone-900 outline-none placeholder:text-stone-500 sm:text-sm dark:text-zinc-100 dark:placeholder:text-zinc-400"
                             />
                         </div>
                     </div>
                     <button
                         type="button"
                         onClick={() => setOpen(false)}
-                        className="ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:ml-2"
+                        className="ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-200/80 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 sm:ml-2 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100 dark:focus-visible:ring-sky-300"
                         aria-label="Close global search"
                     >
-                        <X className="h-4 w-4" />
+                        <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="border-b border-zinc-800/80 bg-zinc-950/90 px-4 sm:px-5">
+                <div className="border-b border-stone-200 bg-[#f6f1e7]/90 px-4 sm:px-5 dark:border-zinc-800/80 dark:bg-[#141824]/95">
                     <div
                         className="flex gap-2 overflow-x-auto py-2 text-xs"
                         role="tablist"
                         aria-label="Global search categories"
                     >
-                        {(["missions", "clan", "equipment", "abilities", "bazaar", "retros"] as TabKey[]).map(
-                            (key) => {
-                                const active = activeTab === key;
-                                const label = `${tabLabels[key]} (${tabCounts[key] ?? 0})`;
-                                return (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        onClick={() => setActiveTab(key)}
-                                        id={`global-search-tab-${key}`}
-                                        role="tab"
-                                        aria-controls="global-search-results"
-                                        aria-selected={active}
-                                        className={[
-                                            "min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300",
-                                            active
-                                                ? "border-emerald-400 bg-emerald-500/20 text-emerald-100"
-                                                : "border-zinc-700/80 bg-zinc-900/70 text-zinc-300 hover:border-zinc-500",
-                                        ].join(" ")}
-                                    >
-                                        {label}
-                                    </button>
-                                );
-                            },
-                        )}
+                        {GLOBAL_SEARCH_TABS.map((key, index) => {
+                            const active = activeTab === key;
+                            const label = `${tabLabels[key]} (${tabCounts[key] ?? 0})`;
+                            return (
+                                <button
+                                    key={key}
+                                    ref={(el) => {
+                                        tabRefs.current[key] = el;
+                                    }}
+                                    type="button"
+                                    onClick={() => setActiveTab(key)}
+                                    onKeyDown={(event) =>
+                                        handleTabKeyDown(event, index)
+                                    }
+                                    id={`global-search-tab-${key}`}
+                                    role="tab"
+                                    tabIndex={active ? 0 : -1}
+                                    aria-controls="global-search-results"
+                                    aria-selected={active}
+                                    className={[
+                                        "min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-300",
+                                        active
+                                            ? "border-emerald-600 bg-emerald-100 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-100"
+                                            : "border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-zinc-700/80 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-500",
+                                    ].join(" ")}
+                                >
+                                    {label}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -1023,7 +1382,7 @@ export function GlobalSearchPanel({
                     {tabCounts[activeTab] > visibleTabCounts[activeTab] ? (
                         <p
                             role="status"
-                            className="rounded-md border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-300"
+                            className="rounded-md border border-stone-300 bg-[#faf5ea] px-3 py-2 text-xs text-stone-700 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300"
                         >
                             Showing the first {visibleTabCounts[activeTab]} of{" "}
                             {tabCounts[activeTab]} results. Refine the search to narrow
@@ -1034,7 +1393,7 @@ export function GlobalSearchPanel({
                     {activeTab === "missions" && (
                         <>
                             {missionsCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No missions match your search.
                                 </p>
                             ) : (
@@ -1120,35 +1479,33 @@ export function GlobalSearchPanel({
                                         const hasRetro = retroList.length > 0;
 
                                         const displayRank =
-                                            (mission as any).rank != null
-                                                ? String((mission as any).rank)
+                                            mission.rank != null
+                                                ? String(mission.rank)
                                                 : null;
 
-                                        const arcLabel = (mission as any)
-                                            .arc
-                                            ? String(
-                                                  (mission as any).arc,
-                                              )
-                                            : null;
-
-                                        const fee = (mission as any)
-                                            .fee as number | undefined;
-                                        const days = (mission as any)
-                                            .days as number | undefined;
-                                        const members = (mission as any)
-                                            .members as number | undefined;
+                                        const fee = mission.fee;
+                                        const days = mission.days;
+                                        const members = mission.members;
 
                                         const canDispatch = Boolean(
-                                            (mission as any).canDispatch,
+                                            mission.canDispatch,
                                         );
                                         const canCancel = Boolean(
-                                            (mission as any).canCancel,
+                                            mission.canCancel,
                                         );
+                                        const isFinaleMissionSpoilerGated =
+                                            (mission.id === "EX-01" ||
+                                                mission.id === "EX-02") &&
+                                            !revealFinaleSpoilers &&
+                                            !isMissionChecked;
+                                        const finalePrepTips =
+                                            FINALE_SPOILER_PREP[mission.id] ??
+                                            [];
 
                                         return (
                                             <li
                                                 key={mission.id}
-                                                className="border border-zinc-800/80 rounded-md bg-zinc-950/60"
+                                                className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
                                             >
                                                 <div className="flex items-stretch">
                                                     <button
@@ -1163,53 +1520,62 @@ export function GlobalSearchPanel({
                                                                 }),
                                                             )
                                                         }
-                                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-300"
+                                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-700 dark:focus-visible:ring-violet-300"
                                                     >
                                                     <div className="flex flex-col gap-0.5">
                                                         <div className="flex flex-wrap items-center gap-1.5">
-                                                            <span className="text-[0.65rem] font-mono text-zinc-400">
+                                                            <span className="font-mono text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                                 {mission.id}
                                                             </span>
-                                                            <span className="font-semibold text-zinc-50">
+                                                            <span className="font-semibold text-stone-950 dark:text-zinc-50">
                                                                 {mission.name}
                                                             </span>
                                                         </div>
                                                         <div className="flex flex-wrap items-center gap-1.5">
                                                             {mission.questType && (
-                                                                <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] text-zinc-300">
+                                                                <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                                                     Type: {
                                                                         mission.questType
                                                                     }
                                                                 </span>
                                                             )}
                                                             {mission.region && (
-                                                                <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] text-zinc-300">
+                                                                <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                                                     Region: {
                                                                         mission.region
                                                                     }
                                                                 </span>
                                                             )}
                                                             {displayRank ? (
-                                                                <span className="inline-flex items-center rounded-full border border-amber-500/80 bg-amber-500/10 px-1.5 py-px text-[0.6rem] font-semibold text-zinc-300">
+                                                                <span className="inline-flex items-center rounded-full border border-amber-600/70 bg-amber-50 px-1.5 py-px text-[0.6rem] font-semibold text-amber-950 dark:border-amber-500/80 dark:bg-amber-500/10 dark:text-amber-200">
                                                                     Rec. Lv. ~{displayRank}
                                                                 </span>
                                                             ) : null}
                                                             {mission.missable && (
-                                                                <span className="inline-flex items-center rounded-full border border-rose-400/70 bg-rose-500/10 px-1.5 py-px text-[0.6rem] font-semibold text-rose-300">
+                                                                <span className="inline-flex items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.6rem] font-semibold text-rose-800 dark:border-rose-400/70 dark:bg-rose-500/10 dark:text-rose-300">
                                                                     Missable
                                                                 </span>
                                                             )}
+                                                            {isFinaleMissionSpoilerGated ? (
+                                                                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-1.5 py-px text-[0.6rem] font-semibold text-indigo-800 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                                                    <EyeOff
+                                                                        aria-hidden="true"
+                                                                        className="h-3 w-3 shrink-0"
+                                                                    />
+                                                                    Spoiler-Safe
+                                                                </span>
+                                                            ) : null}
                                                         </div>
                                                         {(fee != null ||
                                                             days != null ||
                                                             members != null ||
                                                             canDispatch ||
                                                             canCancel) && (
-                                                            <div className="flex flex-wrap items-center gap-2 text-[0.65rem] text-zinc-400">
+                                                            <div className="flex flex-wrap items-center gap-2 text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                                 {fee != null && (
                                                                     <span>
                                                                         Fee:{" "}
-                                                                        <span className="text-zinc-100 font-medium">
+                                                                        <span className="font-medium text-stone-950 dark:text-zinc-100">
                                                                             {fee.toLocaleString()} gil
                                                                         </span>
                                                                     </span>
@@ -1217,7 +1583,7 @@ export function GlobalSearchPanel({
                                                                 {days != null && (
                                                                     <span>
                                                                         Days:{" "}
-                                                                        <span className="text-zinc-100 font-medium">
+                                                                        <span className="font-medium text-stone-950 dark:text-zinc-100">
                                                                             {days}
                                                                         </span>
                                                                     </span>
@@ -1225,7 +1591,7 @@ export function GlobalSearchPanel({
                                                                 {members != null && (
                                                                     <span>
                                                                         Members:{" "}
-                                                                        <span className="text-zinc-100 font-medium">
+                                                                        <span className="font-medium text-stone-950 dark:text-zinc-100">
                                                                             {
                                                                                 members
                                                                             }
@@ -1233,28 +1599,28 @@ export function GlobalSearchPanel({
                                                                     </span>
                                                                 )}
                                                                 {canDispatch && (
-                                                                    <span className="text-emerald-300">
+                                                                    <span className="text-emerald-800 dark:text-emerald-300">
                                                                         Dispatch OK
                                                                     </span>
                                                                 )}
                                                                 {canCancel && (
-                                                                    <span className="text-zinc-300">
+                                                                    <span className="text-stone-700 dark:text-zinc-300">
                                                                         Cancelable
                                                                     </span>
                                                                 )}
                                                             </div>
                                                         )}
                                                     </div>
-                                                        <span className="shrink-0 text-zinc-400">
+                                                        <span className="shrink-0 text-stone-600 dark:text-zinc-400">
                                                             {renderChevron(isOpen)}
                                                         </span>
                                                     </button>
                                                     {missionTrackingEnabled ? (
-                                                        <label className="flex min-w-11 cursor-pointer items-center justify-center border-l border-zinc-800 px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-300">
+                                                        <label className="flex min-w-11 cursor-pointer items-center justify-center border-l border-stone-200 px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-700 dark:border-zinc-800 dark:focus-within:ring-emerald-300">
                                                             <input
                                                                 type="checkbox"
                                                                 aria-label={`Mark ${mission.name} complete`}
-                                                                className="h-5 w-5 rounded border-zinc-500 text-emerald-500 focus:ring-emerald-500/70"
+                                                                className="h-5 w-5 rounded border-stone-400 text-emerald-600 focus:ring-emerald-500/70 dark:border-zinc-500 dark:text-emerald-500"
                                                                 checked={isMissionChecked}
                                                                 onChange={(event) => {
                                                                     setCheck(
@@ -1283,104 +1649,120 @@ export function GlobalSearchPanel({
                                                     ) : null}
                                                 </div>
 
-                                                {isOpen && (
-                                                    <div className="px-2.5 pb-2 pt-0.5 space-y-2 border-t border-zinc-800/80">
-                                                        {mission.description && (
-                                                            <p className="text-zinc-300 text-[0.75rem]">
-                                                                {
-                                                                    mission.description
-                                                                }
-                                                            </p>
-                                                        )}
+                                                {isOpen && (() => {
+                                                    const missionDetailSections = (
+                                                        <div className="space-y-2">
+                                                            {mission.description && (
+                                                                <p className="text-[0.75rem] text-stone-700 dark:text-zinc-300">
+                                                                    {mission.description}
+                                                                </p>
+                                                            )}
 
-                                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] text-zinc-100">
-                                                        {(mission as any).objective && (
-                                                            <div>
-                                                                <span className="text-zinc-400">Objective:</span>{" "}
-                                                                <span className="font-medium">{(mission as any).objective}</span>
+                                                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] text-stone-900 dark:text-zinc-100">
+                                                                {mission.objective && (
+                                                                    <div>
+                                                                        <span className="text-stone-600 dark:text-zinc-400">Objective:</span>{" "}
+                                                                        <span className="font-medium">{mission.objective}</span>
+                                                                    </div>
+                                                                )}
+
+                                                                {mission.law && (
+                                                                    <div>
+                                                                        <span className="text-stone-600 dark:text-zinc-400">Law:</span>{" "}
+                                                                        <span className="font-medium">{mission.law}</span>
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                        )}
 
-                                                        {(mission as any).law && (
-                                                            <div>
-                                                                <span className="text-zinc-400">Law:</span>{" "}
-                                                                <span className="font-medium">{(mission as any).law}</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-
-                                                        {(mission as any)
-                                                            .strategy ||
-                                                        (mission as any).notes ? (
-                                                            <CollapsibleSection title="Strategy & notes">
-                                                                {(mission as any)
-                                                                    .strategy && (
-                                                                    <div className="space-y-0.5">
-                                                                        <div className="text-zinc-400 text-[0.7rem]">
-                                                                            Strategy
-                                                                        </div>
-                                                                        {phaseSummary ? (
-                                                                            <div className="space-y-1.5 text-[0.7rem] text-zinc-100">
-                                                                                {phaseSummary.sharedStrategy.length > 0 && (
-                                                                                    <p>
-                                                                                        {phaseSummary.sharedStrategy.join(" ")}
-                                                                                    </p>
-                                                                                )}
-                                                                                {phaseSummary.phases.map((phase) => (
-                                                                                    <div
-                                                                                        key={phase.key}
-                                                                                        className="rounded-md border border-zinc-800/80 bg-zinc-950/50 px-2 py-1.5"
-                                                                                    >
-                                                                                        <div className="mb-0.5 text-[0.6rem] font-semibold uppercase text-zinc-400">
-                                                                                            {phase.title}
-                                                                                        </div>
-                                                                                        {phase.strategy.length > 0 ? (
-                                                                                            <p>{phase.strategy.join(" ")}</p>
-                                                                                        ) : (
-                                                                                            <p className="text-zinc-400">
-                                                                                                Follow the enemy priorities listed for this phase.
+                                                            {mission.strategy?.length ||
+                                                            mission.notes ? (
+                                                                <CollapsibleSection title="Strategy & notes">
+                                                                    {mission.strategy &&
+                                                                        mission.strategy.length >
+                                                                            0 && (
+                                                                            <div className="space-y-0.5">
+                                                                                <div className="text-[0.7rem] text-stone-600 dark:text-zinc-400">
+                                                                                    Strategy
+                                                                                </div>
+                                                                                {phaseSummary ? (
+                                                                                    <div className="space-y-1.5 text-[0.7rem] text-stone-900 dark:text-zinc-100">
+                                                                                        {phaseSummary.sharedStrategy.length >
+                                                                                            0 && (
+                                                                                            <p>
+                                                                                                {phaseSummary.sharedStrategy.join(
+                                                                                                    " ",
+                                                                                                )}
                                                                                             </p>
                                                                                         )}
+                                                                                        {phaseSummary.phases.map(
+                                                                                            (
+                                                                                                phase,
+                                                                                            ) => (
+                                                                                                <div
+                                                                                                    key={
+                                                                                                        phase.key
+                                                                                                    }
+                                                                                                    className="rounded-md border border-stone-300 bg-white px-2 py-1.5 dark:border-zinc-800/80 dark:bg-zinc-950/50"
+                                                                                                >
+                                                                                                    <div className="mb-0.5 text-[0.6rem] font-semibold uppercase text-stone-600 dark:text-zinc-400">
+                                                                                                        {
+                                                                                                            phase.title
+                                                                                                        }
+                                                                                                    </div>
+                                                                                                    {phase
+                                                                                                        .strategy
+                                                                                                        .length >
+                                                                                                    0 ? (
+                                                                                                        <p>
+                                                                                                            {phase.strategy.join(
+                                                                                                                " ",
+                                                                                                            )}
+                                                                                                        </p>
+                                                                                                    ) : (
+                                                                                                        <p className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Follow
+                                                                                                            the
+                                                                                                            enemy
+                                                                                                            priorities
+                                                                                                            listed
+                                                                                                            for
+                                                                                                            this
+                                                                                                            phase.
+                                                                                                        </p>
+                                                                                                    )}
+                                                                                                </div>
+                                                                                            ),
+                                                                                        )}
                                                                                     </div>
-                                                                                ))}
+                                                                                ) : (
+                                                                                    <p className="text-[0.7rem] text-stone-900 dark:text-zinc-100">
+                                                                                        {mission.strategy.join(
+                                                                                            " ",
+                                                                                        )}
+                                                                                    </p>
+                                                                                )}
                                                                             </div>
-                                                                        ) : (
-                                                                            <p className="text-[0.7rem] text-zinc-100">
+                                                                        )}
+                                                                    {mission.notes && (
+                                                                        <div className="space-y-0.5">
+                                                                            <div className="text-[0.7rem] text-stone-600 dark:text-zinc-400">
+                                                                                Notes
+                                                                            </div>
+                                                                            <p className="text-[0.7rem] text-stone-900 dark:text-zinc-100">
                                                                                 {
-                                                                                    (
-                                                                                        mission as any
-                                                                                    )
-                                                                                        .strategy.join(" ")
+                                                                                    mission.notes
                                                                                 }
                                                                             </p>
-                                                                        )}
-                                                                    </div>
-                                                                )}
-                                                                {(mission as any)
-                                                                    .notes && (
-                                                                    <div className="space-y-0.5">
-                                                                        <div className="text-zinc-400 text-[0.7rem]">
-                                                                            Notes
                                                                         </div>
-                                                                        <p className="text-[0.7rem] text-zinc-100">
-                                                                            {
-                                                                                (
-                                                                                    mission as any
-                                                                                )
-                                                                                    .notes
-                                                                            }
-                                                                        </p>
-                                                                    </div>
-                                                                )}
-                                                            </CollapsibleSection>
-                                                        ) : null}
+                                                                    )}
+                                                                </CollapsibleSection>
+                                                            ) : null}
 
                                                         {hasDispatch && (
                                                             <CollapsibleSection title="Requirements">
                                                                 {mission.requiredItems && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Required items:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
@@ -1395,7 +1777,7 @@ export function GlobalSearchPanel({
                                                                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-1">
                                                                         {(mission.requiredTalents.negotiation ?? 0) > 0 && (
                                                                             <div>
-                                                                                <span className="text-zinc-400">
+                                                                                <span className="text-stone-600 dark:text-zinc-400">
                                                                                     Negotiation:
                                                                                 </span>{" "}
                                                                                 <span className="font-medium">
@@ -1409,7 +1791,7 @@ export function GlobalSearchPanel({
                                                                         )}
                                                                         {(mission.requiredTalents.aptitude ?? 0) > 0 && (
                                                                             <div>
-                                                                                <span className="text-zinc-400">
+                                                                                <span className="text-stone-600 dark:text-zinc-400">
                                                                                     Aptitude:
                                                                                 </span>{" "}
                                                                                 <span className="font-medium">
@@ -1423,7 +1805,7 @@ export function GlobalSearchPanel({
                                                                         )}
                                                                         {(mission.requiredTalents.teamwork ?? 0) > 0 && (
                                                                             <div>
-                                                                                <span className="text-zinc-400">
+                                                                                <span className="text-stone-600 dark:text-zinc-400">
                                                                                     Teamwork:
                                                                                 </span>{" "}
                                                                                 <span className="font-medium">
@@ -1437,7 +1819,7 @@ export function GlobalSearchPanel({
                                                                         )}
                                                                         {(mission.requiredTalents.adaptability ?? 0) > 0 && (
                                                                             <div>
-                                                                                <span className="text-zinc-400">
+                                                                                <span className="text-stone-600 dark:text-zinc-400">
                                                                                     Adaptability:
                                                                                 </span>{" "}
                                                                                 <span className="font-medium">
@@ -1458,7 +1840,7 @@ export function GlobalSearchPanel({
                                                                         .length >
                                                                         0 && (
                                                                         <div className="mt-1">
-                                                                            <span className="text-zinc-400">
+                                                                            <span className="text-stone-600 dark:text-zinc-400">
                                                                                 Recommended jobs:
                                                                             </span>{" "}
                                                                             <span className="font-medium">
@@ -1478,7 +1860,7 @@ export function GlobalSearchPanel({
                                                                     ?.gil !=
                                                                     null && (
                                                                     <div className="flex justify-between gap-2">
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Gil
                                                                         </span>
                                                                         <span className="font-medium">
@@ -1493,7 +1875,7 @@ export function GlobalSearchPanel({
                                                                 {mission.rewards
                                                                     ?.abilityPoints != null && (
                                                                     <div className="flex justify-between gap-2">
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Ability points
                                                                         </span>
                                                                         <span className="font-medium">
@@ -1508,7 +1890,7 @@ export function GlobalSearchPanel({
                                                                 {mission.rewards
                                                                     ?.abilityPointBreakdown
                                                                     ?.length ? (
-                                                                    <ul className="border-l border-zinc-700 pl-2 text-zinc-300">
+                                                                    <ul className="border-l border-stone-300 pl-2 text-stone-700 dark:border-zinc-700 dark:text-zinc-300">
                                                                         {mission.rewards.abilityPointBreakdown.map(
                                                                             (
                                                                                 entry,
@@ -1536,7 +1918,7 @@ export function GlobalSearchPanel({
                                                                 ) : null}
                                                                 {clanPoints != null && (
                                                                     <div className="flex justify-between gap-2">
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Clan points
                                                                         </span>
                                                                         <span className="font-medium">
@@ -1547,7 +1929,7 @@ export function GlobalSearchPanel({
                                                                 {talentChanges.length >
                                                                     0 && (
                                                                     <div className="pt-1">
-                                                                        <div className="text-zinc-400">
+                                                                        <div className="text-stone-600 dark:text-zinc-400">
                                                                             Clan talent gains
                                                                         </div>
                                                                         <ul className="mt-0.5 space-y-0.5">
@@ -1566,7 +1948,7 @@ export function GlobalSearchPanel({
                                                                                                 entry.label
                                                                                             }
                                                                                         </span>
-                                                                                        <span className="font-medium text-emerald-300">
+                                                                                        <span className="font-medium text-emerald-800 dark:text-emerald-300">
                                                                                             +
                                                                                             {
                                                                                                 entry.amount
@@ -1582,7 +1964,7 @@ export function GlobalSearchPanel({
                                                                     .rewards
                                                                     ?.loot && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Items
                                                                         </span>
                                                                         <ul className="mt-0.5 space-y-0.5 font-medium">
@@ -1611,7 +1993,7 @@ export function GlobalSearchPanel({
                                                                     .rewards
                                                                     ?.items && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Granted items
                                                                         </span>
                                                                         <ul className="mt-0.5 space-y-0.5 font-medium">
@@ -1640,7 +2022,7 @@ export function GlobalSearchPanel({
                                                                     .rewards
                                                                     ?.abilities && (
                                                                     <div className="flex justify-between gap-2">
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Abilities
                                                                         </span>
                                                                         <span className="font-medium text-right">
@@ -1650,15 +2032,16 @@ export function GlobalSearchPanel({
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                                {(mission.rewards as any)
+                                                                {mission.rewards
                                                                     ?.other && (
                                                                     <div className="flex justify-between gap-2">
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Other
                                                                         </span>
                                                                         <span className="font-medium text-right">
                                                                             {
-                                                                                (mission.rewards as any)
+                                                                                mission
+                                                                                    .rewards
                                                                                     .other
                                                                             }
                                                                         </span>
@@ -1672,7 +2055,7 @@ export function GlobalSearchPanel({
                                                                 <ul className="space-y-0.75 text-[0.7rem]">
                                                                     {retroList.map(
                                                                         (
-                                                                            ach: any,
+                                                                            ach,
                                                                         ) => {
                                                                             const key = `retro:${ach.id}`;
                                                                             const isChecked =
@@ -1690,11 +2073,11 @@ export function GlobalSearchPanel({
                                                                                         ach.id
                                                                                     }
                                                                                 >
-                                                                                    <RetroWrapper className={`flex min-h-11 items-start gap-2 rounded-md px-1 py-1.5 ${missionRetroTrackingEnabled ? "cursor-pointer focus-within:ring-2 focus-within:ring-indigo-300" : ""}`}>
+                                                                                    <RetroWrapper className={`flex min-h-11 items-start gap-2 rounded-md px-1 py-1.5 ${missionRetroTrackingEnabled ? "cursor-pointer focus-within:ring-2 focus-within:ring-indigo-700 dark:focus-within:ring-indigo-300" : ""}`}>
                                                                                         {missionRetroTrackingEnabled ? (
                                                                                         <input
                                                                                             type="checkbox"
-                                                                                            className="mt-0.5 h-5 w-5 shrink-0 rounded border-zinc-400 text-emerald-500 focus:ring-emerald-500/70"
+                                                                                            className="mt-0.5 h-5 w-5 shrink-0 rounded border-stone-400 text-emerald-600 focus:ring-emerald-500/70 dark:border-zinc-400 dark:text-emerald-500"
                                                                                             checked={
                                                                                                 isChecked
                                                                                             }
@@ -1718,15 +2101,17 @@ export function GlobalSearchPanel({
                                                                                                     }
                                                                                                 </span>
                                                                                                 {ach.missable && (
-                                                                                                    <span className="inline-flex items-center rounded-full border border-rose-400/70 bg-rose-500/10 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-rose-300">
+                                                                                                    <span className="inline-flex items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-rose-800 dark:border-rose-400/70 dark:bg-rose-500/10 dark:text-rose-300">
                                                                                                         Missable
                                                                                                     </span>
                                                                                                 )}
                                                                                             </div>
-                                                                                            <p className="text-zinc-300 text-[0.7rem]">
-                                                                                                {
-                                                                                                    ach.description
-                                                                                                }
+                                                                                            <p className="text-[0.7rem] text-stone-700 dark:text-zinc-300">
+                                                                                                {maskFinaleBossNames(
+                                                                                                    ach.id,
+                                                                                                    ach.description,
+                                                                                                    revealFinaleSpoilers,
+                                                                                                )}
                                                                                             </p>
                                                                                         </div>
                                                                                     </RetroWrapper>
@@ -1740,25 +2125,25 @@ export function GlobalSearchPanel({
 
                                                         {hasEnemies && (
                                                             <CollapsibleSection title="Enemies">
-                                                                <ul className="space-y-1.25 text-[0.7rem] text-zinc-100">
+                                                                <ul className="space-y-1.5 text-[0.7rem] text-stone-900 dark:text-zinc-100">
                                                                     {enemyRows.map((row, idx) => {
                                                                         if (row.type === "phase") {
                                                                             return (
                                                                                 <li
                                                                                     key={`phase:${row.key}`}
-                                                                                    className="border border-amber-700/50 rounded-md bg-amber-950/20 px-2 py-1.5"
+                                                                                    className="rounded-md border border-amber-400/80 bg-amber-50/90 px-2 py-1.5 dark:border-amber-700/50 dark:bg-amber-950/20"
                                                                                 >
                                                                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                                                                        <span className="font-semibold uppercase text-amber-200">
+                                                                                        <span className="font-semibold uppercase text-amber-950 dark:text-amber-200">
                                                                                             {row.phase.title}
                                                                                         </span>
-                                                                                        <span className="text-[0.6rem] text-amber-100/70">
+                                                                                        <span className="text-[0.6rem] text-amber-800 dark:text-amber-100/70">
                                                                                             {row.phase.enemies.length} enemy
                                                                                             {row.phase.enemies.length === 1 ? "" : " groups"}
                                                                                         </span>
                                                                                     </div>
                                                                                     {row.phase.strategy.length > 0 && (
-                                                                                        <p className="mt-1 text-[0.65rem] text-amber-50/85">
+                                                                                        <p className="mt-1 text-[0.65rem] text-stone-800 dark:text-amber-50/85">
                                                                                             {row.phase.strategy.join(" ")}
                                                                                         </p>
                                                                                     )}
@@ -1771,9 +2156,19 @@ export function GlobalSearchPanel({
                                                                         const equip = resolveEnemyEquipment(enemy.equipment) ?? [];
                                                                         const meta = getEnemyMetaForJob(enemy.job);
 
-                                                                        const hasAbilities = false;
+                                                                        const hasAbilities = Boolean(
+                                                                            loadout &&
+                                                                                ((loadout.A1 &&
+                                                                                    (loadout.A1.abilities.length > 0 ||
+                                                                                        Boolean(loadout.A1.setName))) ||
+                                                                                    (loadout.A2 &&
+                                                                                        (loadout.A2.abilities.length > 0 ||
+                                                                                            Boolean(loadout.A2.setName))) ||
+                                                                                    loadout.R ||
+                                                                                    loadout.P),
+                                                                        );
 
-                                                                        const hasEquipment = false;
+                                                                        const hasEquipment = equip.length > 0;
 
                                                                         const hasAffinities =
                                                                             (meta?.absorb?.length ?? 0) > 0 ||
@@ -1781,7 +2176,12 @@ export function GlobalSearchPanel({
                                                                             (meta?.half?.length ?? 0) > 0 ||
                                                                             (meta?.weak?.length ?? 0) > 0;
 
-                                                                        const quantity = (enemy as any).quantity ?? 1;
+                                                                        const hasEnemyDetails =
+                                                                            hasAffinities ||
+                                                                            hasAbilities ||
+                                                                            hasEquipment;
+
+                                                                        const quantity = enemy.quantity ?? 1;
 
                                                                         const enemyKey = `${mission.id}:${row.key}`;
                                                                         const isEnemyOpen = openEnemies[enemyKey] ?? false;
@@ -1798,48 +2198,49 @@ export function GlobalSearchPanel({
 
                                                                         const showDetails =
                                                                             isEnemyOpen &&
-                                                                            hasAffinities;
+                                                                            hasEnemyDetails;
 
                                                                         return (
                                                                             <li
                                                                                 key={enemyKey}
-                                                                                className="border border-zinc-800/80 rounded-md bg-zinc-950/50 px-2 py-1.5"
+                                                                                className="rounded-md border border-stone-300 bg-white px-2 py-1.5 dark:border-zinc-800/80 dark:bg-zinc-950/50"
                                                                             >
                                                                                 {/* Header row: name, race, job, quantity, notes, toggle */}
                                                                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                                                        <span className="font-semibold text-zinc-50">
+                                                                                        <span className="font-semibold text-stone-950 dark:text-zinc-50">
                                                                                             {enemyDisplayName}
                                                                                         </span>
 
                                                                                         {showRacePill && (
-                                                                                            <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                                                                            <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                                                                                 {enemy.race}
                                                                                             </span>
                                                                                         )}
 
                                                                                         {showJobPill && (
-                                                                                            <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                                                                            <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                                                                                 {enemy.job}
                                                                                             </span>
                                                                                         )}
 
                                                                                         {quantity > 1 && (
-                                                                                            <span className="inline-flex items-center rounded-full border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                                                                            <span className="inline-flex items-center rounded-full border border-stone-300 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:text-zinc-300">
                                                                                                 ×{quantity}
                                                                                             </span>
                                                                                         )}
 
                                                                                         {enemy.notes && (
-                                                                                            <span className="text-[0.65rem] text-zinc-400">
+                                                                                            <span className="text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                                                                 {enemy.notes}
                                                                                             </span>
                                                                                         )}
                                                                                     </div>
 
-                                                                                    {hasAffinities && (
+                                                                                    {hasEnemyDetails && (
                                                                                         <button
                                                                                             type="button"
+                                                                                            aria-expanded={isEnemyOpen}
                                                                                             onClick={(e) => {
                                                                                                 e.stopPropagation();
                                                                                                 setOpenEnemies((prev) => ({
@@ -1847,12 +2248,16 @@ export function GlobalSearchPanel({
                                                                                                     [enemyKey]: !isEnemyOpen,
                                                                                                 }));
                                                                                             }}
-                                                                                            className="text-[0.65rem] text-zinc-400 inline-flex items-center gap-1"
+                                                                                            className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded px-1.5 py-0.5 text-[0.65rem] font-medium text-stone-600 transition-colors hover:bg-stone-200/70 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-emerald-300"
                                                                                         >
                                                                                             <span>
-                                                                                                {isEnemyOpen
-                                                                                                    ? "Hide affinities"
-                                                                                                    : "Show affinities"}
+                                                                                                {hasAbilities || hasEquipment
+                                                                                                    ? isEnemyOpen
+                                                                                                        ? "Hide loadout"
+                                                                                                        : "Show loadout"
+                                                                                                    : isEnemyOpen
+                                                                                                      ? "Hide affinities"
+                                                                                                      : "Show affinities"}
                                                                                             </span>
                                                                                             {renderChevron(isEnemyOpen)}
                                                                                         </button>
@@ -1861,7 +2266,7 @@ export function GlobalSearchPanel({
 
                                                                                 {/* Bestiary description (always visible) */}
                                                                                 {meta?.description && (
-                                                                                    <div className="mt-0.5 text-[0.65rem] text-zinc-300">
+                                                                                    <div className="mt-0.5 text-[0.65rem] text-stone-700 dark:text-zinc-300">
                                                                                         {meta.description}
                                                                                     </div>
                                                                                 )}
@@ -1871,10 +2276,10 @@ export function GlobalSearchPanel({
                                                                                     <div className="mt-1.5 space-y-1.25">
                                                                                         {/* Affinities – same styling as MissionCard, only when expanded */}
                                                                                         {hasAffinities && (
-                                                                                            <div className="text-[0.65rem] text-zinc-300 flex flex-wrap gap-x-4 gap-y-0.5">
+                                                                                            <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[0.65rem] text-stone-700 dark:text-zinc-300">
                                                                                                 {(meta?.absorb?.length ?? 0) > 0 && (
                                                                                                     <div>
-                                                                                                        <span className="text-zinc-400">
+                                                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                                                             Absorb:
                                                                                                         </span>{" "}
                                                                                                         <span className="font-medium">
@@ -1884,7 +2289,7 @@ export function GlobalSearchPanel({
                                                                                                 )}
                                                                                                 {(meta?.immune?.length ?? 0) > 0 && (
                                                                                                     <div>
-                                                                                                        <span className="text-zinc-400">
+                                                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                                                             Immune:
                                                                                                         </span>{" "}
                                                                                                         <span className="font-medium">
@@ -1894,7 +2299,7 @@ export function GlobalSearchPanel({
                                                                                                 )}
                                                                                                 {(meta?.half?.length ?? 0) > 0 && (
                                                                                                     <div>
-                                                                                                        <span className="text-zinc-400">
+                                                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                                                             Resists:
                                                                                                         </span>{" "}
                                                                                                         <span className="font-medium">
@@ -1904,7 +2309,7 @@ export function GlobalSearchPanel({
                                                                                                 )}
                                                                                                 {(meta?.weak?.length ?? 0) > 0 && (
                                                                                                     <div>
-                                                                                                        <span className="text-zinc-400">
+                                                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                                                             Weak:
                                                                                                         </span>{" "}
                                                                                                         <span className="font-medium">
@@ -1920,141 +2325,112 @@ export function GlobalSearchPanel({
                                                                                                 {/* ───────── ABILITIES COLUMN ───────── */}
                                                                                                 {hasAbilities && loadout && (
                                                                                                     <div className="space-y-1.5">
-                                                                                                        <div className="font-semibold text-zinc-200">
+                                                                                                        <div className="font-semibold text-stone-800 dark:text-zinc-200">
                                                                                                             Abilities
                                                                                                         </div>
 
                                                                                                         {/* A1 */}
                                                                                                         {loadout.A1 && (
                                                                                                             <div
-                                                                                                                className="
-                                                                                                                    border border-zinc-800/80
-                                                                                                                    rounded-md
-                                                                                                                    bg-zinc-950/50
-                                                                                                                    p-2
-                                                                                                                    space-y-0.5
-                                                                                                                "
+                                                                                                                className="space-y-0.5 rounded-md border border-stone-300 bg-[#faf5ea]/75 p-2 dark:border-zinc-800/80 dark:bg-zinc-950/50"
                                                                                                             >
                                                                                                                 <div className="font-medium">
                                                                                                                     A1: {loadout.A1.setName}
                                                                                                                 </div>
                                                                                                                 {loadout.A1
                                                                                                                     .setDescription && (
-                                                                                                                    <div className="text-zinc-300">
+                                                                                                                    <div className="text-stone-700 dark:text-zinc-300">
                                                                                                                         {
                                                                                                                             loadout.A1
                                                                                                                                 .setDescription
                                                                                                                         }
                                                                                                                     </div>
                                                                                                                 )}
-                                                                                                                <ul className="list-disc list-inside space-y-0.5">
-                                                                                                                    {loadout.A1.abilities.map(
-                                                                                                                        (ab) => {
-                                                                                                                            const abilityMeta = ABILITIES[ab.id];
-                                                                                                                            const isBlueMagic = abilityMeta?.blueMagic === true;
-                                                                                                                            return (
-                                                                                                                                <li
-                                                                                                                                    key={
-                                                                                                                                        ab.id
-                                                                                                                                    }
-                                                                                                                                >
-                                                                                                                                    <span className="font-medium">
-                                                                                                                                        {
-                                                                                                                                            ab.name
-                                                                                                                                        }
-                                                                                                                                    </span>
-                                                                                                                                    {isBlueMagic && (
-                                                                                                                                        <span className="ml-1.5 inline-flex items-center rounded-full bg-blue-900/40 border border-blue-500/70 px-1.5 py-px text-[0.55rem] uppercase text-blue-200">
-                                                                                                                                            Blue Magic
+                                                                                                                {loadout.A1.abilities.length > 0 && (
+                                                                                                                    <ul className="list-disc list-inside space-y-0.5">
+                                                                                                                        {loadout.A1.abilities.map(
+                                                                                                                            (ab) => {
+                                                                                                                                const abilityMeta = ABILITIES[ab.id];
+                                                                                                                                const isBlueMagic = abilityMeta?.blueMagic === true;
+                                                                                                                                const abDesc = formatAbilityDescription(ab.description);
+                                                                                                                                return (
+                                                                                                                                    <li key={ab.id}>
+                                                                                                                                        <span className="font-medium">
+                                                                                                                                            {ab.name}
                                                                                                                                         </span>
-                                                                                                                                    )}
-                                                                                                                                    {ab.description && (
-                                                                                                                                        <span className="text-zinc-300">
-                                                                                                                                            {": "}
-                                                                                                                                            {
-                                                                                                                                                ab.description
-                                                                                                                                            }
-                                                                                                                                        </span>
-                                                                                                                                    )}
-                                                                                                                                </li>
-                                                                                                                            );
-                                                                                                                        },
-                                                                                                                    )}
-                                                                                                                </ul>
+                                                                                                                                        {isBlueMagic && (
+                                                                                                                                            <span className="ml-1.5 inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.55rem] font-semibold uppercase text-sky-900 dark:border-blue-500/70 dark:bg-blue-900/40 dark:text-blue-200">
+                                                                                                                                                Blue Magic
+                                                                                                                                            </span>
+                                                                                                                                        )}
+                                                                                                                                        {abDesc && (
+                                                                                                                                            <span className="text-stone-700 dark:text-zinc-300">
+                                                                                                                                                {": "}
+                                                                                                                                                {abDesc}
+                                                                                                                                            </span>
+                                                                                                                                        )}
+                                                                                                                                    </li>
+                                                                                                                                );
+                                                                                                                            },
+                                                                                                                        )}
+                                                                                                                    </ul>
+                                                                                                                )}
                                                                                                             </div>
                                                                                                         )}
 
                                                                                                         {/* A2 */}
                                                                                                         {loadout.A2 && (
-                                                                                                            <div
-                                                                                                                className="
-                                                                                                                    border border-zinc-800/80
-                                                                                                                    rounded-md
-                                                                                                                    bg-zinc-950/50
-                                                                                                                    p-2
-                                                                                                                    space-y-0.5
-                                                                                                                "
-                                                                                                            >
+                                                                                                            <div className="space-y-0.5 rounded-md border border-stone-300 bg-[#faf5ea]/75 p-2 dark:border-zinc-800/80 dark:bg-zinc-950/50">
                                                                                                                 <div className="font-medium">
                                                                                                                     A2: {loadout.A2.setName}
                                                                                                                 </div>
-                                                                                                                <ul className="list-disc list-inside space-y-0.5">
-                                                                                                                    {loadout.A2.abilities.map(
-                                                                                                                        (ab) => {
-                                                                                                                            const abilityMeta = ABILITIES[ab.id];
-                                                                                                                            const isBlueMagic = abilityMeta?.blueMagic === true;
-                                                                                                                            return (
-                                                                                                                                <li
-                                                                                                                                    key={
-                                                                                                                                        ab.id
-                                                                                                                                    }
-                                                                                                                                >
-                                                                                                                                    <span className="font-medium">
-                                                                                                                                        {
-                                                                                                                                            ab.name
-                                                                                                                                        }
-                                                                                                                                    </span>
-                                                                                                                                    {isBlueMagic && (
-                                                                                                                                        <span className="ml-1.5 inline-flex items-center rounded-full bg-blue-900/40 border border-blue-500/70 px-1.5 py-px text-[0.55rem] uppercase text-blue-200">
-                                                                                                                                            Blue Magic
+                                                                                                                {loadout.A2.setDescription && (
+                                                                                                                    <div className="text-stone-700 dark:text-zinc-300">
+                                                                                                                        {loadout.A2.setDescription}
+                                                                                                                    </div>
+                                                                                                                )}
+                                                                                                                {loadout.A2.abilities.length > 0 && (
+                                                                                                                    <ul className="list-disc list-inside space-y-0.5">
+                                                                                                                        {loadout.A2.abilities.map(
+                                                                                                                            (ab) => {
+                                                                                                                                const abilityMeta = ABILITIES[ab.id];
+                                                                                                                                const isBlueMagic = abilityMeta?.blueMagic === true;
+                                                                                                                                const abDesc = formatAbilityDescription(ab.description);
+                                                                                                                                return (
+                                                                                                                                    <li key={ab.id}>
+                                                                                                                                        <span className="font-medium">
+                                                                                                                                            {ab.name}
                                                                                                                                         </span>
-                                                                                                                                    )}
-                                                                                                                                    {ab.description && (
-                                                                                                                                        <span className="text-zinc-300">
-                                                                                                                                            {": "}
-                                                                                                                                            {
-                                                                                                                                                ab.description
-                                                                                                                                            }
-                                                                                                                                        </span>
-                                                                                                                                    )}
-                                                                                                                                </li>
-                                                                                                                            );
-                                                                                                                        },
-                                                                                                                    )}
-                                                                                                                </ul>
+                                                                                                                                        {isBlueMagic && (
+                                                                                                                                            <span className="ml-1.5 inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.55rem] font-semibold uppercase text-sky-900 dark:border-blue-500/70 dark:bg-blue-900/40 dark:text-blue-200">
+                                                                                                                                                Blue Magic
+                                                                                                                                            </span>
+                                                                                                                                        )}
+                                                                                                                                        {abDesc && (
+                                                                                                                                            <span className="text-stone-700 dark:text-zinc-300">
+                                                                                                                                                {": "}
+                                                                                                                                                {abDesc}
+                                                                                                                                            </span>
+                                                                                                                                        )}
+                                                                                                                                    </li>
+                                                                                                                                );
+                                                                                                                            },
+                                                                                                                        )}
+                                                                                                                    </ul>
+                                                                                                                )}
                                                                                                             </div>
                                                                                                         )}
 
                                                                                                         {/* R */}
                                                                                                         {loadout.R && (
-                                                                                                            <div
-                                                                                                                className="
-                                                                                                                    border border-zinc-800/80
-                                                                                                                    rounded-md
-                                                                                                                    bg-zinc-950/50
-                                                                                                                    p-2
-                                                                                                                "
-                                                                                                            >
+                                                                                                            <div className="rounded-md border border-stone-300 bg-[#faf5ea]/75 p-2 dark:border-zinc-800/80 dark:bg-zinc-950/50">
                                                                                                                 <span className="font-medium">
                                                                                                                     R: {loadout.R.name}
                                                                                                                 </span>
-                                                                                                                {loadout.R.description && (
-                                                                                                                    <span className="text-zinc-300">
+                                                                                                                {formatAbilityDescription(loadout.R.description) && (
+                                                                                                                    <span className="text-stone-700 dark:text-zinc-300">
                                                                                                                         {": "}
-                                                                                                                        {
-                                                                                                                            loadout.R
-                                                                                                                                .description
-                                                                                                                        }
+                                                                                                                        {formatAbilityDescription(loadout.R.description)}
                                                                                                                     </span>
                                                                                                                 )}
                                                                                                             </div>
@@ -2062,24 +2438,14 @@ export function GlobalSearchPanel({
 
                                                                                                         {/* P */}
                                                                                                         {loadout.P && (
-                                                                                                            <div
-                                                                                                                className="
-                                                                                                                    border border-zinc-800/80
-                                                                                                                    rounded-md
-                                                                                                                    bg-zinc-950/50
-                                                                                                                    p-2
-                                                                                                                "
-                                                                                                            >
+                                                                                                            <div className="rounded-md border border-stone-300 bg-[#faf5ea]/75 p-2 dark:border-zinc-800/80 dark:bg-zinc-950/50">
                                                                                                                 <span className="font-medium">
                                                                                                                     P: {loadout.P.name}
                                                                                                                 </span>
-                                                                                                                {loadout.P.description && (
-                                                                                                                    <span className="text-zinc-300">
+                                                                                                                {formatAbilityDescription(loadout.P.description) && (
+                                                                                                                    <span className="text-stone-700 dark:text-zinc-300">
                                                                                                                         {": "}
-                                                                                                                        {
-                                                                                                                            loadout.P
-                                                                                                                                .description
-                                                                                                                        }
+                                                                                                                        {formatAbilityDescription(loadout.P.description)}
                                                                                                                     </span>
                                                                                                                 )}
                                                                                                             </div>
@@ -2089,22 +2455,16 @@ export function GlobalSearchPanel({
 
                                                                                                 {/* ───────── EQUIPMENT COLUMN ───────── */}
                                                                                                 {hasEquipment && (
-                                                                                                    <div className="space-y-0.75">
-                                                                                                        <div className="font-semibold text-zinc-200">
+                                                                                                    <div className="space-y-1">
+                                                                                                        <div className="font-semibold text-stone-800 dark:text-zinc-200">
                                                                                                             Equipment
                                                                                                         </div>
 
-                                                                                                        <ul className="space-y-0.75">
+                                                                                                        <ul className="space-y-1">
                                                                                                             {equip.map((item) => (
                                                                                                                 <li
-                                                                                                                    key={item.slot}
-                                                                                                                    className="
-                                                                                                                        border border-zinc-800/80
-                                                                                                                        rounded-md
-                                                                                                                        bg-zinc-950/50
-                                                                                                                        p-1.5
-                                                                                                                        space-y-0.25
-                                                                                                                    "
+                                                                                                                    key={`${item.slot}:${item.id}`}
+                                                                                                                    className="space-y-0.5 rounded-md border border-stone-300 bg-[#faf5ea]/75 p-1.5 dark:border-zinc-800/80 dark:bg-zinc-950/50"
                                                                                                                 >
                                                                                                                     <div>
                                                                                                                         <span className="font-medium">
@@ -2120,7 +2480,7 @@ export function GlobalSearchPanel({
                                                                                                                             }
                                                                                                                         </span>
                                                                                                                         {item.category && (
-                                                                                                                            <span className="ml-1 text-zinc-400">
+                                                                                                                            <span className="ml-1 text-stone-600 dark:text-zinc-400">
                                                                                                                                 (
                                                                                                                                 {
                                                                                                                                     item.category
@@ -2131,7 +2491,7 @@ export function GlobalSearchPanel({
                                                                                                                     </div>
 
                                                                                                                     {item.description && (
-                                                                                                                        <div className="text-zinc-400">
+                                                                                                                        <div className="text-stone-600 dark:text-zinc-400">
                                                                                                                             {
                                                                                                                                 item.description
                                                                                                                             }
@@ -2139,8 +2499,8 @@ export function GlobalSearchPanel({
                                                                                                                     )}
 
                                                                                                                     {item.teaches && (
-                                                                                                                        <div className="ml-3 text-zinc-400 text-[0.65rem]">
-                                                                                                                            <div className="font-medium text-zinc-300">
+                                                                                                                        <div className="ml-3 text-[0.65rem] text-stone-600 dark:text-zinc-400">
+                                                                                                                            <div className="font-medium text-stone-700 dark:text-zinc-300">
                                                                                                                                 Teaches:
                                                                                                                             </div>
                                                                                                                             <ul className="list-disc list-inside">
@@ -2173,7 +2533,7 @@ export function GlobalSearchPanel({
                                                                                                                                                     job
                                                                                                                                                 }
                                                                                                                                             >
-                                                                                                                                                <span className="font-medium text-zinc-200">
+                                                                                                                                                <span className="font-medium text-stone-900 dark:text-zinc-200">
                                                                                                                                                     {
                                                                                                                                                         job
                                                                                                                                                     }
@@ -2204,9 +2564,99 @@ export function GlobalSearchPanel({
                                                                 </ul>
                                                             </CollapsibleSection>
                                                         )}
+                                                        </div>
+                                                    );
 
-                                                    </div>
-                                                )}
+                                                    return (
+                                                        <div className="space-y-2 border-t border-stone-200 px-2.5 pb-2.5 pt-2 dark:border-zinc-800/80">
+                                                            {isFinaleMissionSpoilerGated ? (
+                                                                <>
+                                                                    <section className="rounded-md border border-indigo-300 bg-indigo-50/80 p-2.5 text-xs dark:border-indigo-700/70 dark:bg-indigo-950/35">
+                                                                        <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wide text-indigo-900 dark:text-indigo-200">
+                                                                            <Shield
+                                                                                aria-hidden="true"
+                                                                                className="h-3.5 w-3.5 shrink-0"
+                                                                            />
+                                                                            <span>
+                                                                                Finale
+                                                                                Tactical
+                                                                                Prep
+                                                                                (Spoiler-Safe)
+                                                                            </span>
+                                                                        </div>
+                                                                        {mission.law ? (
+                                                                            <p className="mt-1.5 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-[0.72rem] text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100">
+                                                                                <span className="font-semibold">
+                                                                                    Law:{" "}
+                                                                                </span>
+                                                                                {
+                                                                                    mission.law
+                                                                                }
+                                                                            </p>
+                                                                        ) : null}
+                                                                        {finalePrepTips.length >
+                                                                        0 ? (
+                                                                            <ul className="mt-1.5 list-inside list-disc space-y-1 text-[0.72rem] text-stone-800 dark:text-zinc-200">
+                                                                                {finalePrepTips.map(
+                                                                                    (
+                                                                                        tip,
+                                                                                    ) => (
+                                                                                        <li
+                                                                                            key={
+                                                                                                tip
+                                                                                            }
+                                                                                            className={
+                                                                                                tip.startsWith(
+                                                                                                    "Missable challenge cutoff:",
+                                                                                                )
+                                                                                                    ? "font-semibold text-rose-900 dark:text-rose-200"
+                                                                                                    : undefined
+                                                                                            }
+                                                                                        >
+                                                                                            {
+                                                                                                tip
+                                                                                            }
+                                                                                        </li>
+                                                                                    ),
+                                                                                )}
+                                                                            </ul>
+                                                                        ) : null}
+                                                                    </section>
+                                                                    <details className="group rounded-md border border-stone-300 bg-white dark:border-zinc-700 dark:bg-[#141824]">
+                                                                        <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-stone-900 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-100 dark:hover:bg-zinc-800/70 [&::-webkit-details-marker]:hidden">
+                                                                            <span className="flex items-center gap-1.5">
+                                                                                <EyeOff
+                                                                                    aria-hidden="true"
+                                                                                    className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-300"
+                                                                                />
+                                                                                <span>
+                                                                                    Reveal
+                                                                                    Finale
+                                                                                    Objectives,
+                                                                                    Enemies
+                                                                                    &amp;
+                                                                                    Narrative
+                                                                                    (Spoiler)
+                                                                                </span>
+                                                                            </span>
+                                                                            <ChevronDown
+                                                                                aria-hidden="true"
+                                                                                className="h-3.5 w-3.5 shrink-0 text-stone-600 transition-transform group-open:rotate-180 dark:text-zinc-300"
+                                                                            />
+                                                                        </summary>
+                                                                        <div className="border-t border-stone-200 px-2.5 py-2 dark:border-zinc-800">
+                                                                            {
+                                                                                missionDetailSections
+                                                                            }
+                                                                        </div>
+                                                                    </details>
+                                                                </>
+                                                            ) : (
+                                                                missionDetailSections
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
                                             </li>
                                         );
                                     })}
@@ -2219,7 +2669,7 @@ export function GlobalSearchPanel({
                     {activeTab === "clan" && (
                         <>
                             {clanTrialsCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No Clan Trials match your search.
                                 </p>
                             ) : (
@@ -2241,7 +2691,7 @@ export function GlobalSearchPanel({
                                         return (
                                             <li
                                                 key={trial.id}
-                                                className="overflow-hidden rounded-md border border-zinc-800/80 bg-zinc-950/60"
+                                                className="overflow-hidden rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
                                             >
                                                 <button
                                                     type="button"
@@ -2259,19 +2709,19 @@ export function GlobalSearchPanel({
                                                             }),
                                                         )
                                                     }
-                                                    className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300"
+                                                    className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-300"
                                                 >
                                                     <span className="min-w-0">
-                                                        <span className="block font-semibold text-zinc-50">
+                                                        <span className="block font-semibold text-stone-950 dark:text-zinc-50">
                                                             {trial.name}
                                                         </span>
-                                                        <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
+                                                        <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                                                             Quest rank {trial.rank} |{" "}
                                                             {trial.location} |{" "}
                                                             {trial.law}
                                                         </span>
                                                     </span>
-                                                    <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-400">
+                                                    <span className="flex shrink-0 items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
                                                         {trackingEnabled
                                                             ? `${completedTitles}/${trial.titles.length}`
                                                             : trial.titles.length}
@@ -2282,11 +2732,11 @@ export function GlobalSearchPanel({
                                                 {isOpen ? (
                                                     <div
                                                         id={`global-clan-trial-${trial.id}`}
-                                                        className="space-y-3 border-t border-zinc-800 px-3 py-3 text-xs leading-relaxed text-zinc-200"
+                                                        className="space-y-3 border-t border-stone-200 px-3 py-3 text-xs leading-relaxed text-stone-800 dark:border-zinc-800 dark:text-zinc-200"
                                                     >
                                                         <dl className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
                                                             <div className="flex justify-between gap-3">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Entry fee
                                                                 </dt>
                                                                 <dd className="font-medium">
@@ -2294,7 +2744,7 @@ export function GlobalSearchPanel({
                                                                 </dd>
                                                             </div>
                                                             <div className="flex justify-between gap-3">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Time limit
                                                                 </dt>
                                                                 <dd className="font-medium">
@@ -2302,7 +2752,7 @@ export function GlobalSearchPanel({
                                                                 </dd>
                                                             </div>
                                                             <div className="flex justify-between gap-3">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Party limit
                                                                 </dt>
                                                                 <dd className="font-medium">
@@ -2310,7 +2760,7 @@ export function GlobalSearchPanel({
                                                                 </dd>
                                                             </div>
                                                             <div className="flex justify-between gap-3">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Law rule
                                                                 </dt>
                                                                 <dd className="font-medium">
@@ -2320,18 +2770,18 @@ export function GlobalSearchPanel({
                                                                 </dd>
                                                             </div>
                                                             <div className="sm:col-span-2">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Unlock
                                                                 </dt>
-                                                                <dd className="font-medium text-zinc-200">
+                                                                <dd className="font-medium text-stone-900 dark:text-zinc-200">
                                                                     {trial.unlock}
                                                                 </dd>
                                                             </div>
                                                             <div className="sm:col-span-2">
-                                                                <dt className="text-zinc-400">
+                                                                <dt className="text-stone-600 dark:text-zinc-400">
                                                                     Required talents
                                                                 </dt>
-                                                                <dd className="font-medium text-zinc-200">
+                                                                <dd className="font-medium text-stone-900 dark:text-zinc-200">
                                                                     {
                                                                         trial.requiredTalents
                                                                     }
@@ -2339,20 +2789,20 @@ export function GlobalSearchPanel({
                                                             </div>
                                                         </dl>
 
-                                                        <section className="border-l-2 border-cyan-700 pl-2.5">
-                                                            <h4 className="font-semibold uppercase text-cyan-300">
+                                                        <section className="border-l-2 border-cyan-600 pl-2.5 dark:border-cyan-700">
+                                                            <h4 className="font-semibold uppercase text-cyan-800 dark:text-cyan-300">
                                                                 Challenge
                                                             </h4>
-                                                            <p className="mt-0.5 text-zinc-300">
+                                                            <p className="mt-0.5 text-stone-700 dark:text-zinc-300">
                                                                 {trial.challenge}
                                                             </p>
                                                         </section>
 
                                                         <section>
-                                                            <h4 className="font-semibold uppercase text-zinc-400">
+                                                            <h4 className="font-semibold uppercase text-stone-600 dark:text-zinc-400">
                                                                 Title rewards and Clan Rank
                                                             </h4>
-                                                            <ul className="mt-1 divide-y divide-zinc-800 border-y border-zinc-800">
+                                                            <ul className="mt-1 divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
                                                                 {trial.titles.map(
                                                                     (
                                                                         title,
@@ -2365,13 +2815,13 @@ export function GlobalSearchPanel({
                                                                             ];
                                                                         const header = (
                                                                             <>
-                                                                                <span className="min-w-0 font-semibold text-zinc-100">
+                                                                                <span className="min-w-0 font-semibold text-stone-950 dark:text-zinc-100">
                                                                                     {
                                                                                         title.title
                                                                                     }
                                                                                 </span>
-                                                                                <span className="ml-auto shrink-0 text-right text-[0.68rem] text-zinc-400">
-                                                                                    <span className="block font-semibold text-cyan-300">
+                                                                                <span className="ml-auto shrink-0 text-right text-[0.68rem] text-stone-600 dark:text-zinc-400">
+                                                                                    <span className="block font-semibold text-cyan-800 dark:text-cyan-300">
                                                                                         Clan rank{" "}
                                                                                         {getClanRankForTrialTitle(
                                                                                             trial.id,
@@ -2400,7 +2850,7 @@ export function GlobalSearchPanel({
                                                                                 className="py-2.5"
                                                                             >
                                                                                 {trackingEnabled ? (
-                                                                                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-sm focus-within:ring-2 focus-within:ring-emerald-300">
+                                                                                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-sm focus-within:ring-2 focus-within:ring-emerald-700 dark:focus-within:ring-emerald-300">
                                                                                         <input
                                                                                             type="checkbox"
                                                                                             checked={
@@ -2416,7 +2866,7 @@ export function GlobalSearchPanel({
                                                                                                         .checked,
                                                                                                 )
                                                                                             }
-                                                                                            className="h-5 w-5 shrink-0 rounded border-zinc-600 accent-cyan-500"
+                                                                                            className="h-5 w-5 shrink-0 rounded border-stone-400 accent-cyan-600 dark:border-zinc-600 dark:accent-cyan-500"
                                                                                         />
                                                                                         {
                                                                                             header
@@ -2431,7 +2881,7 @@ export function GlobalSearchPanel({
                                                                                 )}
 
                                                                                 <div className="mt-1.5">
-                                                                                    <span className="text-zinc-400">
+                                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                                         Talent shift
                                                                                     </span>
                                                                                     <ul className="mt-1 flex flex-wrap gap-1">
@@ -2456,7 +2906,7 @@ export function GlobalSearchPanel({
                                                                                                         key={
                                                                                                             value
                                                                                                         }
-                                                                                                        className="rounded-sm border border-zinc-700 px-1.5 py-0.5 text-[0.68rem] font-medium text-zinc-200"
+                                                                                                        className="rounded-sm border border-stone-300 bg-stone-100/70 px-1.5 py-0.5 text-[0.68rem] font-medium text-stone-800 dark:border-zinc-700 dark:bg-transparent dark:text-zinc-200"
                                                                                                     >
                                                                                                         {
                                                                                                             value
@@ -2468,7 +2918,7 @@ export function GlobalSearchPanel({
                                                                                 </div>
                                                                                 <dl className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">
                                                                                     <div>
-                                                                                        <dt className="text-zinc-400">
+                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
                                                                                             Privilege
                                                                                         </dt>
                                                                                         <dd className="font-medium">
@@ -2478,7 +2928,7 @@ export function GlobalSearchPanel({
                                                                                         </dd>
                                                                                     </div>
                                                                                     <div>
-                                                                                        <dt className="text-zinc-400">
+                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
                                                                                             Discount
                                                                                         </dt>
                                                                                         <dd className="font-medium">
@@ -2488,7 +2938,7 @@ export function GlobalSearchPanel({
                                                                                         </dd>
                                                                                     </div>
                                                                                     <div className="sm:col-span-2">
-                                                                                        <dt className="text-zinc-400">
+                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
                                                                                             Objective
                                                                                         </dt>
                                                                                         <dd className="font-medium">
@@ -2512,10 +2962,10 @@ export function GlobalSearchPanel({
                                                                 {trial.notes.length >
                                                                     0 && (
                                                                     <section>
-                                                                        <h4 className="font-semibold uppercase text-zinc-400">
+                                                                        <h4 className="font-semibold uppercase text-stone-600 dark:text-zinc-400">
                                                                             Notes
                                                                         </h4>
-                                                                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-zinc-300">
+                                                                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-stone-700 dark:text-zinc-300">
                                                                             {trial.notes.map(
                                                                                 (
                                                                                     note,
@@ -2538,10 +2988,10 @@ export function GlobalSearchPanel({
                                                                     .completionTips
                                                                     .length > 0 && (
                                                                     <section>
-                                                                        <h4 className="font-semibold uppercase text-zinc-400">
+                                                                        <h4 className="font-semibold uppercase text-stone-600 dark:text-zinc-400">
                                                                             How to beat it
                                                                         </h4>
-                                                                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-zinc-300">
+                                                                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-stone-700 dark:text-zinc-300">
                                                                             {trial.completionTips.map(
                                                                                 (
                                                                                     tip,
@@ -2576,7 +3026,7 @@ export function GlobalSearchPanel({
                     {activeTab === "equipment" && (
                         <>
                             {equipmentCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No equipment matches your search.
                                 </p>
                             ) : (
@@ -2585,125 +3035,51 @@ export function GlobalSearchPanel({
                                         const isOpen =
                                             openEquipment[item.id] ?? false;
 
-                                        const statsSource: any = item;
-                                        const hasAnyStats = [
-                                            "atk",
-                                            "def",
-                                            "mag",
-                                            "rst",
-                                            "eva",
-                                            "spd",
-                                            "jump",
-                                            "move",
-                                            "hp",
-                                            "mp",
-                                        ].some(
-                                            (key) =>
-                                                statsSource[key] != null &&
-                                                statsSource[key] !== 0,
-                                        );
-
-                                        // Build subtype label (Category – WeaponType, etc.)
-                                        const subtypeParts: string[] = [];
-                                        if ((item as any).category) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any).category,
-                                                ),
-                                            );
-                                        }
-                                        if ((item as any).weaponType) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any).weaponType,
-                                                ),
-                                            );
-                                        }
-                                        if ((item as any).armorType) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any).armorType,
-                                                ),
-                                            );
-                                        }
-                                        if ((item as any).helmetType) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any).helmetType,
-                                                ),
-                                            );
-                                        }
-                                        if ((item as any).shieldType) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any).shieldType,
-                                                ),
-                                            );
-                                        }
-                                        if ((item as any).accessoryType) {
-                                            subtypeParts.push(
-                                                String(
-                                                    (item as any)
-                                                        .accessoryType,
-                                                ),
-                                            );
-                                        }
+                                        const statEntries =
+                                            buildEquipmentStatEntries(item);
+                                        const hasAnyStats =
+                                            statEntries.length > 0;
                                         const subtypeLabel =
-                                            subtypeParts.length > 0
-                                                ? subtypeParts.join(" – ")
-                                                : null;
+                                            buildSubtypeLabel(item);
+                                        const halfDamage = item["half-damage"];
 
                                         const hasBasics =
                                             !!subtypeLabel ||
-                                            !!(item as any).bazaar_category ||
-                                            (item as any).price != null;
+                                            !!item.bazaar_category ||
+                                            item.price != null;
 
                                         const hasEffects =
-                                            ((item as any).immunity &&
-                                                (item as any).immunity
-                                                    .length > 0) ||
-                                            ((item as any).absorb &&
-                                                (item as any).absorb.length >
-                                                    0) ||
-                                            ((item as any)["half-damage"] &&
-                                                (item as any)[
-                                                    "half-damage"
-                                                ].length > 0) ||
-                                            ((item as any).status &&
-                                                (item as any).status.length > 0) ||
-                                            ((item as any).element &&
-                                                (item as any).element.length > 0) ||
-                                            ((item as any).weak &&
-                                                (item as any).weak.length > 0);
+                                            Boolean(item.immunity?.length) ||
+                                            Boolean(item.absorb?.length) ||
+                                            Boolean(halfDamage?.length) ||
+                                            Boolean(item.status?.length) ||
+                                            Boolean(item.element?.length) ||
+                                            Boolean(item.weak?.length);
 
-                                        const teaches =
-                                            (item as any)
-                                                .teaches as
-                                                | Record<string, string[]>
-                                                | undefined;
+                                        const teaches = item.teaches;
                                         const hasTeaches =
-                                            teaches &&
-                                            Object.keys(teaches).length > 0;
+                                            Boolean(teaches) &&
+                                            Object.keys(teaches!).length > 0;
 
-                                        // Check for weapon/equipment rules
-                                        const ruleDetails = buildRuleDetails(item);
-                                        const hasRules = !!ruleDetails && Object.keys(ruleDetails).length > 0;
+                                        const ruleDetails =
+                                            buildRuleDetails(item);
+                                        const hasRules =
+                                            !!ruleDetails &&
+                                            Object.keys(ruleDetails).length > 0;
 
-                                        // Check for range/movement bonuses
-                                        const hasRangeMovement = 
-                                            (item as any).rangeMin != null ||
-                                            (item as any).rangeMax != null ||
-                                            (item as any).moveBonus != null ||
-                                            (item as any).jumpBonus != null;
+                                        const hasRangeMovement =
+                                            item.rangeMin != null ||
+                                            item.rangeMax != null ||
+                                            item.moveBonus != null ||
+                                            item.jumpBonus != null;
 
-                                        // Check for additional effect
-                                        const hasAdditionalEffect = !!(item as any).additionalEffect;
+                                        const hasAdditionalEffect = Boolean(
+                                            item.additionalEffect,
+                                        );
+                                        const hasGenderRestriction = Boolean(
+                                            item.gender,
+                                        );
 
-                                        // Check for gender restriction
-                                        const hasGenderRestriction = !!(item as any).gender;
-
-                                        // Build modules in the same style as BazaarPanel:
-                                        // BASICS / STATS / EFFECTS / TEACHES cards
                                         const modules: {
                                             key: string;
                                             content: JSX.Element;
@@ -2714,13 +3090,13 @@ export function GlobalSearchPanel({
                                                 key: "basics",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             BASICS
                                                         </h4>
-                                                        <div className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
+                                                        <div className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
                                                             {subtypeLabel && (
                                                                 <div className="flex justify-between gap-2">
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Category
                                                                     </span>
                                                                     <span className="font-medium text-right">
@@ -2730,32 +3106,26 @@ export function GlobalSearchPanel({
                                                                     </span>
                                                                 </div>
                                                             )}
-                                                            {(item as any)
-                                                                .bazaar_category && (
+                                                            {item.bazaar_category && (
                                                                 <div className="flex justify-between gap-2">
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Bazaar
                                                                     </span>
                                                                     <span className="font-medium text-right">
                                                                         {
-                                                                            (item as any)
-                                                                                .bazaar_category
+                                                                            item.bazaar_category
                                                                         }
                                                                     </span>
                                                                 </div>
                                                             )}
-                                                            {(item as any)
-                                                                .price !=
+                                                            {item.price !=
                                                                 null && (
                                                                 <div className="flex justify-between gap-2">
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Purchase
                                                                     </span>
                                                                     <span className="font-medium text-right">
-                                                                        {Number(
-                                                                            (item as any)
-                                                                                .price,
-                                                                        ).toLocaleString()} {" "}
+                                                                        {item.price.toLocaleString()}{" "}
                                                                         gil
                                                                     </span>
                                                                 </div>
@@ -2771,46 +3141,36 @@ export function GlobalSearchPanel({
                                                 key: "stats",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             STATS
                                                         </h4>
-                                                        <div className="grid grid-cols-3 gap-x-3 gap-y-0.5 text-[0.7rem] sm:text-xs text-zinc-200">
-                                                            {[
-                                                                "atk",
-                                                                "def",
-                                                                "mag",
-                                                                "rst",
-                                                                "eva",
-                                                                "spd",
-                                                                "jump",
-                                                                "move",
-                                                                "hp",
-                                                                "mp",
-                                                            ].map((key) =>
-                                                                statsSource[
-                                                                    key
-                                                                ] != null &&
-                                                                statsSource[
-                                                                    key
-                                                                ] !== 0 ? (
+                                                        <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[0.7rem] text-stone-800 sm:grid-cols-3 sm:text-xs dark:text-zinc-200">
+                                                            {statEntries.map(
+                                                                (stat) => (
                                                                     <div
                                                                         key={
-                                                                            key
+                                                                            stat.label
                                                                         }
                                                                     >
-                                                                        <span className="text-zinc-400">
-                                                                            {key.toUpperCase()}
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
+                                                                            {
+                                                                                stat.label
+                                                                            }
                                                                             :
                                                                         </span>{" "}
-                                                                        <span className="font-medium">
+                                                                        <span
+                                                                            className={
+                                                                                stat.isNegative
+                                                                                    ? "font-semibold text-rose-700 dark:text-rose-300"
+                                                                                    : "font-medium"
+                                                                            }
+                                                                        >
                                                                             {
-                                                                                statsSource[
-                                                                                    key
-                                                                                ]
+                                                                                stat.value
                                                                             }
                                                                         </span>
                                                                     </div>
-                                                                ) : null,
+                                                                ),
                                                             )}
                                                         </div>
                                                     </>
@@ -2823,128 +3183,95 @@ export function GlobalSearchPanel({
                                                 key: "effects",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             EFFECTS
                                                         </h4>
-                                                        <div className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
-                                                            {(item as any)
-                                                                .immunity &&
-                                                                (
-                                                                    item as any
-                                                                ).immunity
+                                                        <div className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                            {item.immunity &&
+                                                                item.immunity
                                                                     .length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Immunity:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            ).immunity.join(
+                                                                            {item.immunity.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                            {(item as any)
-                                                                .absorb &&
-                                                                (
-                                                                    item as any
-                                                                ).absorb
+                                                            {item.absorb &&
+                                                                item.absorb
                                                                     .length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Absorb:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            ).absorb.join(
+                                                                            {item.absorb.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                            {(item as any)[
-                                                                "half-damage"
-                                                            ] &&
-                                                                (item as any)[
-                                                                    "half-damage"
-                                                                ].length >
+                                                            {halfDamage &&
+                                                                halfDamage.length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Half
                                                                             damage:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            )[
-                                                                                "half-damage"
-                                                                            ].join(
+                                                                            {halfDamage.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                            {(item as any)
-                                                                .status &&
-                                                                (
-                                                                    item as any
-                                                                ).status
+                                                            {item.status &&
+                                                                item.status
                                                                     .length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Status:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            ).status.join(
+                                                                            {item.status.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                            {(item as any)
-                                                                .element &&
-                                                                (
-                                                                    item as any
-                                                                ).element
+                                                            {item.element &&
+                                                                item.element
                                                                     .length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Element:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            ).element.join(
+                                                                            {item.element.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
                                                                     </div>
                                                                 )}
-                                                            {(item as any)
-                                                                .weak &&
-                                                                (
-                                                                    item as any
-                                                                ).weak
+                                                            {item.weak &&
+                                                                item.weak
                                                                     .length >
                                                                     0 && (
                                                                     <div>
-                                                                        <span className="text-zinc-400">
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
                                                                             Weak to:
                                                                         </span>{" "}
                                                                         <span className="font-medium">
-                                                                            {(
-                                                                                item as any
-                                                                            ).weak.join(
+                                                                            {item.weak.join(
                                                                                 ", ",
                                                                             )}
                                                                         </span>
@@ -2961,67 +3288,81 @@ export function GlobalSearchPanel({
                                                 key: "rules",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             EQUIP RULES
                                                         </h4>
-                                                        <div className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
+                                                        <div className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
                                                             {ruleDetails.jobs && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Jobs:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.jobs}
+                                                                        {
+                                                                            ruleDetails.jobs
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {ruleDetails.requiresPassives && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Requires:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.requiresPassives}
+                                                                        {
+                                                                            ruleDetails.requiresPassives
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {ruleDetails.hands && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Hands:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.hands}
+                                                                        {
+                                                                            ruleDetails.hands
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {ruleDetails.dualWield && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Dual Wield:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Dual
+                                                                        Wield:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.dualWield}
+                                                                        {
+                                                                            ruleDetails.dualWield
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {ruleDetails.incompatible && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Incompatible with:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Incompatible
+                                                                        with:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.incompatible}
+                                                                        {
+                                                                            ruleDetails.incompatible
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {ruleDetails.gender && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
                                                                         Gender:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {ruleDetails.gender}
+                                                                        {
+                                                                            ruleDetails.gender
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
@@ -3036,47 +3377,65 @@ export function GlobalSearchPanel({
                                                 key: "range",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
-                                                            RANGE & MOVEMENT
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                            RANGE &amp; MOVEMENT
                                                         </h4>
-                                                        <div className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
-                                                            {(item as any).rangeMin != null && (
+                                                        <div className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                            {item.rangeMin !=
+                                                                null && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Range Min:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Range
+                                                                        Min:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {(item as any).rangeMin}
+                                                                        {
+                                                                            item.rangeMin
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
-                                                            {(item as any).rangeMax != null && (
+                                                            {item.rangeMax !=
+                                                                null && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Range Max:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Range
+                                                                        Max:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        {(item as any).rangeMax}
+                                                                        {
+                                                                            item.rangeMax
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
-                                                            {(item as any).moveBonus != null && (
+                                                            {item.moveBonus !=
+                                                                null && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Move Bonus:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Move
+                                                                        Bonus:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        +{(item as any).moveBonus}
+                                                                        +
+                                                                        {
+                                                                            item.moveBonus
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
-                                                            {(item as any).jumpBonus != null && (
+                                                            {item.jumpBonus !=
+                                                                null && (
                                                                 <div>
-                                                                    <span className="text-zinc-400">
-                                                                        Jump Bonus:
+                                                                    <span className="text-stone-600 dark:text-zinc-400">
+                                                                        Jump
+                                                                        Bonus:
                                                                     </span>{" "}
                                                                     <span className="font-medium">
-                                                                        +{(item as any).jumpBonus}
+                                                                        +
+                                                                        {
+                                                                            item.jumpBonus
+                                                                        }
                                                                     </span>
                                                                 </div>
                                                             )}
@@ -3091,11 +3450,13 @@ export function GlobalSearchPanel({
                                                 key: "additionalEffect",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             ADDITIONAL EFFECT
                                                         </h4>
-                                                        <div className="text-[0.7rem] sm:text-xs text-zinc-200">
-                                                            {(item as any).additionalEffect}
+                                                        <div className="text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                            {
+                                                                item.additionalEffect
+                                                            }
                                                         </div>
                                                     </>
                                                 ),
@@ -3107,11 +3468,11 @@ export function GlobalSearchPanel({
                                                 key: "gender",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             GENDER RESTRICTION
                                                         </h4>
-                                                        <div className="text-[0.7rem] sm:text-xs text-zinc-200">
-                                                            {(item as any).gender}
+                                                        <div className="text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                            {item.gender}
                                                         </div>
                                                     </>
                                                 ),
@@ -3123,10 +3484,10 @@ export function GlobalSearchPanel({
                                                 key: "teaches",
                                                 content: (
                                                     <>
-                                                        <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
+                                                        <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             TEACHES
                                                         </h4>
-                                                        <ul className="space-y-0.5 text-[0.7rem] sm:text-xs text-zinc-200">
+                                                        <ul className="space-y-0.5 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
                                                             {Object.entries(
                                                                 teaches,
                                                             ).map(
@@ -3138,12 +3499,11 @@ export function GlobalSearchPanel({
                                                                         ids.map(
                                                                             (
                                                                                 id,
-                                                                            ) => {
-                                                                                return getAbilityTeachingLabel(
+                                                                            ) =>
+                                                                                getAbilityTeachingLabel(
                                                                                     job,
                                                                                     id,
-                                                                                );
-                                                                            },
+                                                                                ),
                                                                         );
                                                                     return (
                                                                         <li
@@ -3151,7 +3511,7 @@ export function GlobalSearchPanel({
                                                                                 job
                                                                             }
                                                                         >
-                                                                            <span className="text-zinc-400">
+                                                                            <span className="text-stone-600 dark:text-zinc-400">
                                                                                 {
                                                                                     job
                                                                                 }
@@ -3174,6 +3534,7 @@ export function GlobalSearchPanel({
 
                                         const hasAnyModules =
                                             modules.length > 0;
+                                        const equipmentPanelId = `global-equipment-${item.id}`;
 
                                         const gridClass =
                                             modules.length <= 1
@@ -3183,10 +3544,16 @@ export function GlobalSearchPanel({
                                         return (
                                             <li
                                                 key={item.id}
-                                                className="border border-zinc-800/80 rounded-md bg-zinc-950/60"
+                                                className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
                                             >
                                                 <button
                                                     type="button"
+                                                    aria-controls={
+                                                        isOpen
+                                                            ? equipmentPanelId
+                                                            : undefined
+                                                    }
+                                                    aria-expanded={isOpen}
                                                     onClick={() =>
                                                         setOpenEquipment(
                                                             (prev) => ({
@@ -3196,21 +3563,21 @@ export function GlobalSearchPanel({
                                                             }),
                                                         )
                                                     }
-                                                    className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left"
+                                                    className="flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:hover:bg-zinc-900/50 dark:focus-visible:ring-emerald-300"
                                                 >
                                                     <div className="flex flex-col gap-0.5">
-                                                        <span className="font-semibold text-zinc-50">
+                                                        <span className="font-semibold text-stone-950 dark:text-zinc-50">
                                                             {item.name}
                                                         </span>
                                                         {subtypeLabel && (
-                                                            <span className="text-[0.65rem] text-zinc-400">
+                                                            <span className="text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                                 {
                                                                     subtypeLabel
                                                                 }
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="flex items-center gap-1 text-[0.65rem] text-zinc-400">
+                                                    <span className="flex items-center gap-1 text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                         <span>
                                                             {isOpen
                                                                 ? "Hide details"
@@ -3221,9 +3588,12 @@ export function GlobalSearchPanel({
                                                 </button>
 
                                                 {isOpen && (
-                                                    <div className="mt-1.5 border-t border-zinc-800/80 text-[0.7rem] text-zinc-100 px-2.5 py-2">
+                                                    <div
+                                                        id={equipmentPanelId}
+                                                        className="border-t border-stone-200 px-2.5 py-2 text-[0.7rem] text-stone-900 dark:border-zinc-800/80 dark:text-zinc-100"
+                                                    >
                                                         {item.description && (
-                                                            <p className="text-zinc-300">
+                                                            <p className="text-stone-700 dark:text-zinc-300">
                                                                 {
                                                                     item.description
                                                                 }
@@ -3256,7 +3626,7 @@ export function GlobalSearchPanel({
                                                                                 isLast;
 
                                                                             const sectionClass =
-                                                                                "rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-2.5 sm:px-4 sm:py-3" +
+                                                                                "rounded-lg border border-stone-300 bg-[#faf5ea]/75 px-3 py-2.5 sm:px-4 sm:py-3 dark:border-zinc-800/80 dark:bg-zinc-900/40" +
                                                                                 (shouldSpan
                                                                                     ? " md:col-span-2"
                                                                                     : "");
@@ -3293,15 +3663,16 @@ export function GlobalSearchPanel({
                     {activeTab === "abilities" && (
                         <>
                             {abilitiesCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No abilities match your search.
                                 </p>
                             ) : (
                                 <ul className="space-y-1.5">
-    {visibleAbilities.map(({ set, ability }) => {
+    {visibleAbilities.map(({ ability }) => {
         // Open/close state keyed by ability so there is only one row per ability
         const key = ability.id;
         const isOpen = openAbilities[key] ?? false;
+        const abilityPanelId = `global-ability-${scopeSlug(key)}`;
 
         // Collect all sets this ability belongs to: primary + additional
         const allSetIds = [
@@ -3318,20 +3689,22 @@ export function GlobalSearchPanel({
         return (
             <li
                 key={key}
-                className="border border-zinc-800/80 rounded-md bg-zinc-950/60"
+                className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
             >
                 <button
                     type="button"
+                    aria-controls={isOpen ? abilityPanelId : undefined}
+                    aria-expanded={isOpen}
                     onClick={() =>
                         setOpenAbilities((prev) => ({
                             ...prev,
                             [key]: !isOpen,
                         }))
                     }
-                    className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:hover:bg-zinc-900/50 dark:focus-visible:ring-emerald-300"
                 >
                     <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-zinc-50">
+                        <span className="font-semibold text-stone-950 dark:text-zinc-50">
                             {ability.name}
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -3339,25 +3712,25 @@ export function GlobalSearchPanel({
                             {allSets.map((s) => (
                                 <span
                                     key={s.id}
-                                    className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300"
+                                    className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300"
                                 >
                                     {s.name}
                                 </span>
                             ))}
 
                             {ability.blueMagic && (
-                                <span className="inline-flex items-center rounded-full bg-blue-900/40 border border-blue-500/70 px-1.5 py-px text-[0.6rem] uppercase text-blue-200">
+                                <span className="inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-sky-900 dark:border-blue-500/70 dark:bg-blue-900/40 dark:text-blue-200">
                                     Blue Magic
                                 </span>
                             )}
                             {learningReferences.length > 0 && (
-                                <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                     {learningReferences.length} player {learningReferences.length === 1 ? "job" : "jobs"}
                                 </span>
                             )}
                         </div>
                     </div>
-                    <span className="flex items-center gap-1 text-[0.65rem] text-zinc-400">
+                    <span className="flex items-center gap-1 text-[0.65rem] text-stone-600 dark:text-zinc-400">
                         <span>
                             {isOpen ? "Hide details" : "Show details"}
                         </span>
@@ -3366,9 +3739,12 @@ export function GlobalSearchPanel({
                 </button>
 
                 {isOpen && (
-                    <div className="px-2.5 pb-2 pt-0.5 space-y-1.5 border-t border-zinc-800/80 text-[0.7rem] text-zinc-100">
+                    <div
+                        id={abilityPanelId}
+                        className="space-y-1.5 border-t border-stone-200 px-2.5 pb-2 pt-1.5 text-[0.7rem] text-stone-900 dark:border-zinc-800/80 dark:text-zinc-100"
+                    >
                         {ability.description && (
-                            <div className="text-zinc-300 space-y-0.5">
+                            <div className="space-y-0.5 text-stone-700 dark:text-zinc-300">
                                 {Array.isArray(ability.description)
                                     ? ability.description.map((line, idx) => (
                                           <p key={idx}>{line}</p>
@@ -3384,19 +3760,19 @@ export function GlobalSearchPanel({
                             ability.immune) && (
                             <div className="flex flex-wrap gap-1">
                                 {ability.element && (
-                                    <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                    <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                         Element:{" "}
                                         {ability.element.join(", ")}
                                     </span>
                                 )}
                                 {ability.inflicts && (
-                                    <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                    <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                         Inflicts:{" "}
                                         {ability.inflicts.join(", ")}
                                     </span>
                                 )}
                                 {ability.immune && (
-                                    <span className="inline-flex items-center rounded-full bg-zinc-900/80 border border-zinc-700/80 px-1.5 py-px text-[0.6rem] uppercase text-zinc-300">
+                                    <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
                                         Grants immunity to:{" "}
                                         {ability.immune.join(", ")}
                                     </span>
@@ -3409,7 +3785,7 @@ export function GlobalSearchPanel({
                             <div className="space-y-0.5">
                                 {ability.requires && (
                                     <div>
-                                        <span className="text-zinc-400">
+                                        <span className="text-stone-600 dark:text-zinc-400">
                                             Requires:
                                         </span>{" "}
                                         <span className="font-medium">
@@ -3419,7 +3795,7 @@ export function GlobalSearchPanel({
                                 )}
                                 {ability.equipmentRequired && (
                                     <div>
-                                        <span className="text-zinc-400">
+                                        <span className="text-stone-600 dark:text-zinc-400">
                                             Req. equipment:
                                         </span>{" "}
                                         <span className="font-medium">
@@ -3433,11 +3809,11 @@ export function GlobalSearchPanel({
                         )}
 
                         {learningReferences.length > 0 && (
-                            <section className="border-t border-zinc-800 pt-2">
-                                <h4 className="font-semibold uppercase text-zinc-400">
+                            <section className="border-t border-stone-200 pt-2 dark:border-zinc-800">
+                                <h4 className="font-semibold uppercase text-stone-600 dark:text-zinc-400">
                                     Player learning
                                 </h4>
-                                <ul className="mt-1 space-y-1 border-l border-zinc-700 pl-2.5">
+                                <ul className="mt-1 space-y-1 border-l border-stone-300 pl-2.5 dark:border-zinc-700">
                                     {learningReferences.map(
                                         ({ job, reference }) => {
                                             const details = [
@@ -3463,10 +3839,10 @@ export function GlobalSearchPanel({
 
                                             return (
                                                 <li key={job}>
-                                                    <span className="font-semibold text-zinc-200">
+                                                    <span className="font-semibold text-stone-800 dark:text-zinc-200">
                                                         {job}
                                                     </span>
-                                                    <span className="block text-zinc-400">
+                                                    <span className="block text-stone-600 dark:text-zinc-400">
                                                         {details.join(" | ")}
                                                     </span>
                                                 </li>
@@ -3478,17 +3854,17 @@ export function GlobalSearchPanel({
                         )}
 
                         {blueReference && (
-                            <section className="border-t border-zinc-800 pt-2">
-                                <h4 className="font-semibold uppercase text-sky-300">
+                            <section className="border-t border-stone-200 pt-2 dark:border-zinc-800">
+                                <h4 className="font-semibold uppercase text-sky-800 dark:text-sky-300">
                                     Known monster sources
                                 </h4>
-                                <ul className="mt-1 grid list-disc gap-x-4 gap-y-0.5 pl-4 text-zinc-300 sm:grid-cols-2">
+                                <ul className="mt-1 grid list-disc gap-x-4 gap-y-0.5 pl-4 text-stone-700 sm:grid-cols-2 dark:text-zinc-300">
                                     {blueReference.sources.map((source) => (
                                         <li key={source}>{source}</li>
                                     ))}
                                 </ul>
                                 {blueReference.note ? (
-                                    <p className="mt-1.5 border-l-2 border-amber-600/70 pl-2 text-amber-100">
+                                    <p className="mt-1.5 border-l-2 border-amber-600 pl-2 text-amber-950 dark:border-amber-600/70 dark:text-amber-100">
                                         {blueReference.note}
                                     </p>
                                 ) : null}
@@ -3504,407 +3880,1092 @@ export function GlobalSearchPanel({
                         </>
                     )}
 
+                    {/* BESTIARY */}
+                    {activeTab === "bestiary" && (
+                        <>
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-stone-200 bg-[#faf5ea]/80 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <span className="text-stone-700 dark:text-zinc-300">
+                                    {revealFinaleSpoilers
+                                        ? "All 97 bestiary entries (including Rift finale bosses) are visible."
+                                        : "Rift finale bosses are hidden while spoiler-safe mode is active."}
+                                </span>
+                                <label className="inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100 focus-within:ring-2 focus-within:ring-rose-500 dark:border-rose-800/80 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-900/50">
+                                    <input
+                                        type="checkbox"
+                                        checked={revealFinaleSpoilers}
+                                        disabled={finaleCleared}
+                                        onChange={(e) =>
+                                            setFinaleSpoilersPref(
+                                                e.target.checked,
+                                            )
+                                        }
+                                        className="h-4 w-4 rounded border-rose-400 accent-rose-600 dark:accent-rose-400"
+                                    />
+                                    {revealFinaleSpoilers ? (
+                                        <Eye
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    ) : (
+                                        <EyeOff
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    )}
+                                    <span>
+                                        {finaleCleared
+                                            ? "Finale bosses shown (EX-02 complete)"
+                                            : "Show finale bosses (Spoiler)"}
+                                    </span>
+                                </label>
+                            </div>
+                            {bestiaryCount === 0 ? (
+                                <p className="text-stone-600 dark:text-zinc-400">
+                                    No bestiary entries match your search.
+                                </p>
+                            ) : (
+                                <ul className="space-y-1.5">
+                                    {visibleBestiary.map(
+                                        ({
+                                            enemy,
+                                            family,
+                                            blueMagickSpells,
+                                        }) => {
+                                            const isOpen =
+                                                openBestiary[enemy.id] ?? false;
+                                            const hasAffinities =
+                                                (enemy.weak?.length ?? 0) > 0 ||
+                                                (enemy.absorb?.length ?? 0) >
+                                                    0 ||
+                                                (enemy.immune?.length ?? 0) >
+                                                    0 ||
+                                                (enemy.half?.length ?? 0) > 0;
+
+                                            return (
+                                                <li
+                                                    key={enemy.id}
+                                                    className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={isOpen}
+                                                        onClick={() =>
+                                                            setOpenBestiary(
+                                                                (prev) => ({
+                                                                    ...prev,
+                                                                    [enemy.id]:
+                                                                        !isOpen,
+                                                                }),
+                                                            )
+                                                        }
+                                                        className="flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:hover:bg-zinc-900/50 dark:focus-visible:ring-emerald-300"
+                                                    >
+                                                        <div className="flex min-w-0 flex-col gap-1">
+                                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                                <span className="font-semibold text-stone-950 dark:text-zinc-50">
+                                                                    {enemy.job}
+                                                                </span>
+                                                                <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300">
+                                                                    {family}
+                                                                </span>
+                                                                {blueMagickSpells.length >
+                                                                0 ? (
+                                                                    <span className="inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-sky-900 dark:border-blue-500/70 dark:bg-blue-900/40 dark:text-blue-200">
+                                                                        Blue
+                                                                        Magick (
+                                                                        {
+                                                                            blueMagickSpells.length
+                                                                        }
+                                                                        )
+                                                                    </span>
+                                                                ) : null}
+                                                            </div>
+                                                            {hasAffinities ? (
+                                                                <div className="flex flex-wrap gap-1 text-[0.65rem]">
+                                                                    {enemy.weak
+                                                                        ?.length ? (
+                                                                        <span className="inline-flex items-center rounded-full border border-rose-400/80 bg-rose-50 px-1.5 py-px font-medium text-rose-900 dark:border-rose-500/60 dark:bg-rose-950/40 dark:text-rose-200">
+                                                                            Weak:{" "}
+                                                                            {enemy.weak.join(
+                                                                                ", ",
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
+                                                                    {enemy.absorb
+                                                                        ?.length ? (
+                                                                        <span className="inline-flex items-center rounded-full border border-emerald-500/70 bg-emerald-50 px-1.5 py-px font-medium text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                                                                            Absorb:{" "}
+                                                                            {enemy.absorb.join(
+                                                                                ", ",
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
+                                                                    {enemy.immune
+                                                                        ?.length ? (
+                                                                        <span className="inline-flex items-center rounded-full border border-indigo-400/80 bg-indigo-50 px-1.5 py-px font-medium text-indigo-900 dark:border-indigo-500/60 dark:bg-indigo-950/40 dark:text-indigo-200">
+                                                                            Immune:{" "}
+                                                                            {enemy.immune.join(
+                                                                                ", ",
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
+                                                                    {enemy.half
+                                                                        ?.length ? (
+                                                                        <span className="inline-flex items-center rounded-full border border-amber-500/70 bg-amber-50 px-1.5 py-px font-medium text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-200">
+                                                                            Halves:{" "}
+                                                                            {enemy.half.join(
+                                                                                ", ",
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
+                                                                </div>
+                                                            ) : null}
+                                                        </div>
+                                                        <span className="flex shrink-0 items-center gap-1 text-[0.65rem] text-stone-600 dark:text-zinc-400">
+                                                            <span className="hidden sm:inline">
+                                                                {isOpen
+                                                                    ? "Hide details"
+                                                                    : "Show details"}
+                                                            </span>
+                                                            {renderChevron(
+                                                                isOpen,
+                                                            )}
+                                                        </span>
+                                                    </button>
+
+                                                    {isOpen ? (
+                                                        <div className="space-y-2.5 border-t border-stone-200 px-3 py-2.5 text-xs leading-relaxed text-stone-800 dark:border-zinc-800/80 dark:text-zinc-200">
+                                                            {enemy.description ? (
+                                                                <p className="text-stone-700 dark:text-zinc-300">
+                                                                    {
+                                                                        enemy.description
+                                                                    }
+                                                                </p>
+                                                            ) : null}
+
+                                                            {hasAffinities ? (
+                                                                <dl className="grid gap-2 rounded-md border border-stone-200 bg-[#faf5ea]/75 p-2.5 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900/50">
+                                                                    {enemy.weak
+                                                                        ?.length ? (
+                                                                        <div>
+                                                                            <dt className="text-[0.65rem] font-semibold uppercase text-rose-800 dark:text-rose-300">
+                                                                                Weaknesses
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 font-medium text-stone-950 dark:text-zinc-100">
+                                                                                {enemy.weak.join(
+                                                                                    ", ",
+                                                                                )}
+                                                                            </dd>
+                                                                        </div>
+                                                                    ) : null}
+                                                                    {enemy.absorb
+                                                                        ?.length ? (
+                                                                        <div>
+                                                                            <dt className="text-[0.65rem] font-semibold uppercase text-emerald-800 dark:text-emerald-300">
+                                                                                Absorbs
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 font-medium text-stone-950 dark:text-zinc-100">
+                                                                                {enemy.absorb.join(
+                                                                                    ", ",
+                                                                                )}
+                                                                            </dd>
+                                                                        </div>
+                                                                    ) : null}
+                                                                    {enemy.immune
+                                                                        ?.length ? (
+                                                                        <div>
+                                                                            <dt className="text-[0.65rem] font-semibold uppercase text-indigo-800 dark:text-indigo-300">
+                                                                                Immunities
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 font-medium text-stone-950 dark:text-zinc-100">
+                                                                                {enemy.immune.join(
+                                                                                    ", ",
+                                                                                )}
+                                                                            </dd>
+                                                                        </div>
+                                                                    ) : null}
+                                                                    {enemy.half
+                                                                        ?.length ? (
+                                                                        <div>
+                                                                            <dt className="text-[0.65rem] font-semibold uppercase text-amber-900 dark:text-amber-300">
+                                                                                Halves
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 font-medium text-stone-950 dark:text-zinc-100">
+                                                                                {enemy.half.join(
+                                                                                    ", ",
+                                                                                )}
+                                                                            </dd>
+                                                                        </div>
+                                                                    ) : null}
+                                                                </dl>
+                                                            ) : (
+                                                                <p className="text-stone-600 dark:text-zinc-400">
+                                                                    No special
+                                                                    elemental
+                                                                    affinities.
+                                                                </p>
+                                                            )}
+
+                                                            {blueMagickSpells.length >
+                                                            0 ? (
+                                                                <section className="rounded-md border border-sky-300 bg-sky-50/75 p-2.5 dark:border-sky-800/70 dark:bg-sky-950/25">
+                                                                    <h4 className="text-[0.68rem] font-semibold uppercase text-sky-900 dark:text-sky-300">
+                                                                        Learnable
+                                                                        Blue
+                                                                        Magick
+                                                                    </h4>
+                                                                    <ul className="mt-1.5 space-y-2">
+                                                                        {blueMagickSpells.map(
+                                                                            (
+                                                                                spell,
+                                                                            ) => (
+                                                                                <li
+                                                                                    key={
+                                                                                        spell.abilityId
+                                                                                    }
+                                                                                    className="flex flex-col gap-1 border-t border-sky-200/80 pt-1.5 first:border-t-0 first:pt-0 sm:flex-row sm:items-start sm:justify-between dark:border-sky-900/60"
+                                                                                >
+                                                                                    <div className="min-w-0">
+                                                                                        <p className="font-semibold text-stone-950 dark:text-zinc-100">
+                                                                                            {
+                                                                                                spell.name
+                                                                                            }
+                                                                                        </p>
+                                                                                        {spell
+                                                                                            .description
+                                                                                            .length >
+                                                                                        0 ? (
+                                                                                            <p className="text-stone-700 dark:text-zinc-300">
+                                                                                                {spell.description.join(
+                                                                                                    " ",
+                                                                                                )}
+                                                                                            </p>
+                                                                                        ) : null}
+                                                                                        {spell.note ? (
+                                                                                            <p className="mt-1 border-l-2 border-amber-600 pl-2 text-amber-950 dark:border-amber-500/70 dark:text-amber-100">
+                                                                                                {
+                                                                                                    spell.note
+                                                                                                }
+                                                                                            </p>
+                                                                                        ) : null}
+                                                                                    </div>
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        onClick={() =>
+                                                                                            jumpToBlueMagickAbility(
+                                                                                                spell,
+                                                                                            )
+                                                                                        }
+                                                                                        className="inline-flex min-h-11 sm:min-h-9 shrink-0 items-center justify-center rounded-md border border-sky-600/70 bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-sky-900 transition-colors hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:border-sky-500/70 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60 dark:focus-visible:ring-sky-300"
+                                                                                    >
+                                                                                        View
+                                                                                        in
+                                                                                        Abilities
+                                                                                    </button>
+                                                                                </li>
+                                                                            ),
+                                                                        )}
+                                                                    </ul>
+                                                                </section>
+                                                            ) : null}
+                                                        </div>
+                                                    ) : null}
+                                                </li>
+                                            );
+                                        },
+                                    )}
+                                </ul>
+                            )}
+                        </>
+                    )}
+
                     {/* BAZAAR */}
                     {activeTab === "bazaar" && (
                         <>
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-stone-200 bg-[#faf5ea]/80 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <span className="text-stone-700 dark:text-zinc-300">
+                                    Matching Bazaar sets expand automatically
+                                    when you search.
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setBazaarPanelQuery(query);
+                                        jumpToAppView("collection");
+                                    }}
+                                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-emerald-500 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:border-emerald-600/80 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
+                                >
+                                    Open Gear &amp; Bazaar
+                                </button>
+                            </div>
                             {bazaarCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No bazaar recipes match your search.
                                 </p>
                             ) : (
                                 <div className="space-y-1.5">
                                     {filteredBazaarSections.map((section) => {
                                         const isOpenSection =
-                                            openBazaarSections[section.section] ?? false;
+                                            Boolean(q) ||
+                                            (openBazaarSections[
+                                                section.section
+                                            ] ??
+                                                false);
+                                        const sectionNote =
+                                            BAZAAR_SECTION_NOTES[
+                                                section.section
+                                            ];
+                                        const sectionPanelId = `global-bazaar-${scopeSlug(section.section)}`;
 
                                         return (
                                             <section
                                                 key={section.section}
-                                                className="border border-zinc-800/80 rounded-md bg-zinc-950/60"
+                                                className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
                                             >
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        setOpenBazaarSections((prev) => ({
-                                                            ...prev,
-                                                            [section.section]: !isOpenSection,
-                                                        }))
+                                                    aria-controls={
+                                                        isOpenSection
+                                                            ? sectionPanelId
+                                                            : undefined
                                                     }
-                                                    className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left"
+                                                    aria-expanded={
+                                                        isOpenSection
+                                                    }
+                                                    onClick={() =>
+                                                        setOpenBazaarSections(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [section.section]:
+                                                                    !(
+                                                                        prev[
+                                                                            section
+                                                                                .section
+                                                                        ] ??
+                                                                        Boolean(
+                                                                            q,
+                                                                        )
+                                                                    ),
+                                                            }),
+                                                        )
+                                                    }
+                                                    className="flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:hover:bg-zinc-900/50 dark:focus-visible:ring-emerald-300"
                                                 >
                                                     <div className="flex flex-col gap-0.5">
-                                                        <span className="text-sm font-semibold text-zinc-50">
-                                                            {section.section}
-                                                        </span>
-                                                        <span className="text-[0.65rem] text-zinc-400">
-                                                            {section.recipes.length}{" "}
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className="text-sm font-semibold text-stone-950 dark:text-zinc-50">
+                                                                {
+                                                                    section.section
+                                                                }
+                                                            </span>
+                                                            {sectionNote ? (
+                                                                <span className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-100 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-rose-800 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200">
+                                                                    <AlertTriangle
+                                                                        aria-hidden="true"
+                                                                        className="h-3 w-3 shrink-0"
+                                                                    />
+                                                                    Note
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+                                                        <span className="text-[0.65rem] text-stone-600 dark:text-zinc-400">
+                                                            {
+                                                                section.recipes
+                                                                    .length
+                                                            }{" "}
                                                             recipe
-                                                            {section.recipes.length === 1 ? "" : "s"}
+                                                            {section.recipes
+                                                                .length === 1
+                                                                ? ""
+                                                                : "s"}
                                                         </span>
                                                     </div>
-                                                    <span className="flex items-center gap-1 text-[0.65rem] text-zinc-400">
+                                                    <span className="flex items-center gap-1 text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                         <span>
-                                                            {isOpenSection ? "Hide" : "Show"}
+                                                            {isOpenSection
+                                                                ? "Hide"
+                                                                : "Show"}
                                                         </span>
-                                                        {renderChevron(isOpenSection)}
+                                                        {renderChevron(
+                                                            isOpenSection,
+                                                        )}
                                                     </span>
                                                 </button>
 
                                                 {isOpenSection && (
-                                                    <div className="border-t border-zinc-800/80 px-2.5 py-2 text-[0.7rem] text-zinc-100">
+                                                    <div
+                                                        id={sectionPanelId}
+                                                        className="border-t border-stone-200 px-2.5 py-2 text-[0.7rem] text-stone-900 dark:border-zinc-800/80 dark:text-zinc-100"
+                                                    >
+                                                        {sectionNote ? (
+                                                            <p className="mb-2.5 rounded-md border border-amber-300 bg-amber-50/90 px-2.5 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100">
+                                                                {sectionNote}
+                                                            </p>
+                                                        ) : null}
                                                         <ul className="space-y-2.5">
-                                                            {section.recipes.map(({ recipe }) => {
-                                                                const r = recipe as any;
+                                                            {section.recipes.map(
+                                                                ({ recipe }) => {
+                                                                    const recipeNote =
+                                                                        BAZAAR_RECIPE_NOTES[
+                                                                            recipe
+                                                                                .id
+                                                                        ];
+                                                                    const equipName =
+                                                                        recipe.result.toLowerCase();
+                                                                    const equip =
+                                                                        EQUIPMENT_BY_NAME[
+                                                                            equipName
+                                                                        ] ??
+                                                                        null;
 
-                                                                const equipName =
-                                                                    typeof r.result === "string"
-                                                                        ? r.result.toLowerCase()
-                                                                        : "";
-                                                                const equip =
-                                                                    EQUIPMENT_BY_NAME[equipName] ?? null;
+                                                                    const subtypeLabel =
+                                                                        equip &&
+                                                                        buildSubtypeLabel(
+                                                                            equip,
+                                                                        );
+                                                                    const ruleDetails =
+                                                                        equip &&
+                                                                        buildRuleDetails(
+                                                                            equip,
+                                                                        );
+                                                                    const statEntries =
+                                                                        equip &&
+                                                                        buildEquipmentStatEntries(
+                                                                            equip,
+                                                                        );
+                                                                    const hasStats =
+                                                                        !!statEntries &&
+                                                                        statEntries.length >
+                                                                            0;
+                                                                    const halfDamage =
+                                                                        equip?.[
+                                                                            "half-damage"
+                                                                        ];
+                                                                    const hasEffects =
+                                                                        !!equip &&
+                                                                        (Boolean(
+                                                                            equip
+                                                                                .immunity
+                                                                                ?.length,
+                                                                        ) ||
+                                                                            Boolean(
+                                                                                equip
+                                                                                    .absorb
+                                                                                    ?.length,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                halfDamage?.length,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                equip
+                                                                                    .weak
+                                                                                    ?.length,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                equip
+                                                                                    .element
+                                                                                    ?.length,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                equip
+                                                                                    .status
+                                                                                    ?.length,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                equip.gender,
+                                                                            ) ||
+                                                                            Boolean(
+                                                                                equip.additionalEffect,
+                                                                            ));
+                                                                    const hasRules =
+                                                                        !!ruleDetails &&
+                                                                        (ruleDetails.jobs ||
+                                                                            ruleDetails.requiresPassives ||
+                                                                            ruleDetails.hands ||
+                                                                            ruleDetails.dualWield ||
+                                                                            ruleDetails.incompatible ||
+                                                                            ruleDetails.gender);
+                                                                    const hasTeaches =
+                                                                        !!equip?.teaches &&
+                                                                        Object.keys(
+                                                                            equip.teaches,
+                                                                        )
+                                                                            .length >
+                                                                            0;
 
-                                                                const subtypeLabel =
-                                                                    equip && buildSubtypeLabel(equip);
-                                                                const ruleDetails =
-                                                                    equip && buildRuleDetails(equip);
-                                                                const statEntries =
-                                                                    equip && buildStatEntries(equip);
-                                                                const hasStats =
-                                                                    !!statEntries &&
-                                                                    statEntries.length > 0;
-                                                                const hasRules =
-                                                                    !!ruleDetails &&
-                                                                    (ruleDetails.jobs ||
-                                                                        ruleDetails.requiresPassives ||
-                                                                        ruleDetails.hands ||
-                                                                        ruleDetails.dualWield ||
-                                                                        ruleDetails.incompatible ||
-                                                                        ruleDetails.gender);
-                                                                const hasTeaches =
-                                                                    !!equip &&
-                                                                    !!(equip as any).teaches &&
-                                                                    Object.keys(
-                                                                        (equip as any).teaches as Record<
-                                                                            string,
-                                                                            string[]
-                                                                        >,
-                                                                    ).length > 0;
+                                                                    const ruleEntries: {
+                                                                        label: string;
+                                                                        value: string;
+                                                                    }[] = [];
 
-                                                                const ruleEntries: {
-                                                                    label: string;
-                                                                    value: string;
-                                                                }[] = [];
+                                                                    if (
+                                                                        ruleDetails?.jobs
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Jobs",
+                                                                                value: ruleDetails.jobs,
+                                                                            },
+                                                                        );
+                                                                    }
+                                                                    if (
+                                                                        ruleDetails?.hands
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Hands",
+                                                                                value: ruleDetails.hands,
+                                                                            },
+                                                                        );
+                                                                    }
+                                                                    if (
+                                                                        ruleDetails?.dualWield
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Dual-wield",
+                                                                                value: ruleDetails.dualWield,
+                                                                            },
+                                                                        );
+                                                                    }
+                                                                    if (
+                                                                        ruleDetails?.requiresPassives
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Requires passive",
+                                                                                value: ruleDetails.requiresPassives,
+                                                                            },
+                                                                        );
+                                                                    }
+                                                                    if (
+                                                                        ruleDetails?.incompatible
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Incompatible",
+                                                                                value: ruleDetails.incompatible,
+                                                                            },
+                                                                        );
+                                                                    }
+                                                                    if (
+                                                                        ruleDetails?.gender
+                                                                    ) {
+                                                                        ruleEntries.push(
+                                                                            {
+                                                                                label: "Gender",
+                                                                                value: ruleDetails.gender,
+                                                                            },
+                                                                        );
+                                                                    }
 
-                                                                if (ruleDetails?.jobs) {
-                                                                    ruleEntries.push({
-                                                                        label: "Jobs",
-                                                                        value: ruleDetails.jobs,
-                                                                    });
-                                                                }
-                                                                if (ruleDetails?.hands) {
-                                                                    ruleEntries.push({
-                                                                        label: "Hands",
-                                                                        value: ruleDetails.hands,
-                                                                    });
-                                                                }
-                                                                if (ruleDetails?.dualWield) {
-                                                                    ruleEntries.push({
-                                                                        label: "Dual-wield",
-                                                                        value: ruleDetails.dualWield,
-                                                                    });
-                                                                }
-                                                                if (ruleDetails?.requiresPassives) {
-                                                                    ruleEntries.push({
-                                                                        label: "Requires passive",
-                                                                        value: ruleDetails.requiresPassives,
-                                                                    });
-                                                                }
-                                                                if (ruleDetails?.incompatible) {
-                                                                    ruleEntries.push({
-                                                                        label: "Incompatible",
-                                                                        value: ruleDetails.incompatible,
-                                                                    });
-                                                                }
-                                                                if (ruleDetails?.gender) {
-                                                                    ruleEntries.push({
-                                                                        label: "Gender",
-                                                                        value: ruleDetails.gender,
-                                                                    });
-                                                                }
+                                                                    const modules: {
+                                                                        key: string;
+                                                                        content: JSX.Element;
+                                                                    }[] = [];
 
-                                                                const hasAnyModules =
-                                                                    equip &&
-                                                                    (subtypeLabel ||
-                                                                        (equip as any).bazaar_category ||
-                                                                        typeof (equip as any).price ===
-                                                                            "number" ||
-                                                                        hasStats ||
-                                                                        hasRules ||
-                                                                        hasTeaches);
+                                                                    if (
+                                                                        equip &&
+                                                                        (subtypeLabel ||
+                                                                            equip.bazaar_category ||
+                                                                            typeof equip.price ===
+                                                                                "number")
+                                                                    ) {
+                                                                        modules.push(
+                                                                            {
+                                                                                key: "basics",
+                                                                                content:
+                                                                                    (
+                                                                                        <>
+                                                                                            <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                                                                BASICS
+                                                                                            </h4>
+                                                                                            <dl className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                                                                {subtypeLabel && (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Category
+                                                                                                        </dt>
+                                                                                                        <dd className="font-medium text-right">
+                                                                                                            {
+                                                                                                                subtypeLabel
+                                                                                                            }
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                )}
+                                                                                                {equip.bazaar_category && (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Bazaar
+                                                                                                        </dt>
+                                                                                                        <dd className="font-medium text-right">
+                                                                                                            {
+                                                                                                                equip.bazaar_category
+                                                                                                            }
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                )}
+                                                                                                {typeof equip.price ===
+                                                                                                    "number" && (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Purchase
+                                                                                                        </dt>
+                                                                                                        <dd className="font-medium text-right">
+                                                                                                            {equip.price.toLocaleString()}{" "}
+                                                                                                            gil
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                )}
+                                                                                            </dl>
+                                                                                        </>
+                                                                                    ),
+                                                                            },
+                                                                        );
+                                                                    }
 
-                                                                const modules: {
-                                                                    key: string;
-                                                                    content: JSX.Element;
-                                                                }[] = [];
+                                                                    if (
+                                                                        equip &&
+                                                                        hasStats &&
+                                                                        statEntries
+                                                                    ) {
+                                                                        modules.push(
+                                                                            {
+                                                                                key: "stats",
+                                                                                content:
+                                                                                    (
+                                                                                        <>
+                                                                                            <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                                                                STATS
+                                                                                            </h4>
+                                                                                            <dl className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                                                                {statEntries.map(
+                                                                                                    (
+                                                                                                        entry,
+                                                                                                    ) => (
+                                                                                                        <div
+                                                                                                            key={
+                                                                                                                entry.label
+                                                                                                            }
+                                                                                                            className="flex justify-between gap-2"
+                                                                                                        >
+                                                                                                            <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                                {
+                                                                                                                    entry.label
+                                                                                                                }
+                                                                                                            </dt>
+                                                                                                            <dd
+                                                                                                                className={
+                                                                                                                    entry.isNegative
+                                                                                                                        ? "font-semibold text-right text-rose-700 dark:text-rose-300"
+                                                                                                                        : "font-medium text-right"
+                                                                                                                }
+                                                                                                            >
+                                                                                                                {
+                                                                                                                    entry.value
+                                                                                                                }
+                                                                                                            </dd>
+                                                                                                        </div>
+                                                                                                    ),
+                                                                                                )}
+                                                                                            </dl>
+                                                                                        </>
+                                                                                    ),
+                                                                            },
+                                                                        );
+                                                                    }
 
-                                                                if (
-                                                                    equip &&
-                                                                    (subtypeLabel ||
-                                                                        (equip as any).bazaar_category ||
-                                                                        typeof (equip as any).price ===
-                                                                            "number")
-                                                                ) {
-                                                                    modules.push({
-                                                                        key: "basics",
-                                                                        content: (
-                                                                            <>
-                                                                                <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
-                                                                                    BASICS
-                                                                                </h4>
-                                                                                <dl className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
-                                                                                    {subtypeLabel && (
-                                                                                        <div className="flex justify-between gap-2">
-                                                                                            <dt className="text-zinc-400">
-                                                                                                Category
-                                                                                            </dt>
-                                                                                            <dd className="font-medium text-right">
-                                                                                                {subtypeLabel}
-                                                                                            </dd>
-                                                                                        </div>
-                                                                                    )}
-                                                                                    {(equip as any)
-                                                                                        .bazaar_category && (
-                                                                                        <div className="flex justify-between gap-2">
-                                                                                            <dt className="text-zinc-400">
-                                                                                                Bazaar
-                                                                                            </dt>
-                                                                                            <dd className="font-medium text-right">
-                                                                                                {
-                                                                                                    (equip as any)
-                                                                                                        .bazaar_category
+                                                                    if (
+                                                                        equip &&
+                                                                        hasEffects
+                                                                    ) {
+                                                                        modules.push(
+                                                                            {
+                                                                                key: "effects",
+                                                                                content:
+                                                                                    (
+                                                                                        <>
+                                                                                            <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                                                                EFFECTS
+                                                                                            </h4>
+                                                                                            <dl className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
+                                                                                                {equip
+                                                                                                    .immunity
+                                                                                                    ?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Immune
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {equip.immunity.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip
+                                                                                                    .absorb
+                                                                                                    ?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-emerald-800 dark:text-emerald-300">
+                                                                                                            Absorb
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {equip.absorb.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {halfDamage?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Half
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {halfDamage.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip
+                                                                                                    .weak
+                                                                                                    ?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-rose-800 dark:text-rose-300">
+                                                                                                            Weak
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {equip.weak.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip
+                                                                                                    .element
+                                                                                                    ?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Element
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {equip.element.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip
+                                                                                                    .status
+                                                                                                    ?.length ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-indigo-800 dark:text-indigo-300">
+                                                                                                            Status
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {equip.status.join(
+                                                                                                                ", ",
+                                                                                                            )}
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip.gender ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                            Gender
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {
+                                                                                                                equip.gender
+                                                                                                            }
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                                {equip.additionalEffect ? (
+                                                                                                    <div className="flex justify-between gap-2">
+                                                                                                        <dt className="text-amber-800 dark:text-amber-300">
+                                                                                                            Other
+                                                                                                        </dt>
+                                                                                                        <dd className="text-right font-medium">
+                                                                                                            {
+                                                                                                                equip.additionalEffect
+                                                                                                            }
+                                                                                                        </dd>
+                                                                                                    </div>
+                                                                                                ) : null}
+                                                                                            </dl>
+                                                                                        </>
+                                                                                    ),
+                                                                            },
+                                                                        );
+                                                                    }
+
+                                                                    if (
+                                                                        equip &&
+                                                                        hasRules &&
+                                                                        ruleEntries.length >
+                                                                            0
+                                                                    ) {
+                                                                        const useTwoColsRules =
+                                                                            ruleEntries.length >
+                                                                            3;
+                                                                        const dlRulesClass =
+                                                                            useTwoColsRules
+                                                                                ? "grid grid-cols-2 gap-x-4 gap-y-1"
+                                                                                : "space-y-1";
+
+                                                                        modules.push(
+                                                                            {
+                                                                                key: "rules",
+                                                                                content:
+                                                                                    (
+                                                                                        <>
+                                                                                            <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                                                                RULES
+                                                                                            </h4>
+                                                                                            <dl
+                                                                                                className={
+                                                                                                    dlRulesClass
                                                                                                 }
-                                                                                            </dd>
-                                                                                        </div>
-                                                                                    )}
-                                                                                    {typeof (equip as any)
-                                                                                        .price === "number" && (
-                                                                                        <div className="flex justify-between gap-2">
-                                                                                            <dt className="text-zinc-400">
-                                                                                                Purchase
-                                                                                            </dt>
-                                                                                            <dd className="font-medium text-right">
-                                                                                                {Number(
-                                                                                                    (equip as any)
-                                                                                                        .price,
-                                                                                                ).toLocaleString()} {" "}
-                                                                                                gil
-                                                                                            </dd>
-                                                                                        </div>
-                                                                                    )}
-                                                                                </dl>
-                                                                            </>
-                                                                        ),
-                                                                    });
-                                                                }
+                                                                                            >
+                                                                                                {ruleEntries.map(
+                                                                                                    (
+                                                                                                        entry,
+                                                                                                    ) => (
+                                                                                                        <div
+                                                                                                            key={
+                                                                                                                entry.label
+                                                                                                            }
+                                                                                                            className="flex justify-between gap-2 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200"
+                                                                                                        >
+                                                                                                            <dt className="text-stone-600 dark:text-zinc-400">
+                                                                                                                {
+                                                                                                                    entry.label
+                                                                                                                }
+                                                                                                            </dt>
+                                                                                                            <dd className="font-medium text-right">
+                                                                                                                {
+                                                                                                                    entry.value
+                                                                                                                }
+                                                                                                            </dd>
+                                                                                                        </div>
+                                                                                                    ),
+                                                                                                )}
+                                                                                            </dl>
+                                                                                        </>
+                                                                                    ),
+                                                                            },
+                                                                        );
+                                                                    }
 
-                                                                if (equip && hasStats) {
-                                                                    modules.push({
-                                                                        key: "stats",
-                                                                        content: (
-                                                                            <>
-                                                                                <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
-                                                                                    STATS
-                                                                                </h4>
-                                                                                <dl className="space-y-1 text-[0.7rem] sm:text-xs text-zinc-200">
-                                                                                    {statEntries!.map((entry) => (
-                                                                                        <div
-                                                                                            key={entry.label}
-                                                                                            className="flex justify-between gap-2"
-                                                                                        >
-                                                                                            <dt className="text-zinc-400">
-                                                                                                {entry.label}
-                                                                                            </dt>
-                                                                                            <dd className="font-medium text-right">
-                                                                                                {entry.value}
-                                                                                            </dd>
-                                                                                        </div>
-                                                                                    ))}
-                                                                                </dl>
-                                                                            </>
-                                                                        ),
-                                                                    });
-                                                                }
+                                                                    if (
+                                                                        equip &&
+                                                                        hasTeaches &&
+                                                                        equip.teaches
+                                                                    ) {
+                                                                        modules.push(
+                                                                            {
+                                                                                key: "teaches",
+                                                                                content:
+                                                                                    (
+                                                                                        <>
+                                                                                            <h4 className="mb-1.5 text-[0.7rem] font-semibold text-stone-600 sm:text-xs dark:text-zinc-400">
+                                                                                                TEACHES
+                                                                                            </h4>
+                                                                                            <div className="mt-0.5 text-[0.7rem] text-stone-700 sm:text-xs dark:text-zinc-300">
+                                                                                                <ul className="list-disc list-inside space-y-0.5">
+                                                                                                    {Object.entries(
+                                                                                                        equip.teaches,
+                                                                                                    ).map(
+                                                                                                        ([
+                                                                                                            job,
+                                                                                                            ids,
+                                                                                                        ]) => {
+                                                                                                            const display =
+                                                                                                                ids
+                                                                                                                    .map(
+                                                                                                                        (
+                                                                                                                            id,
+                                                                                                                        ) =>
+                                                                                                                            getAbilityTeachingLabel(
+                                                                                                                                job,
+                                                                                                                                id,
+                                                                                                                            ),
+                                                                                                                    )
+                                                                                                                    .join(
+                                                                                                                        ", ",
+                                                                                                                    );
 
-                                                                if (equip && hasRules && ruleEntries.length > 0) {
-                                                                    const useTwoColsRules =
-                                                                        ruleEntries.length > 3;
-                                                                    const dlRulesClass = useTwoColsRules
-                                                                        ? "grid grid-cols-2 gap-x-4 gap-y-1"
-                                                                        : "space-y-1";
-
-                                                                    modules.push({
-                                                                        key: "rules",
-                                                                        content: (
-                                                                            <>
-                                                                                <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
-                                                                                    RULES
-                                                                                </h4>
-                                                                                <dl className={dlRulesClass}>
-                                                                                    {ruleEntries.map((entry) => (
-                                                                                        <div
-                                                                                            key={entry.label}
-                                                                                            className="flex justify-between gap-2 text-[0.7rem] sm:text-xs text-zinc-200"
-                                                                                        >
-                                                                                            <dt className="text-zinc-400">
-                                                                                                {entry.label}
-                                                                                            </dt>
-                                                                                            <dd className="font-medium text-right">
-                                                                                                {entry.value}
-                                                                                            </dd>
-                                                                                        </div>
-                                                                                    ))}
-                                                                                </dl>
-                                                                            </>
-                                                                        ),
-                                                                    });
-                                                                }
-
-                                                                if (equip && hasTeaches) {
-                                                                    modules.push({
-                                                                        key: "teaches",
-                                                                        content: (
-                                                                            <>
-                                                                                <h4 className="text-[0.7rem] sm:text-xs font-semibold text-zinc-400 mb-1.5">
-                                                                                    TEACHES
-                                                                                </h4>
-                                                                                <div className="mt-0.5 text-[0.7rem] sm:text-xs text-zinc-300">
-                                                                                    <ul className="list-disc list-inside space-y-0.5">
-                                                                                        {Object.entries(
-                                                                                            (equip as any)
-                                                                                                .teaches as Record<
-                                                                                                string,
-                                                                                                string[]
-                                                                                            >,
-                                                                                        ).map(
-                                                                                            ([
-                                                                                                job,
-                                                                                                ids,
-                                                                                            ]) => {
-                                                                                                const display =
-                                                                                                    ids
-                                                                                                        .map(
-                                                                                                            (
-                                                                                                                id,
-                                                                                                            ) => {
-                                                                                                                return getAbilityTeachingLabel(
-                                                                                                                    job,
-                                                                                                                    id,
-                                                                                                                );
-                                                                                                            },
-                                                                                                        )
-                                                                                                        .join(", ");
-
-                                                                                                return (
-                                                                                                    <li key={job}>
-                                                                                                        <span className="font-semibold">
-                                                                                                            {job}:
-                                                                                                        </span>{" "}
-                                                                                                        {display}
-                                                                                                    </li>
-                                                                                                );
-                                                                                            },
-                                                                                        )}
-                                                                                    </ul>
-                                                                                </div>
-                                                                            </>
-                                                                        ),
-                                                                    });
-                                                                }
-
-                                                                const gridClass =
-                                                                    modules.length <= 1
-                                                                        ? "mt-2 grid grid-cols-1 gap-2.5 sm:gap-3"
-                                                                        : "mt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3";
-
-                                                                return (
-                                                                    <li
-                                                                        key={r.id}
-                                                                        className="flex flex-col gap-1.5 border border-zinc-800/80 rounded-md bg-zinc-950/50 px-2 py-1.5"
-                                                                    >
-                                                                        <div>
-                                                                            <div className="flex flex-wrap items-center gap-1.5">
-                                                                                <span className="font-semibold text-zinc-50">
-                                                                                    {r.result}
-                                                                                </span>
-                                                                                {r.rank && (
-                                                                                    <span className="inline-flex items-center rounded-full bg-emerald-100/10 border border-emerald-500/70 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-emerald-300">
-                                                                                        {r.rank}
-                                                                                    </span>
-                                                                                )}
-                                                                                {isRepeatCraftResult(
-                                                                                    r.result,
-                                                                                ) ? (
-                                                                                    <RepeatCraftBadge />
-                                                                                ) : null}
-                                                                            </div>
-                                                                            <div className="mt-0.5 text-[0.75rem] text-zinc-400">
-                                                                                Loot Required:{" "}
-                                                                                <span className="font-medium text-zinc-200">
-                                                                                    {Array.isArray(r.loot)
-                                                                                        ? r.loot.join(", ")
-                                                                                        : ""}
-                                                                                </span>
-                                                                            </div>
-
-                                                                            {equip && (
-                                                                                <>
-                                                                                    <div className="mt-2 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                                                                                        {(equip as any).description && (
-                                                                                            <p className="text-[0.8rem] text-zinc-200 italic">
-                                                                                                {(equip as any).description}
-                                                                                            </p>
-                                                                                        )}
-                                                                                        {subtypeLabel && (
-                                                                                            <div className="text-[0.75rem] text-zinc-400 sm:text-right">
-                                                                                                {subtypeLabel}
+                                                                                                            return (
+                                                                                                                <li
+                                                                                                                    key={
+                                                                                                                        job
+                                                                                                                    }
+                                                                                                                >
+                                                                                                                    <span className="font-semibold">
+                                                                                                                        {
+                                                                                                                            job
+                                                                                                                        }
+                                                                                                                        :
+                                                                                                                    </span>{" "}
+                                                                                                                    {
+                                                                                                                        display
+                                                                                                                    }
+                                                                                                                </li>
+                                                                                                            );
+                                                                                                        },
+                                                                                                    )}
+                                                                                                </ul>
                                                                                             </div>
-                                                                                        )}
-                                                                                    </div>
+                                                                                        </>
+                                                                                    ),
+                                                                            },
+                                                                        );
+                                                                    }
 
-                                                                                    {hasAnyModules && modules.length > 0 && (
-                                                                                        <div className={gridClass}>
-                                                                                            {modules.map((module, index) => {
-                                                                                                const isLast =
-                                                                                                    index ===
-                                                                                                    modules.length - 1;
-                                                                                                const shouldSpan =
-                                                                                                    modules.length > 1 &&
-                                                                                                    modules.length % 2 === 1 &&
-                                                                                                    isLast;
+                                                                    const hasAnyModules =
+                                                                        modules.length >
+                                                                        0;
 
-                                                                                                const sectionClass =
-                                                                                                    "rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-2.5 sm:px-4 sm:py-3" +
-                                                                                                    (shouldSpan
-                                                                                                        ? " md:col-span-2"
-                                                                                                        : "");
+                                                                    const gridClass =
+                                                                        modules.length <=
+                                                                        1
+                                                                            ? "mt-2 grid grid-cols-1 gap-2.5 sm:gap-3"
+                                                                            : "mt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3";
 
-                                                                                                return (
-                                                                                                    <section
-                                                                                                        key={module.key}
-                                                                                                        className={sectionClass}
-                                                                                                    >
-                                                                                                        {module.content}
-                                                                                                    </section>
-                                                                                                );
-                                                                                            })}
-                                                                                        </div>
+                                                                    return (
+                                                                        <li
+                                                                            key={
+                                                                                recipe.id
+                                                                            }
+                                                                            className="flex flex-col gap-1.5 rounded-md border border-stone-300 bg-[#faf5ea]/60 px-2.5 py-2 dark:border-zinc-800/80 dark:bg-zinc-950/50"
+                                                                        >
+                                                                            <div>
+                                                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                                                    <span className="font-semibold text-stone-950 dark:text-zinc-50">
+                                                                                        {
+                                                                                            recipe.result
+                                                                                        }
+                                                                                    </span>
+                                                                                    {recipe.rank && (
+                                                                                        <span className="inline-flex items-center rounded-full border border-emerald-600/70 bg-emerald-50 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-emerald-900 dark:border-emerald-500/70 dark:bg-emerald-100/10 dark:text-emerald-300">
+                                                                                            {
+                                                                                                recipe.rank
+                                                                                            }
+                                                                                        </span>
                                                                                     )}
-                                                                                </>
-                                                                            )}
-                                                                        </div>
-                                                                    </li>
-                                                                );
-                                                            })}
+                                                                                    {isRepeatCraftResult(
+                                                                                        recipe.result,
+                                                                                    ) ? (
+                                                                                        <RepeatCraftBadge />
+                                                                                    ) : null}
+                                                                                </div>
+                                                                                {recipeNote ? (
+                                                                                    <p className="mt-1.5 rounded border border-amber-300 bg-amber-50/90 px-2 py-1.5 text-xs leading-relaxed text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100">
+                                                                                        {
+                                                                                            recipeNote
+                                                                                        }
+                                                                                    </p>
+                                                                                ) : null}
+                                                                                <div className="mt-1 text-[0.75rem] text-stone-600 dark:text-zinc-400">
+                                                                                    Loot
+                                                                                    Required:{" "}
+                                                                                    <span className="font-medium text-stone-900 dark:text-zinc-200">
+                                                                                        {Array.isArray(
+                                                                                            recipe.loot,
+                                                                                        )
+                                                                                            ? recipe.loot.join(
+                                                                                                  ", ",
+                                                                                              )
+                                                                                            : ""}
+                                                                                    </span>
+                                                                                </div>
+
+                                                                                {equip && (
+                                                                                    <>
+                                                                                        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                                                                            {equip.description && (
+                                                                                                <p className="text-[0.8rem] italic text-stone-800 dark:text-zinc-200">
+                                                                                                    {
+                                                                                                        equip.description
+                                                                                                    }
+                                                                                                </p>
+                                                                                            )}
+                                                                                            {subtypeLabel && (
+                                                                                                <div className="text-[0.75rem] text-stone-600 sm:text-right dark:text-zinc-400">
+                                                                                                    {
+                                                                                                        subtypeLabel
+                                                                                                    }
+                                                                                                </div>
+                                                                                            )}
+                                                                                        </div>
+
+                                                                                        {equip.notes ? (
+                                                                                            <p className="mt-1.5 rounded border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100">
+                                                                                                {
+                                                                                                    equip.notes
+                                                                                                }
+                                                                                            </p>
+                                                                                        ) : null}
+
+                                                                                        {hasAnyModules &&
+                                                                                            modules.length >
+                                                                                                0 && (
+                                                                                                <div
+                                                                                                    className={
+                                                                                                        gridClass
+                                                                                                    }
+                                                                                                >
+                                                                                                    {modules.map(
+                                                                                                        (
+                                                                                                            module,
+                                                                                                            index,
+                                                                                                        ) => {
+                                                                                                            const isLast =
+                                                                                                                index ===
+                                                                                                                modules.length -
+                                                                                                                    1;
+                                                                                                            const shouldSpan =
+                                                                                                                modules.length >
+                                                                                                                    1 &&
+                                                                                                                modules.length %
+                                                                                                                    2 ===
+                                                                                                                    1 &&
+                                                                                                                isLast;
+
+                                                                                                            const sectionClass =
+                                                                                                                "rounded-lg border border-stone-300 bg-[#faf5ea]/75 px-3 py-2.5 sm:px-4 sm:py-3 dark:border-zinc-800/80 dark:bg-zinc-900/40" +
+                                                                                                                (shouldSpan
+                                                                                                                    ? " md:col-span-2"
+                                                                                                                    : "");
+
+                                                                                                            return (
+                                                                                                                <section
+                                                                                                                    key={
+                                                                                                                        module.key
+                                                                                                                    }
+                                                                                                                    className={
+                                                                                                                        sectionClass
+                                                                                                                    }
+                                                                                                                >
+                                                                                                                    {
+                                                                                                                        module.content
+                                                                                                                    }
+                                                                                                                </section>
+                                                                                                            );
+                                                                                                        },
+                                                                                                    )}
+                                                                                                </div>
+                                                                                            )}
+                                                                                    </>
+                                                                                )}
+                                                                            </div>
+                                                                        </li>
+                                                                    );
+                                                                },
+                                                            )}
                                                         </ul>
                                                     </div>
                                                 )}
@@ -3916,11 +4977,212 @@ export function GlobalSearchPanel({
                         </>
                     )}
 
+                    {/* CONSUMABLES & LOOT */}
+                    {activeTab === "items" && (
+                        <>
+                            {itemsCount === 0 ? (
+                                <p className="text-stone-600 dark:text-zinc-400">
+                                    No consumables or loot items match your search.
+                                </p>
+                            ) : (
+                                <ul className="space-y-2">
+                                    {visibleItems.map((record) => {
+                                        if (record.kind === "consumable") {
+                                            const { item } = record;
+                                            return (
+                                                <li
+                                                    key={record.key}
+                                                    className="rounded-md border border-stone-300 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-950/60"
+                                                >
+                                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className="text-sm font-semibold text-stone-950 dark:text-zinc-50">
+                                                                {item.name}
+                                                            </span>
+                                                            <span className="rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-sky-900 dark:border-sky-700/70 dark:bg-sky-950/60 dark:text-sky-200">
+                                                                Consumable • {item.category}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            {item.shopPurchasable &&
+                                                            item.price != null ? (
+                                                                <span className="font-mono text-xs font-semibold text-stone-700 dark:text-zinc-300">
+                                                                    {item.price.toLocaleString()} gil
+                                                                </span>
+                                                            ) : (
+                                                                <span className="rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[0.65rem] font-semibold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                                                    Reward / Special Only
+                                                                </span>
+                                                            )}
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    jumpToCodexItem(
+                                                                        "consumable",
+                                                                        item.name,
+                                                                    )
+                                                                }
+                                                                className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-semibold text-indigo-900 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/70"
+                                                            >
+                                                                Open Codex
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <p className="mt-1 text-xs font-medium text-stone-900 dark:text-zinc-100">
+                                                        {item.effect}
+                                                    </p>
+                                                    {item.cures.length > 0 ? (
+                                                        <p className="mt-1 text-[0.72rem] text-emerald-800 dark:text-emerald-300">
+                                                            <span className="font-semibold">
+                                                                Cures:{" "}
+                                                            </span>
+                                                            {item.cures.join(", ")}
+                                                        </p>
+                                                    ) : null}
+                                                    <p className="mt-1 text-xs italic text-stone-600 dark:text-zinc-400">
+                                                        {item.description}
+                                                    </p>
+                                                    <p className="mt-1 text-[0.72rem] text-stone-700 dark:text-zinc-300">
+                                                        <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                                                            Acquisition:{" "}
+                                                        </span>
+                                                        {item.acquisition}
+                                                    </p>
+                                                </li>
+                                            );
+                                        }
+
+                                        const { entry } = record;
+                                        return (
+                                            <li
+                                                key={record.key}
+                                                className="rounded-md border border-stone-300 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-950/60"
+                                            >
+                                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="text-sm font-semibold text-stone-950 dark:text-zinc-50">
+                                                            {entry.name}
+                                                        </span>
+                                                        <span className="rounded-full border border-stone-300 bg-stone-50 px-2 py-0.5 text-[0.65rem] font-semibold text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                                                            Loot • {entry.category}
+                                                        </span>
+                                                        {entry.rank ? (
+                                                            <span className="rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                                                Rank {entry.rank}
+                                                            </span>
+                                                        ) : null}
+                                                        {entry.missable ? (
+                                                            <span className="rounded-full border border-rose-400 bg-rose-50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200">
+                                                                Missable
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        {entry.bazaarRecipeIds
+                                                            .length > 0 ? (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    jumpToBazaarForLoot(
+                                                                        entry.name,
+                                                                    )
+                                                                }
+                                                                className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-amber-300 bg-amber-50 px-2.5 py-1 text-[0.7rem] font-semibold text-amber-900 transition-colors hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/70"
+                                                            >
+                                                                {
+                                                                    entry
+                                                                        .bazaarRecipeIds
+                                                                        .length
+                                                                }{" "}
+                                                                Bazaar
+                                                            </button>
+                                                        ) : null}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                jumpToCodexItem(
+                                                                    "loot",
+                                                                    entry.name,
+                                                                )
+                                                            }
+                                                            className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-semibold text-indigo-900 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/70"
+                                                        >
+                                                            Open Codex
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <p className="mt-1 text-xs leading-relaxed text-stone-700 dark:text-zinc-300">
+                                                    {entry.sourceNotes}
+                                                </p>
+                                                {entry.missionRewards.length >
+                                                0 ? (
+                                                    <p className="mt-1 text-[0.72rem] text-stone-700 dark:text-zinc-300">
+                                                        <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                                                            Mission rewards:{" "}
+                                                        </span>
+                                                        {entry.missionRewards
+                                                            .slice(0, 6)
+                                                            .map(
+                                                                (r) =>
+                                                                    `${r.missionId} — ${r.missionName}`,
+                                                            )
+                                                            .join(", ")}
+                                                        {entry.missionRewards
+                                                            .length > 6
+                                                            ? ` +${entry.missionRewards.length - 6} more`
+                                                            : ""}
+                                                    </p>
+                                                ) : null}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </>
+                    )}
+
                     {/* RETRO ACHIEVEMENTS */}
                     {activeTab === "retros" && (
                         <>
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-stone-200 bg-[#faf5ea]/80 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <span className="text-stone-700 dark:text-zinc-300">
+                                    {revealFinaleSpoilers
+                                        ? "Finale boss names in challenge descriptions are visible."
+                                        : "Finale boss names are masked while keeping Missable badges and mechanics visible."}
+                                </span>
+                                <button
+                                    type="button"
+                                    aria-pressed={revealFinaleSpoilers}
+                                    disabled={finaleCleared}
+                                    onClick={() =>
+                                        setFinaleSpoilersPref(
+                                            (current) => !current,
+                                        )
+                                    }
+                                    className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-md border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-900 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-default disabled:opacity-80 dark:border-indigo-700/80 dark:bg-indigo-950/50 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
+                                >
+                                    {revealFinaleSpoilers ? (
+                                        <Eye
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    ) : (
+                                        <EyeOff
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0"
+                                        />
+                                    )}
+                                    <span>
+                                        {finaleCleared
+                                            ? "Finale boss names shown (EX-02 complete)"
+                                            : revealFinaleSpoilers
+                                              ? "Hide finale boss names"
+                                              : "Reveal finale boss names (Spoiler)"}
+                                    </span>
+                                </button>
+                            </div>
                             {retrosCount === 0 ? (
-                                <p className="text-zinc-500">
+                                <p className="text-stone-600 dark:text-zinc-400">
                                     No RetroAchievements match your search.
                                 </p>
                             ) : (
@@ -3938,15 +5200,21 @@ export function GlobalSearchPanel({
                                                     ach as GlobalRetroAchievement,
                                                 ),
                                             );
+                                        const retroPanelId = `global-retro-${ach.id}`;
 
                                         return (
                                             <li
                                                 key={key}
-                                                className="border border-zinc-800/80 rounded-md bg-zinc-950/60"
+                                                className="rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
                                             >
                                                 <div className="flex items-stretch">
                                                     <button
                                                         type="button"
+                                                        aria-controls={
+                                                            isOpen
+                                                                ? retroPanelId
+                                                                : undefined
+                                                        }
                                                         aria-expanded={isOpen}
                                                         onClick={() =>
                                                             setOpenRetros(
@@ -3957,24 +5225,33 @@ export function GlobalSearchPanel({
                                                                 }),
                                                             )
                                                         }
-                                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-300"
+                                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300"
                                                     >
                                                     <div className="flex flex-col gap-0.5 items-start">
-                                                        <span className="font-semibold text-zinc-50">
+                                                        <span className="font-semibold text-stone-950 dark:text-zinc-50">
                                                             {ach.name}
                                                         {ach.category && (
-                                                            <span className="text-[0.65rem] text-zinc-400">
+                                                            <span className="text-[0.65rem] text-stone-600 dark:text-zinc-400">
                                                                 {" ("}{ach.category}{")"}
                                                             </span>
                                                         )}
                                                         </span>
-                                                        {ach.missable && (
-                                                            <span className="inline-flex items-center rounded-full border border-rose-400/70 bg-rose-500/10 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-rose-300">
-                                                                Missable
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            {ach.missable && (
+                                                                <span className="inline-flex items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.6rem] font-semibold uppercase text-rose-800 dark:border-rose-400/70 dark:bg-rose-500/10 dark:text-rose-300">
+                                                                    Missable
+                                                                </span>
+                                                            )}
+                                                            <span className="text-[0.72rem] text-stone-700 dark:text-zinc-300">
+                                                                {maskFinaleBossNames(
+                                                                    ach.id,
+                                                                    ach.description,
+                                                                    revealFinaleSpoilers,
+                                                                )}
                                                             </span>
-                                                        )}
+                                                        </div>
                                                     </div>
-                                                        <span className="flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+                                                        <span className="flex shrink-0 items-center gap-1 text-xs text-stone-600 dark:text-zinc-400">
                                                             <span className="hidden sm:inline">
                                                                 {isOpen
                                                                     ? "Hide details"
@@ -3984,11 +5261,11 @@ export function GlobalSearchPanel({
                                                         </span>
                                                     </button>
                                                     {retroTrackingEnabled ? (
-                                                        <label className="flex min-w-11 cursor-pointer items-center justify-center border-l border-zinc-800 px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-300">
+                                                        <label className="flex min-w-11 cursor-pointer items-center justify-center border-l border-stone-200 px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-700 dark:border-zinc-800 dark:focus-within:ring-emerald-300">
                                                             <input
                                                                 type="checkbox"
                                                                 aria-label={`Mark RetroAchievement ${ach.name} complete`}
-                                                                className="h-5 w-5 rounded border-zinc-500 text-emerald-500 focus:ring-emerald-500/70"
+                                                                className="h-5 w-5 rounded border-stone-400 text-emerald-600 focus:ring-emerald-500/70 dark:border-zinc-500 dark:text-emerald-500"
                                                                 checked={isChecked}
                                                                 onChange={(event) =>
                                                                     setCheck(
@@ -4003,12 +5280,19 @@ export function GlobalSearchPanel({
                                                 </div>
 
                                                 {isOpen && (
-                                                    <div className="px-2.5 pb-2 pt-0.5 space-y-1.5 border-t border-zinc-800/80">
-                                                        <p className="text-zinc-300 text-[0.75rem]">
-                                                            {ach.description}
+                                                    <div
+                                                        id={retroPanelId}
+                                                        className="space-y-1.5 border-t border-stone-200 px-2.5 pb-2 pt-1.5 dark:border-zinc-800/80"
+                                                    >
+                                                        <p className="text-[0.75rem] text-stone-700 dark:text-zinc-300">
+                                                            {maskFinaleBossNames(
+                                                                ach.id,
+                                                                ach.description,
+                                                                revealFinaleSpoilers,
+                                                            )}
                                                         </p>
                                                         {ach.missable && (
-                                                            <div className="text-[0.7rem] text-rose-300">
+                                                            <div className="text-[0.7rem] text-rose-800 dark:text-rose-300">
                                                                 This RetroAchievement
                                                                 is missable.
                                                             </div>
@@ -4024,6 +5308,6 @@ export function GlobalSearchPanel({
                     )}
                 </div>
             </div>
-        </div>
+        </dialog>
     );
 }

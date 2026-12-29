@@ -4,22 +4,22 @@ type ProgressTone = "amber" | "cyan" | "violet";
 
 const toneClasses: Record<
     ProgressTone,
-    { fill: string; track: string; value: string }
+    { progress: string; value: string }
 > = {
     amber: {
-        fill: "bg-amber-500 dark:bg-amber-300",
-        track: "bg-amber-100 ring-amber-500/20 dark:bg-amber-950/70",
-        value: "text-amber-700 dark:text-amber-200",
+        progress:
+            "border-amber-700/45 bg-amber-100/90 text-amber-700 [&::-webkit-progress-bar]:bg-amber-100/90 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-amber-700 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-amber-700 dark:border-amber-400/45 dark:bg-amber-950/80 dark:text-amber-400 dark:[&::-webkit-progress-bar]:bg-amber-950/80 dark:[&::-webkit-progress-value]:bg-amber-400 dark:[&::-moz-progress-bar]:bg-amber-400",
+        value: "text-amber-900 dark:text-amber-200",
     },
     cyan: {
-        fill: "bg-cyan-500 dark:bg-cyan-300",
-        track: "bg-cyan-100 ring-cyan-500/20 dark:bg-cyan-950/70",
-        value: "text-cyan-700 dark:text-cyan-200",
+        progress:
+            "border-cyan-700/45 bg-cyan-100/90 text-cyan-700 [&::-webkit-progress-bar]:bg-cyan-100/90 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-cyan-700 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-cyan-700 dark:border-cyan-400/45 dark:bg-cyan-950/80 dark:text-cyan-400 dark:[&::-webkit-progress-bar]:bg-cyan-950/80 dark:[&::-webkit-progress-value]:bg-cyan-400 dark:[&::-moz-progress-bar]:bg-cyan-400",
+        value: "text-cyan-900 dark:text-cyan-200",
     },
     violet: {
-        fill: "bg-violet-500 dark:bg-violet-300",
-        track: "bg-violet-100 ring-violet-500/20 dark:bg-violet-950/70",
-        value: "text-violet-700 dark:text-violet-200",
+        progress:
+            "border-violet-700/45 bg-violet-100/90 text-violet-700 [&::-webkit-progress-bar]:bg-violet-100/90 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-violet-700 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-violet-700 dark:border-violet-400/45 dark:bg-violet-950/80 dark:text-violet-400 dark:[&::-webkit-progress-bar]:bg-violet-950/80 dark:[&::-webkit-progress-value]:bg-violet-400 dark:[&::-moz-progress-bar]:bg-violet-400",
+        value: "text-violet-900 dark:text-violet-200",
     },
 };
 
@@ -52,13 +52,13 @@ export function PanelProgress({
             className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5"
             data-progress-label={label}
         >
-            <div className="flex min-w-0 items-baseline gap-2 text-xs leading-none text-zinc-600 dark:text-zinc-300">
+            <div className="flex min-w-0 items-baseline gap-2 text-xs leading-none text-stone-700 dark:text-zinc-300">
                 <span className="shrink-0 font-medium">{label}</span>
-                <span className="shrink-0 font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+                <span className="shrink-0 font-semibold tabular-nums text-stone-950 dark:text-zinc-50">
                     {safeCompleted}/{safeTotal}
                 </span>
                 {meta ? (
-                    <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
+                    <span className="min-w-0 truncate text-stone-600 dark:text-zinc-400">
                         <span aria-hidden="true">·</span> {meta}
                     </span>
                 ) : null}
@@ -68,20 +68,15 @@ export function PanelProgress({
             >
                 {percentageLabel}
             </span>
-            <div
-                role="progressbar"
+            <progress
+                value={safeCompleted}
+                max={Math.max(safeTotal, 1)}
                 aria-label={`${label} completion`}
-                aria-valuemin={0}
-                aria-valuemax={Math.max(safeTotal, 1)}
-                aria-valuenow={safeCompleted}
                 aria-valuetext={`${safeCompleted} of ${safeTotal}, ${percentageLabel}`}
-                className={`col-span-2 h-1.5 overflow-hidden rounded-full ring-1 ring-inset ${classes.track}`}
+                className={`ffta2-progress col-span-2 block h-2 w-full appearance-none overflow-hidden rounded-full border [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-300 motion-reduce:[&::-webkit-progress-value]:transition-none ${classes.progress}`}
             >
-                <div
-                    className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${classes.fill}`}
-                    style={{ width: `${percentage}%` }}
-                />
-            </div>
+                {percentageLabel}
+            </progress>
         </div>
     );
 }

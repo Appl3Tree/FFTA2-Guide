@@ -936,7 +936,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Parivir": {
-        "prerequisites": "Complete Quest B4-08 (The Eastwatch), master 3 Soldier A-abilities",
+        "prerequisites": "Complete Quest B4-08 (The Eastwatch), master 3 Fighter A-abilities",
         "abilities": {
             "wind-slash": {
                 "type": "Action",
@@ -1168,7 +1168,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Green Mage": {
-        "prerequisites": null,
+        "prerequisites": "Complete Quest C3-14 (Green Dominion), master 1 White Mage A-ability",
         "abilities": {
             "protect": {
                 "type": "Action",
@@ -2040,7 +2040,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Master Monk": {
-        "prerequisites": "Complete Quest C4-13 (Banbanga!), master 2 Warrior and White Monk A-abilities",
+        "prerequisites": "Complete Quest C4-13 (Banbanga!), master 2 White Monk A-abilities",
         "abilities": {
             "dark-fist": {
                 "type": "Action",
@@ -2881,7 +2881,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Scholar": {
-        "prerequisites": "Complete Quest C4-09 (Treasued Tomes), master 1 Sage and 1 Time Mage A-ability",
+        "prerequisites": "Complete Quest C4-09 (Treasured Tomes), master 1 Sage and 1 Time Mage A-ability",
         "abilities": {
             "study": {
                 "type": "Action",
@@ -3310,7 +3310,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Chocobo Knight": {
-        "prerequisites": "Complete Quest C4-05 (Popocho's Chocobos), master 2 Animist A-abilities NOTE: With this job, you don't actually learn any abilities. The abilities you have at your disposal are based on the color chocobo you are current riding.",
+        "prerequisites": "Complete Quest C4-05 (Popocho's Chocobos), master 2 Animist A-abilities NOTE: With this job, you don't actually learn any abilities. The abilities you have at your disposal are based on the color chocobo you are currently riding.",
         "abilities": {}
     },
     "Flintlock": {
@@ -3937,7 +3937,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Geomancer": {
-        "prerequisites": "Complete Quest B5-08 (Geomancer's Way - Mist), master 1 Hunter A-ability",
+        "prerequisites": "Complete the 4-quest Geomancer's Way chain (Sun C5-02 → Rain C5-01 → Snow B5-04 → Mist B5-08), master 1 Hunter A-ability",
         "abilities": {
             "venom-squall": {
                 "type": "Action",

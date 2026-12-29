@@ -1,6 +1,6 @@
 import React from "react";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
-import { useProgress } from "../ProgressContext";
+import { useCheckedProgress } from "../ProgressContext";
 import { Panel } from "../ui/Panel";
 import { PanelProgress } from "../ui/PanelProgress";
 import { MissionTabs } from "./MissionTabs";
@@ -14,24 +14,32 @@ const OTHER_MISSIONS = ALL_MISSIONS.filter(
 );
 
 export function MissionsPanel() {
-    const { checked } = useProgress();
+    const { checked } = useCheckedProgress();
     const { isChecklistEnabled, isScopeEnabled } = useChecklistPreferences();
     const trackingEnabled = isChecklistEnabled("missions");
-    const trackedQuestReportMissions = isScopeEnabled(
-        "missions",
-        "quest-report",
-    )
-        ? QUEST_REPORT_MISSIONS
-        : [];
-    const trackedOtherMissions = isScopeEnabled("missions", "other-missions")
-        ? OTHER_MISSIONS
-        : [];
-    const completedQuestReportMissions = trackedQuestReportMissions.filter(
-        (mission) => checked[`mission:${mission.id}`],
-    ).length;
-    const completedOtherMissions = trackedOtherMissions.filter(
-        (mission) => checked[`mission:${mission.id}`],
-    ).length;
+    const questReportEnabled = isScopeEnabled("missions", "quest-report");
+    const otherMissionsEnabled = isScopeEnabled("missions", "other-missions");
+
+    const {
+        trackedQuestReportMissions,
+        trackedOtherMissions,
+        completedQuestReportMissions,
+        completedOtherMissions,
+    } = React.useMemo(() => {
+        const questReport = questReportEnabled ? QUEST_REPORT_MISSIONS : [];
+        const other = otherMissionsEnabled ? OTHER_MISSIONS : [];
+        return {
+            trackedQuestReportMissions: questReport,
+            trackedOtherMissions: other,
+            completedQuestReportMissions: questReport.filter(
+                (mission) => checked[`mission:${mission.id}`],
+            ).length,
+            completedOtherMissions: other.filter(
+                (mission) => checked[`mission:${mission.id}`],
+            ).length,
+        };
+    }, [checked, otherMissionsEnabled, questReportEnabled]);
+
     const hasTrackedMissions =
         trackedQuestReportMissions.length > 0 || trackedOtherMissions.length > 0;
 

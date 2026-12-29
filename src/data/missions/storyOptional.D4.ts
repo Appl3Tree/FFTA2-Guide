@@ -85,7 +85,7 @@ export const OPTIONAL_MISSIONS_D4: Mission[] = [
         id: "D4-08",
         arc: "D4",
         name: "Beneath the Sands",
-        description: "Need someone to head over to Kithili Sands and look for my treasure. Buried it out there a chocobo's age ago, and now I can't remember where it's at. Went looking for it myself, but didn't have any luck. Maybe you'll do better. -Ricard, Former treasure hunter",
+        description: "Need someone to head over to Kthili Sands and look for my treasure. Buried it out there a chocobo's age ago, and now I can't remember where it's at. Went looking for it myself, but didn't have any luck. Maybe you'll do better. -Ricard, Former treasure hunter",
         rank: 40,
         region: "Kthili Sands",
         fee: 500,

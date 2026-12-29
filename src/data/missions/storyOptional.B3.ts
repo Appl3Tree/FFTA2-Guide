@@ -153,7 +153,7 @@ export const OPTIONAL_MISSIONS_B3: Mission[] = [
         id: "B3-08",
         arc: "B3",
         name: "Unfamiliar Folk",
-        description: "I saw some unfamiliar folk in the Ruins of Delgantua. It's just a feeling, but I don't think they're from around here. I don't think they're even from Jylland! They looked like they were planning something. ...Maybe someone aught inquire further? -Perna, Professor of Archaeology",
+        description: "I saw some unfamiliar folk in the Ruins of Delgantua. It's just a feeling, but I don't think they're from around here. I don't think they're even from Jylland! They looked like they were planning something. ...Maybe someone ought to inquire further? -Perna, Professor of Archaeology",
         rank: 24,
         region: "The Ruins of Delgantua",
         fee: 400,

@@ -205,7 +205,7 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
         objective: "Defeat the Duelhorn leaders in Camoa, Graszton, and Moorabella!",
         law: "Multi-battle laws: Harming the Opposite Sex in Camoa; Actions by Viera in Moorabella; Targeting Self in Graszton.",
     enemies: [
-        { name: "Night Dancer", job: "Trickster", quantity: 1, notes: "Camoa mark. Female Bangaa Trickster with dangerous long-range card attacks." },
+        { name: "Night Dancer", job: "Trickster", race: "Bangaa", quantity: 1, notes: "Camoa mark. Cross-dressing male Bangaa Trickster (counts as male under Camoa's Harming the Opposite Sex law) with dangerous long-range card attacks." },
         { name: "Randomized Name", job: "Cannoneer", quantity: 1, notes: "Camoa support; long-range threat and early priority." },
         { name: "Randomized Name", job: "Bishop", quantity: 1, notes: "Camoa support." },
         { name: "Randomized Name", job: "Master Monk", quantity: 1, notes: "Camoa support; remove early if not rushing the mark." },
@@ -224,7 +224,11 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
         { name: "Randomized Name", job: "Spellblade", quantity: 1, notes: "Moorabella support attacker." },
         { name: "Randomized Name", job: "White Mage", quantity: 1, notes: "Moorabella healer." },
     ],
-        strategy: [           "In Moorabella, avoid Viera actions, clear Sniper/Assassin/Elementalist pressure, and do not group around Alys when she starts summoning.",        ],
+        strategy: [
+            "Camoa: Night Dancer is a cross-dressing male Bangaa, so use male units (not Viera, Gria, or Adelle) to obey Harming the Opposite Sex while rushing him.",
+            "Graszton: avoid self-targeting actions and burst down the mage support before rushing Duke Snakeheart.",
+            "Moorabella: avoid Viera actions, clear Sniper/Assassin/Elementalist pressure, and do not group around Alys when she starts summoning.",
+        ],
         rewards: {
             gil: 4920,
             cp: 96,
@@ -450,9 +454,9 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
         id: "B5-16",
         arc: "B5",
         name: "One Last Memory",
-        description: "Maquis cared for me when I was ill. I owe him a debt of kindness that can never be repayed. So when he left with a grim look on his face muttering something about a snake, a great fear took me. I feel I may never see him again. Someone, please, see that he's all right. Cyda",
+        description: "Maquis cared for me when I was ill. I owe him a debt of kindness that can never be repaid. So when he left with a grim look on his face muttering something about a snake, a great fear took me. I feel I may never see him again. Someone, please, see that he's all right. Cyda",
         rank: 60,
-        region: "The Galleria Deep",
+        region: "The Galerria Deep",
         fee: 500,
         days: 20,
         questType: "Defeat Mark",

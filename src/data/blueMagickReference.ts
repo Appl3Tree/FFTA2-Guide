@@ -9,8 +9,9 @@ export interface BlueMagickReference {
 }
 
 export const BLUE_MAGICK_GUIDANCE = [
-    "Equip the Learn passive, mastered from the Light Saber, before the monster uses the ability on that unit.",
-    "The learner must be affected by the ability and remain eligible to learn it when the action resolves.",
+    "Any Hume job with the Learn passive (mastered from the Light Saber) equipped can learn Blue Magick — you do not need to be in the Blue Mage job.",
+    "The learner must be affected by the ability (not immune or evading) and remain eligible (alive or revived via Reraise) when the action resolves.",
+    "None of the 20 Blue Magick spells are permanently missable: every monster source appears in repeatable random encounters or quests.",
 ] as const;
 
 export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>> = {
@@ -27,7 +28,7 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
             "Malboro",
             "Malboro King"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to all of its status ailments (remove Ribbon, Barette, Orb of Minwu, or Immunity) so at least one debuff lands and triggers Learn."
     },
     "eerie-sound-wave": {
         "sources": [
@@ -39,6 +40,7 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
     "dragon-force": {
         "sources": [
             "Fire Drake",
+            "Ice Drake",
             "Nidhogg"
         ],
         "note": "Use a Beastmaster to make the monster target the learner; enemies do not normally cast this beneficial ability on your clan."
@@ -47,6 +49,7 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
         "sources": [
             "Fire Drake",
             "Nagaraja",
+            "Nidhogg",
             "Thunder Drake",
             "Zahak"
         ],
@@ -56,12 +59,13 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
         "sources": [
             "Sprite"
         ],
-        "note": "Use a Beastmaster to make the monster target the learner; enemies do not normally cast this beneficial ability on your clan."
+        "note": "Use a Beastmaster to control Sprite and target the learner. Sprite needs 20 MP to cast White Wind — wait turns, feed it an Ether, or use Magick Ballad if needed."
     },
     "mighty-guard": {
         "sources": [
             "Fire Drake",
             "Nagaraja",
+            "Thunder Drake",
             "Zahak"
         ],
         "note": "Use a Beastmaster to make the monster target the learner; enemies do not normally cast this beneficial ability on your clan."
@@ -71,7 +75,7 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
             "Lamia",
             "Lilith"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to Sleep (remove Ribbon, Sleep-blocking gear, or Immunity) so the status connects and triggers Learn."
     },
     "quake": {
         "sources": [
@@ -86,14 +90,14 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
             "Werewolf",
             "Zaghnal"
         ],
-        "note": null
+        "note": "The learner must have at least one active positive buff (such as Haste, Protect, or Shell) to be affected by Roar and learn it."
     },
     "sandstorm": {
         "sources": [
             "Antlion",
             "Pit Beast"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to Blind (remove Ribbon, Barette, Cachusha, Orb of Minwu, or Immunity) so the debuff connects and triggers Learn."
     },
     "screech": {
         "sources": [
@@ -101,19 +105,19 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
             "Wolf",
             "Worgen"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to the status effect (remove debuff-blocking gear or Immunity) so the ability connects and triggers Learn."
     },
     "self-destruct": {
         "sources": [
             "Bomb"
         ],
-        "note": null
+        "note": "Beastmaster cannot force Self-Destruct. Reduce a red Bomb (not Grenade) to HP-Critical and stand adjacent so it casts Self-Destruct naturally; the learner must survive or have Reraise."
     },
     "unction": {
         "sources": [
             "Red Marshmallow"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to Toad (remove Ribbon, Orb of Minwu, or Immunity) so the status connects and triggers Learn."
     },
     "war-dance": {
         "sources": [
@@ -126,13 +130,13 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
         "sources": [
             "Sprite"
         ],
-        "note": "Use a Beastmaster to make the monster target the learner; enemies do not normally cast this beneficial ability on your clan."
+        "note": "Use a Beastmaster to control Sprite and target the learner. Sprite needs 32 MP to cast Angel Whisper — wait turns, feed it an Ether, or use Magick Ballad if needed."
     },
     "cornered": {
         "sources": [
             "Great Tortoise"
         ],
-        "note": "Give the learner Reraise first so the KO effect can resolve without ending their participation in the battle."
+        "note": "Reduce Great Tortoise to single-digit HP (1–9 HP) so it casts Limit Glove (Cornered). Give the learner Reraise first so the lethal hit resolves and triggers Learn."
     },
     "matra-magic": {
         "sources": [
@@ -145,14 +149,14 @@ export const BLUE_MAGICK_REFERENCE: Readonly<Record<string, BlueMagickReference>
             "Ahriman",
             "Plague"
         ],
-        "note": "Give the learner Reraise first so the KO effect can resolve without ending their participation in the battle."
+        "note": "Beastmaster cannot force Roulette; Ahriman or Plague must cast it naturally. Give the learner Reraise (such as Angel Ring) and equip no KO-immunity gear so the KO resolves and triggers Learn."
     },
     "doom": {
         "sources": [
             "Deathscythe",
             "Oversoul"
         ],
-        "note": null
+        "note": "The learner must not be immune or resistant to Doom (remove Ribbon or Immunity) so the status connects and triggers Learn."
     }
 };
 

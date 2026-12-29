@@ -2,46 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
-  height: 100%;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-[#f4efe5] text-stone-900 antialiased transition-colors duration-150;
+  }
+
+  .dark body {
+    @apply bg-[#0d1018] text-zinc-100;
+  }
+
+  html.ffta2-no-anchor {
+    overflow-anchor: none;
+  }
+
+  body.ffta2-modal-open {
+    overflow: hidden;
+  }
 }
 
-body {
-  min-width: 320px;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+@layer components {
+  .ffta2-progress {
+    @apply block h-2 w-full appearance-none overflow-hidden rounded-full bg-stone-300/90 ring-1 ring-inset ring-stone-500/40 dark:bg-zinc-900 dark:ring-zinc-600/60;
+  }
 
-:focus-visible {
-  outline: 2px solid rgb(125 211 252);
-  outline-offset: 2px;
-}
+  .ffta2-progress::-webkit-progress-bar {
+    @apply rounded-full bg-stone-300/90 dark:bg-zinc-900;
+  }
 
-input:not([type]),
-input[type="text"],
-input[type="search"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-select,
-textarea {
-  font-size: 16px !important;
-}
+  .ffta2-progress::-webkit-progress-value {
+    @apply rounded-full bg-current transition-all duration-300;
+  }
 
-button,
-input,
-select,
-textarea {
-  touch-action: manipulation;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .ffta2-progress::-moz-progress-bar {
+    @apply rounded-full bg-current transition-all duration-300;
   }
 }

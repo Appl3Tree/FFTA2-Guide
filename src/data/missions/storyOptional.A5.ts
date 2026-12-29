@@ -63,11 +63,12 @@ export const OPTIONAL_MISSIONS_A5: Mission[] = [
         objective: "Defeat Green King Verre!",
         law: "Forbidden: Restoring HP – Actions that restore HP are forbidden.",
     enemies: [
-        { name: "Green King Verre", job: "Green Mage", quantity: 1, notes: "Level 66 Viera. Has Ribbon (blocks all debuffs), Sprint Shoes, Mirror Mail (reflects magick). Uses Tranq, Last Breath, Nightmare, Ague. Has Blink Counter with a Hammer. Cannot be debuffed or hit with magick." },
+        { name: "Green King Verre", job: "Green Mage", quantity: 1, notes: "Level 66 Viera. Has Ribbon (blocks all debuffs), Sprint Shoes, and Mirror Mail (Auto-Reflect). Uses Tranq, Last Breath, Nightmare, and Ague, with Blink Counter on a Hammer. Standard targeted magick reflects unless bypassed." },
     ],
         strategy: [
-            "Mirror Mail reflects magick, so avoid offensive spells and lean on melee or long-range physical attackers.",
-            "Ribbon prevents debuffs, and Tranq improves the accuracy of Last Breath and Nightmare.",        ],
+            "Mirror Mail grants Auto-Reflect against standard targeted spells, but Pierce, Illusionist spells, Dispel, or breaking it with Rend Armor all bypass Reflect alongside melee and ranged physical attacks.",
+            "Ribbon prevents debuffs, and Tranq improves the accuracy of Last Breath and Nightmare; bring KO/status protection and remember HP restoration is forbidden.",
+        ],
         rewards: {
             gil: 13090,
             cp: 99,
@@ -116,7 +117,7 @@ export const OPTIONAL_MISSIONS_A5: Mission[] = [
         name: "Black King of Cinquleur",
         description: "We of Cinquleur seek battle with the strongest of warriors, kupo! Defeat me if you can, kupo, and you shall be rewarded! Black King Nware of Cinquleur",
         rank: 77,
-        region: "The Galleria Deep",
+        region: "The Galerria Deep",
         fee: 500,
         days: 20,
         questType: "Defeat Mark",
@@ -133,10 +134,12 @@ export const OPTIONAL_MISSIONS_A5: Mission[] = [
         objective: "Defeat Black King Nware!",
         law: "Forbidden: Debuffs – Debuffs are forbidden.",
     enemies: [
-        { name: "Black King Nware", job: "Black Mage", quantity: 1, notes: "Moogle. Absorbs Fire, Ice, and Lightning — magick is useless. Uses Firaga, Thundaga, Blizzaga, Toadsong. Has Reflex. Use physical/melee or ranged weapons only. Cure Toad debuff with Esuna." },
+        { name: "Black King Nware", job: "Black Mage", quantity: 1, notes: "Level 77 Moogle Black Mage. Absorbs Fire, Ice, and Lightning — Water, Wind, Holy, Dark, and non-elemental spells still deal full damage. Uses Firaga, Thundaga, Blizzaga, and Toadsong, and carries Reflex against basic physical attacks." },
     ],
         strategy: [
-            "Avoid fire, ice, and lightning magick because Nware absorbs those elements and can heal from them.",       ],
+            "Black King Nware absorbs Fire, Ice, and Lightning, but Water, Wind, Holy, Dark, and non-elemental magick (such as Flare, Gigaflare, Scathe, or Ultima) still work cleanly and bypass Reflex.",
+            "Inflicting debuffs is forbidden by the law; keep Esuna or Remedy ready to cure Toadsong.",
+        ],
         rewards: {
             gil: 9820,
             cp: 99,

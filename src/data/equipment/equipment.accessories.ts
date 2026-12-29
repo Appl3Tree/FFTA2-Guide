@@ -5,7 +5,7 @@ export const ACCESSORY_EQUIPMENT: Record<EquipmentId, EquipmentMeta> = {
         id: "angelRing",
         name: "Angel Ring",
         category: "Accessory",
-        bazaar_category: "Mystic Arms",
+        bazaar_category: "Mystic Arms A",
         price: 6200,
         accessoryType: "Accessory",
         atk: 0,

@@ -5,6 +5,7 @@ import {
     CheckCircle2,
     Cloud,
     Coffee,
+    Database,
     GitMerge,
     Github,
     HardDrive,
@@ -15,10 +16,12 @@ import {
     Maximize2,
     Minimize2,
     Package,
+    RefreshCw,
     ScrollText,
     Search,
     Settings,
     Shield,
+    Skull,
     Sparkles,
     Trophy,
 } from "lucide-react";
@@ -30,6 +33,8 @@ import {
     type SyncConflictChoice,
 } from "./components/ProgressContext";
 import { ChecklistPreferencesProvider } from "./components/ChecklistPreferencesContext";
+import { ThemeToggle } from "./components/ui/ThemeToggle";
+import { MAX_CHECKED_KEYS } from "./lib/progressSync";
 
 const BeforeYouStartPanel = React.lazy(() =>
     import("./components/meta/BeforeYouStartPanel").then((module) => ({
@@ -44,6 +49,11 @@ const FaqPanel = React.lazy(() =>
 const ClanTrialsPanel = React.lazy(() =>
     import("./components/meta/ClanTrialsPanel").then((module) => ({
         default: module.ClanTrialsPanel,
+    })),
+);
+const BestiaryReferencePanel = React.lazy(() =>
+    import("./components/meta/BestiaryReferencePanel").then((module) => ({
+        default: module.BestiaryReferencePanel,
     })),
 );
 const RetroAchievementsPanels = React.lazy(() =>
@@ -81,14 +91,20 @@ const ChecklistSettingsDialog = React.lazy(() =>
         default: module.ChecklistSettingsDialog,
     })),
 );
+const BackupDialog = React.lazy(() =>
+    import("./components/settings/BackupDialog").then((module) => ({
+        default: module.BackupDialog,
+    })),
+);
 
 type AppView =
     | "guide"
+    | "missions"
+    | "codex"
     | "clan"
-    | "challenges"
     | "collection"
     | "abilities"
-    | "missions";
+    | "challenges";
 
 const APP_VIEWS: Array<{
     id: AppView;
@@ -101,48 +117,103 @@ const APP_VIEWS: Array<{
         id: "guide",
         label: "Start Here",
         title: "Plan your playthrough",
-        description: "Core systems, early decisions, and practical answers for a new or returning run.",
+        description:
+            "Core systems, early decisions, Auctions, Brightmoon Tor, and practical answers for a new or returning run.",
         icon: BookOpen,
+    },
+    {
+        id: "missions",
+        label: "Missions",
+        title: "Mission planning",
+        description:
+            "Follow all 300 Quest Report missions and 47 EX/ME events with inline enemy, reward, Bazaar, and job dossiers.",
+        icon: ScrollText,
+    },
+    {
+        id: "codex",
+        label: "Bestiary & Codex",
+        title: "Bestiary, Scions, Auctions & Brightmoon Tor",
+        description:
+            "Look up all 97 monsters and named bosses, all 13 Scions, 6 Auction House regions + 11 records, and the 3 Brightmoon Tor towers.",
+        icon: Skull,
     },
     {
         id: "clan",
         label: "Clan Trials",
         title: "Clan development",
-        description: "Plan Trial title clears, privilege upgrades, and talent tradeoffs.",
+        description:
+            "Plan Trial title clears, privilege upgrades, and non-stacking discount tradeoffs.",
         icon: Shield,
-    },
-    {
-        id: "challenges",
-        label: "Achievements",
-        title: "Challenge progress",
-        description: "Track global goals, mission challenges, and missable conditions.",
-        icon: Trophy,
     },
     {
         id: "collection",
         label: "Gear & Bazaar",
         title: "Collection and crafting",
-        description: "Connect Bazaar recipes to the equipment, stats, and abilities they unlock.",
+        description:
+            "Connect all 355 Bazaar recipes to the 404 equipment pieces, exact immunities, stats, and abilities they unlock.",
         icon: Package,
     },
     {
         id: "abilities",
         label: "Jobs & Abilities",
         title: "Jobs and ability mastery",
-        description: "Explore race job pools and maintain separate mastery lists for named recruits.",
+        description:
+            "Explore all 56 playable jobs, Blue Magick learning rules, and separate mastery lists for named recruits.",
         icon: Sparkles,
     },
     {
-        id: "missions",
-        label: "Missions",
-        title: "Mission planning",
-        description: "Find requirements, enemies, rewards, laws, and field strategy without losing your place.",
-        icon: ScrollText,
+        id: "challenges",
+        label: "Achievements",
+        title: "Challenge progress",
+        description:
+            "Track all 185 RetroAchievements, mission challenges, and missable conditions.",
+        icon: Trophy,
     },
 ];
 
 function isAppView(value: string): value is AppView {
     return APP_VIEWS.some((view) => view.id === value);
+}
+
+class GuideErrorBoundary extends React.Component<
+    { children: React.ReactNode; resetKey?: string },
+    { hasError: boolean }
+> {
+    state = { hasError: false };
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    componentDidUpdate(prevProps: { resetKey?: string }) {
+        if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+            this.setState({ hasError: false });
+        }
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div
+                    role="alert"
+                    className="rounded-xl border border-rose-300 bg-rose-50 p-6 text-center text-rose-950 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-100"
+                >
+                    <p className="text-base font-bold">Could not load this section</p>
+                    <p className="mt-1.5 text-sm">
+                        A guide module failed to load (this can happen after an update or while offline).
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                        Reload guide
+                    </button>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
 }
 
 function ViewReady({
@@ -170,15 +241,14 @@ export default function App() {
 }
 
 function AppInner() {
-    const { resolveSyncConflict, syncConflict } = useProgress();
+    const { resolveSyncConflict, signOut, syncConflict, syncError } =
+        useProgress();
     const [settingsOpen, setSettingsOpen] = React.useState(false);
+    const [backupOpen, setBackupOpen] = React.useState(false);
     const [globalSearchOpen, setGlobalSearchOpen] = React.useState(false);
     const globalSearchTriggerRef = React.useRef<HTMLButtonElement>(null);
     const navPointerScrollRef = React.useRef<number | null>(null);
-    const pendingViewScrollRef = React.useRef<{
-        previousOverflowAnchor: string;
-        y: number;
-    } | null>(null);
+    const pendingViewScrollRef = React.useRef<{ y: number } | null>(null);
     const [activeView, setActiveView] = React.useState<AppView>(() => {
         if (typeof window === "undefined") return "guide";
         const hashView = window.location.hash.replace(/^#/, "");
@@ -203,6 +273,36 @@ function AppInner() {
         };
     }, []);
 
+    React.useEffect(() => {
+        if (!syncConflict) return;
+        setGlobalSearchOpen(false);
+        setBackupOpen(false);
+        setSettingsOpen(false);
+    }, [syncConflict]);
+
+    React.useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.repeat || event.altKey || event.isComposing || event.defaultPrevented) {
+                return;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                if (
+                    !globalSearchOpen &&
+                    (settingsOpen ||
+                        backupOpen ||
+                        Boolean(syncConflict) ||
+                        Boolean(document.querySelector('[role="dialog"], dialog[open]')))
+                ) {
+                    return;
+                }
+                event.preventDefault();
+                setGlobalSearchOpen((current) => !current);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [backupOpen, globalSearchOpen, settingsOpen, syncConflict]);
+
     const completeViewTransition = React.useCallback(() => {
         const pending = pendingViewScrollRef.current;
         if (!pending) return;
@@ -221,30 +321,23 @@ function AppInner() {
         };
 
         restorePosition();
-        window.requestAnimationFrame(() => {
-            restorePosition();
-        });
+        window.requestAnimationFrame(() => restorePosition());
         window.setTimeout(restorePosition, 80);
         window.setTimeout(() => {
             if (pendingViewScrollRef.current !== pending) return;
             restorePosition();
-            document.documentElement.style.setProperty(
-                "overflow-anchor",
-                pending.previousOverflowAnchor,
-            );
+            document.documentElement.classList.remove("ffta2-no-anchor");
             pendingViewScrollRef.current = null;
         }, 220);
     }, []);
 
     const selectView = (view: AppView) => {
         if (view === activeView) return;
-        const root = document.documentElement;
         pendingViewScrollRef.current = {
-            previousOverflowAnchor: root.style.getPropertyValue("overflow-anchor"),
             y: navPointerScrollRef.current ?? window.scrollY,
         };
         navPointerScrollRef.current = null;
-        root.style.setProperty("overflow-anchor", "none");
+        document.documentElement.classList.add("ffta2-no-anchor");
         window.history.pushState(null, "", `#${view}`);
         React.startTransition(() => setActiveView(view));
     };
@@ -254,80 +347,93 @@ function AppInner() {
     const ActiveViewIcon = activeViewMeta.icon;
 
     const mainClassName = wideLayout
-        ? "w-full max-w-none px-2 sm:px-4 lg:px-6 py-6 sm:py-8"
+        ? "w-full max-w-none px-2 sm:px-4 lg:px-6 py-4 sm:py-6"
         : "w-full max-w-6xl px-2 sm:px-6 lg:px-8 py-4 sm:py-8";
 
     return (
-        <div className="flex min-h-screen flex-col items-center bg-zinc-950 text-zinc-50">
-            <main className={mainClassName}>
-                <div className="canvas-card">
-                    {/* Top banner */}
-                    <div className="relative overflow-hidden rounded-t-lg border border-zinc-800/80 bg-zinc-950/95 text-white shadow-sm ring-1 ring-white/10">
-                        <div className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,_#d946ef,_#ef4444,_#f97316,_#f59e0b,_#eab308,_#84cc16,_#10b981,_#0ea5e9,_#8b5cf6)]" />
-                        <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div>
-                                <h1 className="text-2xl sm:text-3xl font-bold mb-1">
+        <div className="flex min-h-screen flex-col items-center bg-[#f4efe5] text-stone-900 transition-colors dark:bg-[#0d1018] dark:text-zinc-100">
+            <a
+                href="#guide-main"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-indigo-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+            >
+                Skip to guide content
+            </a>
+
+            <main id="guide-main" className={mainClassName}>
+                <div className="rounded-xl border border-stone-300/90 bg-[#fffdf8] shadow-sm dark:border-zinc-800/90 dark:bg-[#141824] dark:shadow-2xl dark:shadow-black/30">
+                    {/* Top Rift Grimoire banner — NO overflow-hidden so tooltips never clip */}
+                    <header
+                        role="banner"
+                        className="relative rounded-t-xl border-b border-indigo-900/20 bg-gradient-to-br from-[#1f2647] via-[#2a2752] to-[#3f2648] text-white"
+                    >
+                        <div className="h-1.5 w-full rounded-t-xl bg-[linear-gradient(90deg,_#f59e0b,_#10b981,_#0ea5e9,_#8b5cf6,_#f59e0b)]" />
+                        <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-start lg:justify-between">
+                            <div className="min-w-0">
+                                <p className="text-xs font-semibold uppercase tracking-widest text-amber-200/90">
+                                    Grimoire of the Rift · Jylland 100% Companion
+                                </p>
+                                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                                     FFTA2 Progression &amp; Completion Guide
                                 </h1>
-                                <p className="max-w-3xl text-sm leading-relaxed text-zinc-300">
-                                    Track story missions, side quests, RetroAchievements, and
-                                    optimize your clan&apos;s builds as you work through{" "}
-                                    <span className="font-semibold">
-                                        Final Fantasy Tactics A2: Grimoire of the Rift
-                                    </span>
-                                    .
+                                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-indigo-100/90">
+                                    300 Quest Report missions · 47 EX/ME events · Bestiary &amp; Scions ·
+                                    Bazaar &amp; Gear · Jobs &amp; Blue Magick · Brightmoon Tor · 185 RetroAchievements
                                 </p>
                             </div>
-                            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+                            <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
                                 <AuthSyncControl />
-                                <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                                    <ThemeToggle />
+                                    <button
+                                        type="button"
+                                        onClick={() => setBackupOpen(true)}
+                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                        aria-haspopup="dialog"
+                                        aria-expanded={backupOpen}
+                                        aria-label="Open progress backup and restore"
+                                    >
+                                        <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span>Backup</span>
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => setSettingsOpen(true)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-100 shadow-sm transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={settingsOpen}
                                         aria-label="Open checklist settings"
-                                        title="Checklist settings"
                                     >
-                                        <Settings className="h-4 w-4" />
+                                        <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
                                         <span>Checklists</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setWideLayout((prev) => !prev)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-100 shadow-sm transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-pressed={wideLayout}
                                         aria-label={
                                             wideLayout
                                                 ? "Use default content width"
                                                 : "Use full window width"
                                         }
-                                        title={
-                                            wideLayout
-                                                ? "Use default content width"
-                                                : "Use full window width"
-                                        }
                                     >
                                         {wideLayout ? (
-                                            <Minimize2 className="h-4 w-4" />
+                                            <Minimize2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                                         ) : (
-                                            <Maximize2 className="h-4 w-4" />
+                                            <Maximize2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                                         )}
-                                        <span>
-                                            {wideLayout ? "Default width" : "Full width"}
-                                        </span>
+                                        <span>{wideLayout ? "Default width" : "Full width"}</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </header>
 
                     <nav
                         aria-label="Primary guide sections"
-                        className="sticky top-0 z-30 flex border-x border-b border-zinc-800 bg-zinc-950/95 shadow-lg shadow-black/20 backdrop-blur"
+                        className="sticky top-0 z-30 flex border-b border-stone-300 bg-[#faf5eb]/95 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-[#111521]/95 dark:shadow-black/30"
                     >
-                        <div className="grid min-w-0 flex-1 auto-cols-[minmax(6.5rem,1fr)] grid-flow-col overflow-x-auto lg:grid-flow-row lg:grid-cols-6">
+                        <div className="grid min-w-0 flex-1 auto-cols-[minmax(6.75rem,1fr)] grid-flow-col overflow-x-auto lg:grid-flow-row lg:grid-cols-7">
                             {APP_VIEWS.map((view) => {
                                 const Icon = view.icon;
                                 const selected = activeView === view.id;
@@ -341,14 +447,14 @@ function AppInner() {
                                             navPointerScrollRef.current = window.scrollY;
                                         }}
                                         onClick={() => selectView(view.id)}
-                                        className={`flex min-h-14 items-center justify-center gap-1 border-b-2 px-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 lg:gap-2 lg:px-3 lg:text-sm ${
+                                        className={`flex min-h-14 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 lg:px-2.5 lg:text-xs xl:text-sm dark:focus-visible:ring-amber-300 ${
                                             selected
-                                                ? "border-sky-400 bg-zinc-900 text-zinc-50"
-                                                : "border-transparent text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                                                ? "border-indigo-700 bg-white text-indigo-950 dark:border-amber-400 dark:bg-zinc-900 dark:text-zinc-50"
+                                                : "border-transparent text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-zinc-400 dark:hover:bg-zinc-900/70 dark:hover:text-zinc-100"
                                         }`}
                                     >
-                                        <Icon className="h-4 w-4 shrink-0" />
-                                        <span>{view.label}</span>
+                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{view.label}</span>
                                     </button>
                                 );
                             })}
@@ -359,78 +465,85 @@ function AppInner() {
                             onClick={() => setGlobalSearchOpen(true)}
                             aria-expanded={globalSearchOpen}
                             aria-haspopup="dialog"
-                            aria-label="Open global search"
-                            title="Global search"
-                            className="inline-flex h-14 w-14 shrink-0 items-center justify-center border-l border-zinc-800 text-emerald-300 transition-colors hover:bg-zinc-900 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300"
+                            aria-label="Open global search (Ctrl+K)"
+                            title="Global search (Ctrl+K)"
+                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-stone-300 px-3 text-emerald-800 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600 dark:border-zinc-800 dark:text-emerald-300 dark:hover:bg-zinc-900 dark:hover:text-emerald-200 dark:focus-visible:ring-emerald-300"
                         >
-                            <Search aria-hidden="true" className="h-5 w-5" />
+                            <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+                            <kbd className="hidden rounded border border-emerald-700/30 bg-emerald-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 sm:inline dark:border-emerald-500/30 dark:bg-emerald-950/70 dark:text-emerald-200">
+                                Ctrl+K
+                            </kbd>
                         </button>
                     </nav>
 
                     <section
                         aria-labelledby="active-view-title"
-                        className="min-h-[60vh] pb-6 pt-5 sm:pb-8 sm:pt-7"
+                        className="min-h-[60vh] px-3 pb-6 pt-5 sm:px-6 sm:pb-8 sm:pt-7"
                     >
-                        <header className="mb-5 border-b border-zinc-800 pb-4 sm:mb-6">
+                        <div className="mb-5 border-b border-stone-200 pb-4 sm:mb-6 dark:border-zinc-800">
                             <div className="flex items-start gap-3">
-                                <ActiveViewIcon className="mt-0.5 h-5 w-5 shrink-0 text-sky-300" />
+                                <ActiveViewIcon
+                                    className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700 dark:text-amber-300"
+                                    aria-hidden="true"
+                                />
                                 <div>
                                     <h2
                                         id="active-view-title"
-                                        className="text-xl font-semibold text-zinc-50 sm:text-2xl"
+                                        className="text-xl font-semibold text-stone-950 sm:text-2xl dark:text-zinc-50"
                                     >
                                         {activeViewMeta.title}
                                     </h2>
-                                    <p className="mt-1 max-w-3xl text-sm leading-relaxed text-zinc-400">
+                                    <p className="mt-1 max-w-3xl text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
                                         {activeViewMeta.description}
                                     </p>
                                 </div>
                             </div>
-                        </header>
+                        </div>
 
                         <div className="space-y-4 sm:space-y-5">
-                            <React.Suspense fallback={<SectionLoading />}>
-                                {activeView === "guide" ? (
-                                    <>
-                                        <BeforeYouStartPanel />
-                                        <FaqPanel />
-                                    </>
-                                ) : null}
-                                {activeView === "clan" ? <ClanTrialsPanel /> : null}
-                                {activeView === "challenges" ? (
-                                    <RetroAchievementsPanels />
-                                ) : null}
-                                {activeView === "collection" ? (
-                                    <>
-                                        <BazaarRecipesPanel />
-                                        <EquipmentHubPanel />
-                                    </>
-                                ) : null}
-                                {activeView === "abilities" ? (
-                                    <AbilityHubPanel />
-                                ) : null}
-                                {activeView === "missions" ? <MissionsPanel /> : null}
-                                <ViewReady
-                                    onReady={completeViewTransition}
-                                    view={activeView}
-                                />
-                            </React.Suspense>
+                            <GuideErrorBoundary resetKey={activeView}>
+                                <React.Suspense fallback={<SectionLoading />}>
+                                    {activeView === "guide" ? (
+                                        <>
+                                            <BeforeYouStartPanel />
+                                            <FaqPanel />
+                                        </>
+                                    ) : null}
+                                    {activeView === "missions" ? <MissionsPanel /> : null}
+                                    {activeView === "codex" ? <BestiaryReferencePanel /> : null}
+                                    {activeView === "clan" ? <ClanTrialsPanel /> : null}
+                                    {activeView === "collection" ? (
+                                        <>
+                                            <BazaarRecipesPanel />
+                                            <EquipmentHubPanel />
+                                        </>
+                                    ) : null}
+                                    {activeView === "abilities" ? <AbilityHubPanel /> : null}
+                                    {activeView === "challenges" ? (
+                                        <RetroAchievementsPanels />
+                                    ) : null}
+                                    <ViewReady
+                                        onReady={completeViewTransition}
+                                        view={activeView}
+                                    />
+                                </React.Suspense>
+                            </GuideErrorBoundary>
                         </div>
                     </section>
                 </div>
             </main>
 
-            <footer className="mb-6 mt-12 flex flex-wrap items-center justify-center gap-x-3 text-xs text-zinc-600 dark:text-zinc-400">
-                <span>Final Fantasy Tactics A2 play companion</span>
-                <span aria-hidden="true" className="text-zinc-700">
+            <footer className="mb-6 mt-10 flex flex-wrap items-center justify-center gap-x-3 text-xs text-stone-600 dark:text-zinc-400">
+                <span>Final Fantasy Tactics A2: Grimoire of the Rift — 100% Companion</span>
+                <span aria-hidden="true" className="text-stone-400 dark:text-zinc-600">
                     |
                 </span>
                 <a
-                    href="https://github.com/appl3tree/FFTA2-Guide/"
+                    href="https://github.com/Appl3Tree/FFTA2-Guide/"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="View the source code on GitHub (opens in a new tab)"
-                    className="inline-flex min-h-11 items-center gap-1.5 px-1 font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
                 >
                     <Github aria-hidden="true" className="h-4 w-4" />
                     <span>Source</span>
@@ -440,30 +553,43 @@ function AppInner() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Support the guide on Ko-fi (opens in a new tab)"
-                    className="inline-flex min-h-11 items-center gap-1.5 px-1 font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-stone-700 transition-colors hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
                 >
                     <Coffee aria-hidden="true" className="h-4 w-4" />
                     <span>Ko-fi</span>
                 </a>
             </footer>
 
-            <DeferredGlobalSearch
-                open={globalSearchOpen}
-                onOpenChange={setGlobalSearchOpen}
-                returnFocusRef={globalSearchTriggerRef}
-            />
+            <GuideErrorBoundary resetKey={String(globalSearchOpen)}>
+                <DeferredGlobalSearch
+                    open={globalSearchOpen}
+                    onOpenChange={setGlobalSearchOpen}
+                    returnFocusRef={globalSearchTriggerRef}
+                />
+            </GuideErrorBoundary>
+            {backupOpen ? (
+                <GuideErrorBoundary resetKey="backup">
+                    <React.Suspense fallback={<SettingsLoadingDialog label="Loading backup tools..." />}>
+                        <BackupDialog open onClose={() => setBackupOpen(false)} />
+                    </React.Suspense>
+                </GuideErrorBoundary>
+            ) : null}
             {settingsOpen ? (
-                <React.Suspense fallback={<SettingsLoadingDialog />}>
-                    <ChecklistSettingsDialog
-                        open
-                        onClose={() => setSettingsOpen(false)}
-                    />
-                </React.Suspense>
+                <GuideErrorBoundary resetKey="settings">
+                    <React.Suspense fallback={<SettingsLoadingDialog label="Loading checklist settings..." />}>
+                        <ChecklistSettingsDialog
+                            open
+                            onClose={() => setSettingsOpen(false)}
+                        />
+                    </React.Suspense>
+                </GuideErrorBoundary>
             ) : null}
             {syncConflict ? (
                 <SyncConflictDialog
                     conflict={syncConflict}
+                    syncError={syncError}
                     onConfirm={resolveSyncConflict}
+                    onSignOut={signOut}
                 />
             ) : null}
         </div>
@@ -475,24 +601,24 @@ function SectionLoading() {
         <div
             role="status"
             aria-label="Loading section"
-            className="min-h-40 animate-pulse border-y border-zinc-800 py-5 motion-reduce:animate-none"
+            className="min-h-40 animate-pulse border-y border-stone-200 py-5 motion-reduce:animate-none dark:border-zinc-800"
         >
-            <div className="h-4 w-40 rounded bg-zinc-800" />
-            <div className="mt-3 h-3 w-full max-w-xl rounded bg-zinc-900" />
-            <div className="mt-2 h-3 w-4/5 max-w-lg rounded bg-zinc-900" />
+            <div className="h-4 w-40 rounded bg-stone-200 dark:bg-zinc-800" />
+            <div className="mt-3 h-3 w-full max-w-xl rounded bg-stone-100 dark:bg-zinc-900" />
+            <div className="mt-2 h-3 w-4/5 max-w-lg rounded bg-stone-100 dark:bg-zinc-900" />
         </div>
     );
 }
 
-function SettingsLoadingDialog() {
+function SettingsLoadingDialog({ label }: { label: string }) {
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
             role="status"
-            aria-label="Loading checklist settings"
+            aria-label={label}
         >
-            <div className="w-full max-w-xl rounded-lg border border-zinc-700 bg-zinc-950 px-5 py-6 text-sm text-zinc-300 shadow-2xl">
-                Loading checklist settings...
+            <div className="w-full max-w-xl rounded-xl border border-stone-300 bg-[#fffdf8] px-5 py-6 text-sm text-stone-800 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-200">
+                {label}
             </div>
         </div>
     );
@@ -516,9 +642,7 @@ function DeferredGlobalSearch({
     if (!requested) return null;
 
     return (
-        <React.Suspense
-            fallback={open ? <SearchLoadingDialog /> : null}
-        >
+        <React.Suspense fallback={open ? <SearchLoadingDialog /> : null}>
             <GlobalSearchPanel
                 onOpenChange={onOpenChange}
                 open={open}
@@ -535,7 +659,7 @@ function SearchLoadingDialog() {
             role="status"
             aria-label="Loading global search"
         >
-            <div className="w-full max-w-5xl rounded-t-lg border border-zinc-800 bg-zinc-950 px-5 py-6 text-sm text-zinc-300 shadow-2xl sm:rounded-lg">
+            <div className="w-full max-w-5xl rounded-t-xl border border-stone-300 bg-[#fffdf8] px-5 py-6 text-sm text-stone-800 shadow-2xl sm:rounded-xl dark:border-zinc-800 dark:bg-[#141824] dark:text-zinc-200">
                 Loading global search...
             </div>
         </div>
@@ -546,8 +670,10 @@ function AuthSyncControl() {
     const {
         authError,
         authStatus,
+        retrySync,
         signOut,
         syncConflict,
+        syncError,
         syncStatus,
         user,
     } = useProgress();
@@ -558,26 +684,26 @@ function AuthSyncControl() {
         ? syncConflict
             ? "Choose progress source"
             : syncStatus === "loading"
-            ? "Loading cloud data"
-            : syncStatus === "syncing"
-              ? "Syncing to cloud"
-              : syncStatus === "saved"
-                ? "Cloud data saved"
-                : syncStatus === "error"
-                  ? "Cloud sync issue"
-                  : "Cloud sync ready"
+              ? "Loading cloud data"
+              : syncStatus === "syncing"
+                ? "Syncing to cloud"
+                : syncStatus === "saved"
+                  ? "Cloud data saved"
+                  : syncStatus === "error"
+                    ? "Cloud sync issue"
+                    : "Cloud sync ready"
         : "Guide data saved locally";
     const storageHelpText = user
-        ? "Your checked progress, filters, checklist choices, and display preferences sync to Firebase under your account. Firestore security rules restrict each user to their own guide data."
+        ? "Your checked progress, filters, checklist choices, and display preferences sync to the cloud under your account. Access is restricted so only your signed-in account can read or update your guide data."
         : "Checked progress, filters, checklist choices, and display preferences are saved in this browser. Sign in to sync them across devices.";
 
     const statusIcon =
         syncStatus === "error" ? (
-            <AlertCircle className="h-3.5 w-3.5 text-rose-300" />
+            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
         ) : syncStatus === "saved" ? (
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
         ) : (
-            <Cloud className="h-3.5 w-3.5 text-sky-300" />
+            <Cloud className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
         );
 
     const handleSignOut = async () => {
@@ -591,8 +717,8 @@ function AuthSyncControl() {
 
     if (authStatus === "disabled") {
         return (
-            <div className="relative inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-300">
-                <Cloud className="h-3.5 w-3.5 text-zinc-500" />
+            <div className="relative inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs text-indigo-100">
+                <Cloud className="h-3.5 w-3.5 shrink-0 text-indigo-200" aria-hidden="true" />
                 <span>Guide data saved locally</span>
                 <StorageHelpTooltip text={storageHelpText} />
             </div>
@@ -600,8 +726,8 @@ function AuthSyncControl() {
     }
 
     return (
-        <div className="flex flex-col items-stretch gap-1 sm:items-end">
-            <div className="inline-flex items-center justify-between gap-2 rounded-lg border border-zinc-700 bg-zinc-900/90 px-3 py-2 text-xs text-zinc-200 shadow-sm">
+        <div className="flex flex-col items-stretch gap-1 lg:items-end">
+            <div className="inline-flex items-center justify-between gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-1 text-xs text-white shadow-sm">
                 <span className="inline-flex min-w-0 items-center gap-2">
                     {statusIcon}
                     <span className="truncate">
@@ -614,9 +740,10 @@ function AuthSyncControl() {
                         type="button"
                         onClick={handleSignOut}
                         disabled={isBusy}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1 font-semibold text-zinc-100 transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
+                        aria-label="Sign out"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <LogOut className="h-3.5 w-3.5" />
+                        <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Sign out</span>
                     </button>
                 ) : (
@@ -624,20 +751,35 @@ function AuthSyncControl() {
                         type="button"
                         onClick={() => setAuthDialogOpen(true)}
                         disabled={isBusy || authStatus === "loading"}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1 font-semibold text-zinc-100 transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <LogIn className="h-3.5 w-3.5" />
+                        <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Sign in</span>
                     </button>
                 )}
             </div>
             {user ? (
-                <div className="text-right text-[0.68rem] text-zinc-500">
-                    {syncLabel}
+                <div className="flex flex-wrap items-center justify-end gap-2 text-right text-xs text-indigo-100/90">
+                    <span role="status">{syncLabel}</span>
+                    {syncStatus === "error" ? (
+                        <button
+                            type="button"
+                            onClick={() => void retrySync()}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-400/20 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                        >
+                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Retry sync</span>
+                        </button>
+                    ) : null}
                 </div>
             ) : null}
-            {authError ? (
-                <div className="max-w-xs text-right text-[0.68rem] text-rose-300">
+            {syncError && !syncConflict ? (
+                <div role="alert" className="max-w-sm text-right text-xs text-rose-200">
+                    {syncError}
+                </div>
+            ) : null}
+            {authError && !authDialogOpen ? (
+                <div role="alert" className="max-w-xs text-right text-xs text-rose-200">
                     {authError}
                 </div>
             ) : null}
@@ -654,8 +796,7 @@ function useModalFocus(
 ) {
     React.useEffect(() => {
         const previouslyFocused = document.activeElement as HTMLElement | null;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
+        document.body.classList.add("ffta2-modal-open");
 
         const focusFrame = window.requestAnimationFrame(() => {
             const initialFocus =
@@ -685,7 +826,10 @@ function useModalFocus(
 
             const first = focusable[0]!;
             const last = focusable[focusable.length - 1]!;
-            if (event.shiftKey && document.activeElement === first) {
+            if (!dialogRef.current.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            } else if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
                 last.focus();
             } else if (!event.shiftKey && document.activeElement === last) {
@@ -697,7 +841,7 @@ function useModalFocus(
         document.addEventListener("keydown", handleKeyDown);
         return () => {
             window.cancelAnimationFrame(focusFrame);
-            document.body.style.overflow = previousOverflow;
+            document.body.classList.remove("ffta2-modal-open");
             document.removeEventListener("keydown", handleKeyDown);
             previouslyFocused?.focus();
         };
@@ -707,6 +851,7 @@ function useModalFocus(
 function AuthDialog({ onClose }: { onClose: () => void }) {
     const {
         authError,
+        authNotice,
         createAccountWithEmail,
         resetPassword,
         signInWithEmail,
@@ -717,7 +862,6 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
     const [mode, setMode] = React.useState<"signin" | "create">("signin");
     const [password, setPassword] = React.useState("");
     const [isBusy, setIsBusy] = React.useState(false);
-    const [resetMessage, setResetMessage] = React.useState<string | null>(null);
     const dialogRef = React.useRef<HTMLDivElement>(null);
 
     useModalFocus(dialogRef, onClose);
@@ -733,18 +877,17 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
 
     const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!canSubmit) {
-            return;
-        }
+        if (!canSubmit) return;
 
         setIsBusy(true);
-        setResetMessage(null);
         try {
             if (mode === "signin") {
                 await signInWithEmail(email.trim(), password);
             } else {
                 await createAccountWithEmail(email.trim(), password);
             }
+        } catch {
+            // Error state is handled by ProgressContext.
         } finally {
             setIsBusy(false);
         }
@@ -752,52 +895,54 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
 
     const handleGoogleSubmit = async () => {
         setIsBusy(true);
-        setResetMessage(null);
         try {
             await signInWithGoogle();
+        } catch {
+            // Error state is handled by ProgressContext.
         } finally {
             setIsBusy(false);
         }
     };
 
     const handleReset = async () => {
-        if (email.trim().length === 0 || isBusy) {
-            return;
-        }
-
+        if (email.trim().length === 0 || isBusy) return;
         setIsBusy(true);
-        setResetMessage(null);
         try {
             await resetPassword(email.trim());
-            setResetMessage("Password reset email sent.");
+        } catch {
+            // Error state is handled by ProgressContext.
         } finally {
             setIsBusy(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
+            onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                    onClose();
+                }
+            }}
+        >
             <div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="auth-dialog-title"
                 aria-describedby="auth-dialog-description"
-                className="w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-100 shadow-2xl shadow-black/40 ring-1 ring-white/10"
+                className="w-full max-w-md rounded-xl border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-100"
             >
-                <div className="border-b border-zinc-800 px-4 py-4 sm:px-5">
-                    <p className="text-[0.7rem] font-semibold uppercase text-sky-300">
+                <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
                         Cloud sync
                     </p>
-                    <h2
-                        id="auth-dialog-title"
-                        className="mt-1 text-lg font-semibold"
-                    >
+                    <h2 id="auth-dialog-title" className="mt-1 text-lg font-semibold">
                         {title}
                     </h2>
                     <p
                         id="auth-dialog-description"
-                        className="mt-2 text-sm leading-relaxed text-zinc-300"
+                        className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
                     >
                         Use an account to sync checked progress, filters, and
                         display preferences across browsers and devices.
@@ -806,30 +951,32 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
 
                 <form className="space-y-3 px-4 py-4 sm:px-5" onSubmit={handleEmailSubmit}>
                     <label className="block space-y-1.5 text-sm">
-                        <span className="font-semibold text-zinc-200">Email</span>
+                        <span className="font-semibold text-stone-800 dark:text-zinc-200">
+                            Email
+                        </span>
                         <input
                             type="email"
                             data-dialog-initial-focus
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             autoComplete="email"
-                            className="min-h-11 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-base text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-sky-400 focus:ring-2 focus:ring-sky-300/30 sm:text-sm"
+                            className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/30 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-amber-400 dark:focus:ring-amber-300/30"
                             placeholder="you@example.com"
                         />
                     </label>
 
                     <label className="block space-y-1.5 text-sm">
-                        <span className="font-semibold text-zinc-200">Password</span>
+                        <span className="font-semibold text-stone-800 dark:text-zinc-200">
+                            Password
+                        </span>
                         <input
                             type="password"
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             autoComplete={
-                                mode === "signin"
-                                    ? "current-password"
-                                    : "new-password"
+                                mode === "signin" ? "current-password" : "new-password"
                             }
-                            className="min-h-11 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-base text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-sky-400 focus:ring-2 focus:ring-sky-300/30 sm:text-sm"
+                            className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/30 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-amber-400 dark:focus:ring-amber-300/30"
                             placeholder="Minimum 6 characters"
                         />
                     </label>
@@ -837,9 +984,9 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                     <button
                         type="submit"
                         disabled={!canSubmit}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-sky-400 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
                     >
-                        <Mail className="h-4 w-4" />
+                        <Mail className="h-4 w-4" aria-hidden="true" />
                         {mode === "signin" ? "Sign in with email" : "Create account"}
                     </button>
 
@@ -847,25 +994,31 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                         type="button"
                         onClick={handleGoogleSubmit}
                         disabled={isBusy}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-stone-300 bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-900 transition-colors hover:bg-stone-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                     >
-                        <LogIn className="h-4 w-4" />
+                        <LogIn className="h-4 w-4" aria-hidden="true" />
                         Continue with Google
                     </button>
 
                     {authError ? (
-                        <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-200">
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200"
+                        >
                             {authError}
                         </p>
                     ) : null}
-                    {resetMessage ? (
-                        <p className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-emerald-200">
-                            {resetMessage}
+                    {authNotice ? (
+                        <p
+                            role="status"
+                            className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200"
+                        >
+                            {authNotice}
                         </p>
                     ) : null}
                 </form>
 
-                <div className="flex flex-col gap-2 border-t border-zinc-800 px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-col gap-2 border-t border-stone-200 px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-zinc-800">
                     <div className="flex flex-wrap gap-x-3 gap-y-2">
                         <button
                             type="button"
@@ -874,7 +1027,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                                     current === "signin" ? "create" : "signin",
                                 )
                             }
-                            className="inline-flex min-h-11 items-center font-semibold text-sky-300 hover:text-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                            className="inline-flex min-h-11 items-center font-semibold text-indigo-700 hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-amber-300 dark:hover:text-amber-200 dark:focus-visible:ring-amber-300"
                         >
                             {mode === "signin"
                                 ? "Create an account"
@@ -885,7 +1038,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                                 type="button"
                                 onClick={handleReset}
                                 disabled={email.trim().length === 0 || isBusy}
-                                className="inline-flex min-h-11 items-center font-semibold text-zinc-300 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center font-semibold text-stone-700 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
                             >
                                 Reset password
                             </button>
@@ -894,7 +1047,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="inline-flex min-h-11 items-center font-semibold text-zinc-400 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                        className="inline-flex min-h-11 items-center font-semibold text-stone-600 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
                     >
                         Cancel
                     </button>
@@ -906,20 +1059,45 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
 
 function SyncConflictDialog({
     conflict,
+    syncError,
     onConfirm,
+    onSignOut,
 }: {
     conflict: SyncConflict;
+    syncError: string | null;
     onConfirm: (choice: SyncConflictChoice) => void;
+    onSignOut: () => Promise<void>;
 }) {
-    const [choice, setChoice] = React.useState<SyncConflictChoice>("merge");
+    const mergeOverCap = conflict.mergedCount > MAX_CHECKED_KEYS;
+    const localOverCap = conflict.localCount > MAX_CHECKED_KEYS;
+    const defaultChoice: SyncConflictChoice =
+        conflict.isCrossAccount || mergeOverCap ? "cloud" : "merge";
+    const [choice, setChoice] =
+        React.useState<SyncConflictChoice>(defaultChoice);
+    const [isSigningOut, setIsSigningOut] = React.useState(false);
     const [nameMaps, setNameMaps] = React.useState<ProgressNameMaps>({
+        abilities: new Map(),
+        bazaar: new Map(),
         clanTrials: new Map(),
+        equipment: new Map(),
         missions: new Map(),
         retroAchievements: new Map(),
     });
     const dialogRef = React.useRef<HTMLDivElement>(null);
 
-    useModalFocus(dialogRef);
+    React.useEffect(() => {
+        setChoice(defaultChoice);
+    }, [defaultChoice]);
+
+    const handleSignOutInstead = React.useCallback(() => {
+        if (isSigningOut) return;
+        setIsSigningOut(true);
+        void onSignOut().finally(() => {
+            setIsSigningOut(false);
+        });
+    }, [isSigningOut, onSignOut]);
+
+    useModalFocus(dialogRef, handleSignOutInstead);
 
     React.useEffect(() => {
         let active = true;
@@ -928,22 +1106,19 @@ function SyncConflictDialog({
             import("./data/missions/allMissions"),
             import("./data/meta/clanTrials"),
             import("./data/retroAchievements"),
+            import("./data/bazaarRecipes"),
+            import("./data/equipment/equipment.index"),
+            import("./data/abilities/abilities"),
         ])
-            .then(([missions, clanTrials, retroAchievements]) => {
+            .then(([missions, clanTrials, retroAchievements, bazaar, equipment, abilities]) => {
                 if (!active) return;
 
                 setNameMaps({
                     missions: new Map(
-                        missions.ALL_MISSIONS.map((mission) => [
-                            mission.id,
-                            mission.name,
-                        ]),
+                        missions.ALL_MISSIONS.map((mission) => [mission.id, mission.name]),
                     ),
                     clanTrials: new Map(
-                        clanTrials.CLAN_TRIALS.map((trial) => [
-                            trial.id,
-                            trial.name,
-                        ]),
+                        clanTrials.CLAN_TRIALS.map((trial) => [trial.id, trial.name]),
                     ),
                     retroAchievements: new Map(
                         [
@@ -951,10 +1126,19 @@ function SyncConflictDialog({
                             ...Object.values(
                                 retroAchievements.RETRO_ACHIEVEMENTS_BY_MISSION_ID,
                             ).flat(),
-                        ].map((achievement) => [
-                            achievement.id,
-                            achievement.name,
+                        ].map((achievement) => [achievement.id, achievement.name]),
+                    ),
+                    bazaar: new Map(
+                        bazaar.BAZAAR_RECIPES.map((recipe) => [
+                            recipe.id,
+                            `${recipe.section} (${recipe.rank}) — ${recipe.result}`,
                         ]),
+                    ),
+                    equipment: new Map(
+                        Object.entries(equipment.EQUIPMENT).map(([id, item]) => [id, item.name]),
+                    ),
+                    abilities: new Map(
+                        Object.entries(abilities.ABILITIES).map(([id, ab]) => [id, ab.name]),
                     ),
                 });
             })
@@ -968,64 +1152,105 @@ function SyncConflictDialog({
     const options: Array<{
         choice: SyncConflictChoice;
         description: string;
+        disabled: boolean;
         icon: React.ReactNode;
         label: string;
         total: number;
     }> = [
         {
             choice: "local",
-            description: "Use only the progress saved in this browser.",
-            icon: <HardDrive className="h-4 w-4" />,
+            description: localOverCap
+                ? `Exceeds the ${MAX_CHECKED_KEYS} cloud item limit.`
+                : "Use only the progress saved in this browser.",
+            disabled: localOverCap,
+            icon: <HardDrive className="h-4 w-4" aria-hidden="true" />,
             label: "Use Local",
             total: conflict.localCount,
         },
         {
             choice: "cloud",
             description: "Use only the progress synced to your account.",
-            icon: <Cloud className="h-4 w-4" />,
+            disabled: false,
+            icon: <Cloud className="h-4 w-4" aria-hidden="true" />,
             label: "Use Cloud",
             total: conflict.cloudCount,
         },
         {
             choice: "merge",
-            description: "Keep anything checked in either place.",
-            icon: <GitMerge className="h-4 w-4" />,
+            description: mergeOverCap
+                ? `Merged total exceeds the ${MAX_CHECKED_KEYS} cloud item limit.`
+                : "Keep anything checked in either place (respecting unchecks).",
+            disabled: mergeOverCap,
+            icon: <GitMerge className="h-4 w-4" aria-hidden="true" />,
             label: "Merge Both",
             total: conflict.mergedCount,
         },
     ];
 
+    const selectedDisabled =
+        (choice === "local" && localOverCap) || (choice === "merge" && mergeOverCap);
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm">
             <div
                 ref={dialogRef}
-                role="dialog"
+                role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="sync-conflict-title"
                 aria-describedby="sync-conflict-description"
-                className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-auto rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-100 shadow-2xl shadow-black/40 ring-1 ring-white/10"
+                className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-auto rounded-xl border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-100"
             >
-                <div className="border-b border-zinc-800 px-4 py-4 sm:px-5">
-                    <p className="text-[0.7rem] font-semibold uppercase text-sky-300">
+                <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
                         Progress sync
                     </p>
-                    <h2
-                        id="sync-conflict-title"
-                        className="mt-1 text-lg font-semibold"
-                    >
+                    <h2 id="sync-conflict-title" className="mt-1 text-lg font-semibold">
                         Choose which progress to keep
                     </h2>
                     <p
                         id="sync-conflict-description"
-                        className="mt-2 text-sm leading-relaxed text-zinc-300"
+                        className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
                     >
-                        This browser and your cloud account both have checked
-                        progress, and they do not match. Pick the source you want
-                        to save going forward.
+                        This browser and your cloud account have different guide
+                        progress. Pick the source you want to keep going forward,
+                        or sign out to leave both untouched.
                     </p>
                 </div>
 
                 <div className="space-y-4 px-4 py-4 sm:px-5">
+                    {conflict.isCrossAccount ? (
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2.5 text-xs font-medium leading-relaxed text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+                        >
+                            Local progress on this browser belongs to another
+                            account or signed-out edits — Keep Cloud is selected
+                            by default so accounts stay separate.
+                        </p>
+                    ) : null}
+
+                    {conflict.preferenceDiffCount > 0 ? (
+                        <p
+                            role="status"
+                            className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs leading-relaxed text-indigo-950 dark:border-indigo-800/70 dark:bg-indigo-950/35 dark:text-indigo-200"
+                        >
+                            {conflict.preferenceDiffCount}{" "}
+                            {conflict.preferenceDiffCount === 1
+                                ? "preference or playthrough note differs"
+                                : "preferences or playthrough notes differ"}{" "}
+                            between this browser and your cloud save.
+                        </p>
+                    ) : null}
+
+                    {syncError ? (
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200"
+                        >
+                            {syncError}
+                        </p>
+                    ) : null}
+
                     <div className="grid gap-3 sm:grid-cols-3">
                         {options.map((option) => {
                             const selected = choice === option.choice;
@@ -1033,15 +1258,14 @@ function SyncConflictDialog({
                                 <button
                                     key={option.choice}
                                     type="button"
+                                    disabled={option.disabled || isSigningOut}
                                     onClick={() => setChoice(option.choice)}
-                                    data-dialog-initial-focus={
-                                        option.choice === "merge" ? "true" : undefined
-                                    }
+                                    data-dialog-initial-focus={selected ? "true" : undefined}
                                     className={[
-                                        "rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300",
+                                        "rounded-lg border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-amber-300",
                                         selected
-                                            ? "border-sky-400 bg-sky-400/10 text-white"
-                                            : "border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-600",
+                                            ? "border-indigo-600 bg-indigo-50 text-stone-950 dark:border-amber-400 dark:bg-amber-400/10 dark:text-white"
+                                            : "border-stone-300 bg-white text-stone-800 hover:border-stone-400 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600",
                                     ].join(" ")}
                                     aria-pressed={selected}
                                 >
@@ -1051,16 +1275,19 @@ function SyncConflictDialog({
                                             {option.label}
                                         </span>
                                         {selected ? (
-                                            <CheckCircle2 className="h-4 w-4 text-sky-300" />
+                                            <CheckCircle2
+                                                className="h-4 w-4 text-indigo-700 dark:text-amber-300"
+                                                aria-hidden="true"
+                                            />
                                         ) : null}
                                     </span>
                                     <span className="mt-2 block text-2xl font-bold">
                                         {option.total}
                                     </span>
-                                    <span className="block text-xs text-zinc-400">
+                                    <span className="block text-xs text-stone-600 dark:text-zinc-400">
                                         checked items
                                     </span>
-                                    <span className="mt-2 block text-xs leading-relaxed text-zinc-300">
+                                    <span className="mt-2 block text-xs leading-relaxed text-stone-700 dark:text-zinc-300">
                                         {option.description}
                                     </span>
                                 </button>
@@ -1068,11 +1295,11 @@ function SyncConflictDialog({
                         })}
                     </div>
 
-                    <details className="rounded-lg border border-zinc-800 bg-zinc-900/70">
-                        <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 text-sm font-semibold text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300">
+                    <details className="rounded-lg border border-stone-300 bg-stone-50/80 dark:border-zinc-800 dark:bg-zinc-900/70">
+                        <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 text-sm font-semibold text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 dark:text-zinc-200 dark:focus-visible:ring-amber-300">
                             Show differences
                         </summary>
-                        <div className="grid gap-3 border-t border-zinc-800 p-3 sm:grid-cols-2">
+                        <div className="grid gap-3 border-t border-stone-200 p-3 sm:grid-cols-2 dark:border-zinc-800">
                             <DifferenceList
                                 emptyText="No checked items exist only locally."
                                 items={conflict.localOnly}
@@ -1089,23 +1316,33 @@ function SyncConflictDialog({
                     </details>
                 </div>
 
-                <div className="flex flex-col gap-2 border-t border-zinc-800 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                    <p className="text-xs leading-relaxed text-zinc-400">
-                        Confirming writes the selected progress to local storage and
-                        Firebase for this app.
+                <div className="flex flex-col gap-2 border-t border-stone-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-zinc-800">
+                    <p className="text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
+                        Confirming applies the chosen progress across this browser and your account.
                     </p>
-                    <button
-                        type="button"
-                        onClick={() => onConfirm(choice)}
-                        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-400 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-200"
-                    >
-                        Confirm{" "}
-                        {choice === "merge"
-                            ? "Merge"
-                            : choice === "local"
-                              ? "Local"
-                              : "Cloud"}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                            type="button"
+                            disabled={isSigningOut}
+                            onClick={handleSignOutInstead}
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-amber-300"
+                        >
+                            {isSigningOut ? "Signing out..." : "Sign out instead"}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={selectedDisabled || isSigningOut}
+                            onClick={() => onConfirm(choice)}
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 dark:focus-visible:ring-amber-200"
+                        >
+                            Confirm{" "}
+                            {choice === "merge"
+                                ? "Merge"
+                                : choice === "local"
+                                  ? "Local"
+                                  : "Cloud"}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1125,29 +1362,37 @@ function DifferenceList({
 }) {
     return (
         <div>
-            <h3 className="text-xs font-semibold uppercase text-zinc-400">
+            <h3 className="text-xs font-semibold uppercase text-stone-600 dark:text-zinc-400">
                 {title}
             </h3>
             {items.length > 0 ? (
-                <ul className="mt-2 max-h-44 space-y-1 overflow-auto pr-1 text-xs text-zinc-300">
+                <ul
+                    tabIndex={0}
+                    role="region"
+                    aria-label={title}
+                    className="mt-2 max-h-44 space-y-1 overflow-auto rounded-md pr-1 text-xs text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-300 dark:focus-visible:ring-amber-300"
+                >
                     {items.map((item) => (
                         <li
                             key={item}
-                            className="rounded-md bg-zinc-950/70 px-2 py-1"
+                            className="rounded-md bg-white px-2 py-1 ring-1 ring-stone-200 dark:bg-zinc-950/70 dark:ring-zinc-800"
                         >
                             {formatProgressKey(item, nameMaps)}
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className="mt-2 text-xs text-zinc-500">{emptyText}</p>
+                <p className="mt-2 text-xs text-stone-600 dark:text-zinc-400">{emptyText}</p>
             )}
         </div>
     );
 }
 
 interface ProgressNameMaps {
+    abilities: Map<string, string>;
+    bazaar: Map<string, string>;
     clanTrials: Map<string, string>;
+    equipment: Map<string, string>;
     missions: Map<string, string>;
     retroAchievements: Map<string, string>;
 }
@@ -1157,25 +1402,34 @@ function formatProgressKey(key: string, nameMaps: ProgressNameMaps): string {
 
     if (scope === "mission") {
         const missionId = rest.join(":");
-        return `Mission: ${nameMaps.missions.get(missionId) ?? friendlyId(missionId)}`;
+        return `Mission: ${missionId} — ${nameMaps.missions.get(missionId) ?? friendlyId(missionId)}`;
     }
-
     if (scope === "retro") {
         const achievementId = rest.join(":");
         return `RetroAchievement: ${
-            nameMaps.retroAchievements.get(achievementId) ??
-            friendlyId(achievementId)
+            nameMaps.retroAchievements.get(achievementId) ?? friendlyId(achievementId)
         }`;
     }
-
     if (scope === "trial" || scope === "clan-trial") {
         const [trialId, ...titleParts] = rest;
-        const trialName =
-            nameMaps.clanTrials.get(trialId) ?? friendlyId(trialId);
+        const trialName = nameMaps.clanTrials.get(trialId) ?? friendlyId(trialId);
         const title = titleParts.join(":");
-        return title
-            ? `Clan trial: ${trialName} - ${title}`
-            : `Clan trial: ${trialName}`;
+        return title ? `Clan trial: ${trialName} — ${title}` : `Clan trial: ${trialName}`;
+    }
+    if (scope === "bazaar") {
+        const recipeId = rest.join(":");
+        return `Bazaar: ${nameMaps.bazaar.get(recipeId) ?? friendlyId(recipeId)}`;
+    }
+    if (scope === "equipment") {
+        const itemId = rest.join(":");
+        return `Equipment: ${nameMaps.equipment.get(itemId) ?? friendlyId(itemId)}`;
+    }
+    if (scope === "ability-race" || scope === "ability-character") {
+        const [targetId, ...abilityParts] = rest;
+        const abilityId = abilityParts.join(":");
+        const abilityName = nameMaps.abilities.get(abilityId) ?? friendlyId(abilityId);
+        const prefix = scope === "ability-race" ? "Race ability" : "Recruit ability";
+        return `${prefix} (${friendlyId(targetId)}): ${abilityName}`;
     }
 
     return `Progress: ${friendlyId(rest.join(":") || key)}`;
@@ -1190,24 +1444,48 @@ function friendlyId(value: string): string {
 
 function StorageHelpTooltip({ text }: { text: string }) {
     const tooltipId = React.useId();
+    const [open, setOpen] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!open) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setOpen(false);
+        };
+        const onPointerDown = (event: PointerEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (!target?.closest(`[data-storage-help="${tooltipId}"]`)) {
+                setOpen(false);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("pointerdown", onPointerDown);
+        return () => {
+            window.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("pointerdown", onPointerDown);
+        };
+    }, [open, tooltipId]);
 
     return (
-        <span className="group/help relative inline-flex shrink-0">
+        <span data-storage-help={tooltipId} className="relative inline-flex shrink-0">
             <button
                 type="button"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                aria-describedby={tooltipId}
+                onClick={() => setOpen((prev) => !prev)}
+                aria-expanded={open}
+                aria-describedby={open ? tooltipId : undefined}
                 aria-label="How progress storage works"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-indigo-200 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
-                <Info className="h-3.5 w-3.5" />
+                <Info className="h-4 w-4" aria-hidden="true" />
             </button>
-            <span
-                id={tooltipId}
-                role="tooltip"
-                className="pointer-events-none fixed left-1/2 top-28 z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-left text-[0.72rem] font-normal leading-relaxed text-zinc-200 opacity-0 shadow-xl shadow-black/30 ring-1 ring-white/10 transition-opacity group-hover/help:opacity-100 group-focus-within/help:opacity-100 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:translate-x-0"
-            >
-                {text}
-            </span>
+            {open ? (
+                <span
+                    id={tooltipId}
+                    role="tooltip"
+                    className="fixed left-1/2 top-24 z-40 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-stone-300 bg-[#fffdf8] px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-stone-800 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:translate-x-0 dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-200"
+                >
+                    {text}
+                </span>
+            ) : null}
         </span>
     );
 }

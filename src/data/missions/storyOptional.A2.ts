@@ -37,10 +37,12 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Camoa Braves", job: "Warrior", quantity: 1, notes: "Final bout leader." },
         ],
         strategy: [
-            "This is a three-bout tournament with no rest or party swap between fights.",            "Entry: Black Mage, White Monk, Animist/Archer, then Thief. Elimination: Black Mages first, then Time/Green Mage. Final: White Monk and disabling Thieves first.",
+            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "This is a three-bout tournament with no rest or party swap between fights.",
+            "Entry: Black Mage, White Monk, Animist/Archer, then Thief. Elimination: Black Mages first, then Time/Green Mage. Final: White Monk and disabling Thieves first.",
         ],
         rewards: { gil: 2400, cp: 38, loot: "Gigas Pendant ×1" },
-        notes: "",
+        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -163,12 +165,13 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Veluga Pirates", job: "Thief", quantity: 1, notes: "Final bout; thief skills and Cuisine." },
         ],
         strategy: [
+            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
             "This is a three-bout tournament with no healing break between rounds.",
             "Entry: defeat the White Mage first, then the Black Mage, before cleaning up the Soldier and Blue Mage.",
             "Elimination: Gria Hunter, Hume Hunter, then Archers. Final: Juggler first, then Lord Grayrl.",
         ],
         rewards: { gil: 4030, cp: 58, loot: "Ice Sigil ×2, Corsage of Corruption ×1" },
-        notes: "",
+        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -261,7 +264,7 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
         law: "Forbidden: Items – Items are forbidden in all three bouts.",
         enemies: [
             { name: "Bangaa Brotherhood", job: "Defender", quantity: 1, notes: "Entry bout." },
-            { name: "Bangaa Brotherhood", job: "Cannoneer", quantity: 1, notes: "Entry bout; Moredad." },
+            { name: "Bangaa Brotherhood", job: "Cannoneer", quantity: 1, notes: "Entry bout; Mocedad." },
             { name: "Bangaa Brotherhood", job: "Gladiator", quantity: 1, notes: "Entry bout priority." },
             { name: "Bangaa Brotherhood", job: "Bishop", quantity: 1, notes: "Entry bout caster." },
             { name: "Bangaa Brotherhood", job: "Warrior", quantity: 1, notes: "Entry bout priority." },
@@ -270,12 +273,13 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Arbiters of Death", job: "Mixed elite group", quantity: 6, notes: "Final bout: Sniper, Illusionist, Berserker, Sage, Dragoon, Hunter." },
         ],
         strategy: [
+            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
             "No items across the three-bout tournament; bring non-item healing.",
             "Entry: prioritize Gladiator, Warrior, and Templar. Elimination: White Mage first, then focus down one Nu Mou at a time.",
             "Final: Illusionist and Sage are the biggest magick threats; Sniper/Hunter are also dangerous from range.",
         ],
         rewards: { gil: 7760, cp: 82, loot: "Raging Brooch ×1" },
-        notes: "",
+        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -323,7 +327,7 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
         requiredTalents: { negotiation: 8, aptitude: 8, teamwork: 0, adaptability: 0 },
         enemies: [],
         strategy: [
-            "Talk to Margot in Wood Village and identify Dayvis's destination as Galleria Deep.",
+            "Talk to Margot in Wood Village and identify Dayvis's destination as Galerria Deep.",
         ],
         rewards: { gil: 840, cp: 18, loot: "Hedychium ×2, Storm Stone ×4" },
         notes: "",
@@ -385,22 +389,24 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
         law: "Entry: Forbidden Buffs. Elimination: Forbidden Fire/Ice/Lightning. Final: Forbidden Reaction Abilities.",
         enemies: [
             { name: "Copykat", job: "Blue Mage", quantity: 1, notes: "Entry bout; Sandstorm, Bad Breath, Dragon Force, MP Shield, and Immunity." },
-            { name: "Doubler", job: "Red Mage", quantity: 1, notes: "Elimination bout; Ribbon, Doublecast, Doubleshot, Counter, Attack Up. Steal Ribbon if possible." },
+            { name: "Doubler", job: "Red Mage", quantity: 1, notes: "Elimination bout; wears Ribbon (status immunity — Ribbons cannot be stolen or destroyed in FFTA2), Doublecast, Doubleshot, Counter, and Attack Up." },
             { name: "Bedeviled", job: "Master Monk", quantity: 1, notes: "Final bout; Dark Fist, Withering Strike, Cross-Counter, Magick Counter, Destroyer." },
         ],
-        strategy: [           "Final bout is hardest. Keep HP high and avoid relying on reaction abilities against the Master Monk.",
+        strategy: [
+            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "Final bout is hardest. Keep HP high and avoid relying on reaction abilities against the Master Monk.",
         ],
         rewards: { gil: 2730, cp: 48, loot: "Pin of Order ×1" },
-        notes: "",
+        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
         id: "A2-14",
         arc: "A2",
         name: "The Way of the Timid",
-        description: "I've heard there are many robbers about these days, and I'd rather not travel alone. Seeking an armed escort! I've heard good things about Clan Gully - they'd really be best. If you see this posting, please come to the Galleria Deep. We will meet there! Fayk the Somewhat Timid",
+        description: "I've heard there are many robbers about these days, and I'd rather not travel alone. Seeking an armed escort! I've heard good things about Clan Gully - they'd really be best. If you see this posting, please come to the Galerria Deep. We will meet there! Fayk the Somewhat Timid",
         rank: 18,
-        region: "The Galleria Deep",
+        region: "The Galerria Deep",
         fee: 300,
         days: 20,
         questType: "Battle",
@@ -432,7 +438,7 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
         id: "A2-15",
         arc: "A2",
         name: "Pirate Attack",
-        description: "We've received word that one of our merchant ships is being pursued by pirates. They're likely after her cargo of gemstones. She's docked in Graszton Port - someone go to her aid! Galleria Jewelers",
+        description: "We've received word that one of our merchant ships is being pursued by pirates. They're likely after her cargo of gemstones. She's docked in Graszton Port - someone go to her aid! Galerria Jewelers",
         rank: 13,
         region: "Graszton",
         fee: 300,

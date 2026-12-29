@@ -6,42 +6,6 @@ import { CLAN_MATES_RECRUITMENT_GUIDE } from "./clanMatesRecruitment";
 
 export const OPTIONAL_MISSIONS_B2: Mission[] = [
     {
-        id: "B2-01",
-        arc: "B2",
-        name: "Wanted: Ugohr",
-        description: "-WANTED!- Wanted: Ugohr, a green-colored shelling, last spotted on Baptiste Hill. One reported case of injury arising from contact with said beast. Payment to be made by injured party. -Jylland Defenders of the Peace",
-        rank: 8,
-        region: "Baptiste Hill",
-        fee: 200,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 6,
-        prerequisite: "You Say Tomato; visit Camoa",
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat Ugohr!",
-        law: "Forbidden: Restoring MP – Actions that restore MP are forbidden.",
-    enemies: [
-        { name: "Ugohr", job: "Great Tortoise", quantity: 1, notes: "The mark — a giant turtle. High defense. Hit from behind for extra damage." },
-        { name: "Randomized Name", job: "Cockatrice", quantity: 2, notes: "PRIORITY: Their peck hurts — pick off with ranged/Black Magick first." },
-        { name: "Randomized Name", job: "Wolf", quantity: 2, notes: "Fast melee. Attack from behind." },
-    ],
-        strategy: [       ],
-        rewards: {
-            gil: 1650,
-            cp: 16,
-            loot: "Healing Water ×4, Holy Stone ×3, Moonwood ×3"
-        },
-        notes: "",
-        tags: ["optional"]
-    },
-    {
         id: "B2-03",
         arc: "B2",
         name: "Throw Down",
@@ -84,7 +48,7 @@ export const OPTIONAL_MISSIONS_B2: Mission[] = [
         name: "A Fatal Mistake",
         description: "A local watch hired us to set traps to help them deal with their monster problem. Unfortunately, I set my traps in the wrong place. If word of my mistake gets out, I'll be in serious trouble. That's why I need someone to destroy the traps for me without causing a big stir. -Esther, New Hire",
         rank: 33,
-        region: "The Galleria Deep",
+        region: "The Galerria Deep",
         fee: 500,
         days: 20,
         questType: "Satisfy Petitioner",
@@ -142,43 +106,6 @@ export const OPTIONAL_MISSIONS_B2: Mission[] = [
             gil: 790,
             cp: 20,
             loot: "Kuraisle Boxwood ×2"
-        },
-        notes: "",
-        tags: ["optional"]
-    },
-    {
-        id: "B2-06",
-        arc: "B2",
-        name: "Wanted: Gilmunto",
-        description: "-WANTED!- Wanted: Gilmunto, possibly a variant strain of nidhogg, known to lurk in the foothills of the Aldanna Range. Vicious and violent, should be considered dangerous in the extreme! Those without faith in their sword arm, give this one wide berth. -Jylland Defenders of the Peace",
-        rank: 12,
-        region: "The Aldanna Range",
-        fee: 300,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 6,
-        prerequisite: "Wanted: Ugohr; visit Graszton",
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat Gilmunto!",
-        law: "Forbidden: Fire – Weapons and abilities that use fire are forbidden.",
-    enemies: [
-        { name: "Gilmunto", job: "Asp", quantity: 1, notes: "The mark — a hard-to-kill serpent. Bring strength and healers; save it for last." },
-        { name: "Randomized Name", job: "Worgen", quantity: 2, notes: "Wolf-type. Defeat first." },
-        { name: "Randomized Name", job: "Yellow Jelly", quantity: 1, notes: "Defeat after the Worgens." },
-        { name: "Randomized Name", job: "Thunder Drake", quantity: 1, notes: "Defeat before Gilmunto." },
-    ],
-        strategy: [       ],
-        rewards: {
-            gil: 1330,
-            cp: 24,
-            loot: "Succulent Fruit ×3, Storm Stone ×5, Quality Pelt ×2"
         },
         notes: "",
         tags: ["optional"]
@@ -290,42 +217,6 @@ export const OPTIONAL_MISSIONS_B2: Mission[] = [
         tags: ["optional"]
     },
     {
-        id: "B2-11",
-        arc: "B2",
-        name: "Now That's a Fire!",
-        description: "Zedlei Forest has been bombed! Looking for a clan to rid our woods of an infestation of bombs! With auction season upon us, who doesn't want a few more clan points in the bank? -Society for Woodland Preservation",
-        rank: 14,
-        region: "Zedlei Forest",
-        fee: 300,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 6,
-        prerequisite: "Wanted: Gilmunto",
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat all Foes!",
-        law: "Forbidden: Restoring MP – Actions that restore MP are forbidden.",
-    enemies: [
-        { name: "Randomized Name", job: "Bomb", quantity: 3, notes: "Fire/explosion type. The 'Marshmallow' (largest) should be killed first before it spreads fire damage." },
-        { name: "Randomized Name", job: "Red Jelly", quantity: 2, notes: "Fire-element. Weak to Ice." },
-        { name: "Randomized Name", job: "Floating Eye", quantity: 2, notes: "Lowest threat. Clean up last." },
-    ],
-        strategy: [       ],
-        rewards: {
-            gil: 2870,
-            cp: 28,
-            loot: "Platinum ×5, Agathis ×3, Suspect Mushroom ×1"
-        },
-        notes: "",
-        tags: ["optional"]
-    },
-    {
         id: "B2-13",
         arc: "B2",
         name: "The Ultimate Book",
@@ -420,41 +311,6 @@ export const OPTIONAL_MISSIONS_B2: Mission[] = [
             gil: 0,
             cp: 0,
             loot: ""
-        },
-        notes: "",
-        tags: ["optional"]
-    },
-    {
-        id: "B2-16",
-        arc: "B2",
-        name: "Pearls in the Deep",
-        description: "Tis the season: zingu pearl season in the Galleria Deep! All those who wish to go pearl hunting must register by accepting this quest. WARNING: Unregistered pearl hunters will be caught and tried as poachers. -Galleria Jewelers",
-        rank: 17,
-        region: "The Galleria Deep",
-        fee: 300,
-        days: undefined,
-        questType: "Story Battle",
-        canDispatch: false,
-        canCancel: false,
-        members: 6,
-        prerequisite: "Now That's a Fire!; complete an auction",
-        requiredTalents: {
-            negotiation: 0,
-            aptitude: 0,
-            teamwork: 0,
-            adaptability: 0,
-        },
-        objective: "Defeat the Lord of the Flowsand!",
-        law: "Forbidden: Actions by Nu Mous – Nu Mou may only move and perform basic attacks.",
-    enemies: [
-        { name: "Lord of the Flowsand", job: "Yowie", quantity: 1, notes: "The mark — VERY high HP and very hard to kill. Its attacks pull your units toward it. You hold the high ground." },
-        { name: "Randomized Name", job: "Antlion", quantity: 3, notes: "Support monsters that advance while you fight the mark." },
-    ],
-        strategy: [       ],
-        rewards: {
-            gil: 3490,
-            cp: 34,
-            loot: "Zingu Pearl ×8"
         },
         notes: "",
         tags: ["optional"]

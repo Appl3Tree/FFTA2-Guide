@@ -54,24 +54,27 @@ export function BeforeYouStartPanel() {
             <div className="space-y-4">
                 <label className="relative block">
                     <span className="sr-only">Search system guidance</span>
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500 dark:text-zinc-400" />
                     <input
                         type="search"
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Search laws, Bazaar, auctions, Scions, recruitment..."
-                        className="min-h-11 w-full rounded-md border border-zinc-700 bg-zinc-950 px-9 py-2 text-base text-zinc-50 placeholder:text-zinc-500 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 sm:text-sm"
+                        className="min-h-11 w-full rounded-md border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-fuchsia-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus:border-fuchsia-500 dark:focus:ring-fuchsia-400"
                     />
                 </label>
 
-                <p role="status" className="text-xs text-zinc-400">
+                <p
+                    role="status"
+                    className="text-xs text-stone-600 dark:text-zinc-400"
+                >
                     {normalizedQuery
                         ? `${matchCount} of ${INTRO_PANELS.length + SYSTEMS_PANELS.length} topics match.`
                         : `${INTRO_PANELS.length + SYSTEMS_PANELS.length} topics.`}
                 </p>
 
                 {matchCount === 0 ? (
-                    <p className="border-y border-zinc-800 py-4 text-sm text-zinc-400">
+                    <p className="border-y border-stone-200 py-4 text-sm text-stone-600 dark:border-zinc-800 dark:text-zinc-400">
                         No system notes match that search.
                     </p>
                 ) : (
@@ -124,10 +127,10 @@ function TopicGroup({
 
     return (
         <section aria-label={label}>
-            <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">
+            <h4 className="mb-2 text-xs font-semibold uppercase text-stone-600 dark:text-zinc-400">
                 {label}
-            </h3>
-            <div className="divide-y divide-zinc-800 border-y border-zinc-800">
+            </h4>
+            <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
                 {topics.map((topic) => {
                     const isOpen = searching || openTopics[topic.id] === true;
                     const contentId = `guide-topic-${topic.id}`;
@@ -139,20 +142,20 @@ function TopicGroup({
                                 aria-controls={isOpen ? contentId : undefined}
                                 aria-expanded={isOpen}
                                 onClick={() => onToggle(topic.id)}
-                                className="flex min-h-14 w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-zinc-900/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fuchsia-300"
+                                className="flex min-h-14 w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fuchsia-600 dark:hover:bg-zinc-900/60 dark:focus-visible:ring-fuchsia-300"
                             >
                                 <span className="min-w-0">
-                                    <span className="block text-sm font-semibold text-zinc-100">
+                                    <span className="block text-sm font-semibold text-stone-900 dark:text-zinc-100">
                                         {topic.title}
                                     </span>
                                     {topic.subtitle ? (
-                                        <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
+                                        <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                                             {topic.subtitle}
                                         </span>
                                     ) : null}
                                 </span>
                                 <ChevronDown
-                                    className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${
+                                    className={`h-4 w-4 shrink-0 text-stone-500 transition-transform dark:text-zinc-400 ${
                                         isOpen ? "rotate-180" : ""
                                     }`}
                                 />
@@ -161,7 +164,7 @@ function TopicGroup({
                             {isOpen ? (
                                 <div
                                     id={contentId}
-                                    className="space-y-3 bg-zinc-950/50 px-3 py-3 text-sm leading-relaxed text-zinc-300 sm:px-4"
+                                    className="space-y-3 bg-[#faf5ea]/70 px-3 py-3 text-sm leading-relaxed text-stone-800 sm:px-4 dark:bg-zinc-950/50 dark:text-zinc-300"
                                 >
                                     {topic.paragraphs.map((paragraph, index) => (
                                         <p key={`${topic.id}:paragraph:${index}`}>

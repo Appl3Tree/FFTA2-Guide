@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronDown, List, ListChecks, UserRound, Users } from "lucide-react";
+import { ChevronDown, List, UserRound, Users } from "lucide-react";
 import {
     ABILITIES,
     ABILITY_SETS,
@@ -18,8 +18,9 @@ import {
     type ChecklistKey,
     useChecklistPreferences,
 } from "../ChecklistPreferencesContext";
-import { useGuidePreference, useProgress } from "../ProgressContext";
+import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
 import { Panel } from "../ui/Panel";
+import { scopeSlug } from "../../data/checklistScopeIds";
 import { PanelProgress } from "../ui/PanelProgress";
 import {
     BLUE_MAGICK_GUIDANCE,
@@ -31,11 +32,45 @@ import {
     getJobAbilityReference,
     type JobAbilityReference,
 } from "../../data/jobReferenceDetails";
+import {
+    getSpecialJobExtraAbilities,
+    type SpecialJobExtraAbilityGroup,
+} from "../../data/referenceEncyclopedia";
 
 type AbilityHubMode = "browse" | "race" | "characters";
 type ProgressKeyFactory = (targetId: string, abilityId: string) => string;
 const DEFAULT_OPEN_ABILITY_SETS: Record<string, boolean> = {};
 const DEFAULT_OPEN_ABILITY_JOBS: Record<string, boolean> = {};
+
+const ABILITY_MODE_TABS: readonly {
+    id: AbilityHubMode;
+    label: string;
+    tabId: string;
+    panelId: string;
+    icon: React.ComponentType<{ className?: string }>;
+}[] = [
+    {
+        id: "browse",
+        label: "All abilities",
+        tabId: "ability-tab-browse",
+        panelId: "ability-panel-browse",
+        icon: List,
+    },
+    {
+        id: "race",
+        label: "Race jobs",
+        tabId: "ability-tab-race",
+        panelId: "ability-panel-race",
+        icon: Users,
+    },
+    {
+        id: "characters",
+        label: "Recruits",
+        tabId: "ability-tab-characters",
+        panelId: "ability-panel-characters",
+        icon: UserRound,
+    },
+];
 
 function abilitySearchText(ability: AbilityMeta, set: AbilitySetMeta): string {
     const references = getAbilityJobReferences(ability.id);
@@ -84,7 +119,7 @@ function trackingAbilitySearchText(ability: AbilityMeta, job: string): string {
 }
 
 export function AbilityHubPanel() {
-    const { checked } = useProgress();
+    const { checked } = useCheckedProgress();
     const { isChecklistEnabled, isScopeEnabled } = useChecklistPreferences();
     const raceTrackingEnabled = isChecklistEnabled("abilityRace");
     const characterTrackingEnabled = isChecklistEnabled("abilityCharacters");
@@ -115,7 +150,10 @@ export function AbilityHubPanel() {
         return keys;
     }, [characterTrackingEnabled, isScopeEnabled, raceTrackingEnabled]);
 
-    const completed = activeProgressKeys.filter((key) => checked[key]).length;
+    const completed = React.useMemo(
+        () => activeProgressKeys.filter((key) => checked[key]).length,
+        [activeProgressKeys, checked],
+    );
 
     return (
         <Panel
@@ -153,41 +191,77 @@ export function AbilityHub() {
 
     const raceTargets = RACE_ABILITY_TARGETS;
     const characterTargets = NAMED_RECRUIT_ABILITY_TARGETS;
+    const tabRefs = React.useRef<
+        Record<AbilityHubMode, HTMLButtonElement | null>
+    >({
+        browse: null,
+        race: null,
+        characters: null,
+    });
+
+    const handleTabKeyDown = (
+        event: React.KeyboardEvent<HTMLButtonElement>,
+        index: number,
+    ) => {
+        let nextIndex: number | null = null;
+        if (event.key === "ArrowRight") {
+            nextIndex = (index + 1) % ABILITY_MODE_TABS.length;
+        } else if (event.key === "ArrowLeft") {
+            nextIndex =
+                (index - 1 + ABILITY_MODE_TABS.length) %
+                ABILITY_MODE_TABS.length;
+        } else if (event.key === "Home") {
+            nextIndex = 0;
+        } else if (event.key === "End") {
+            nextIndex = ABILITY_MODE_TABS.length - 1;
+        }
+
+        if (nextIndex !== null) {
+            event.preventDefault();
+            const nextMode = ABILITY_MODE_TABS[nextIndex]!.id;
+            setMode(nextMode);
+            tabRefs.current[nextMode]?.focus();
+        }
+    };
 
     return (
-        <div className="space-y-4 text-sm text-zinc-100">
+        <div className="space-y-4 text-sm text-stone-900 dark:text-zinc-100">
             <div
                 role="tablist"
                 aria-label="Ability Hub view"
-                className="grid grid-cols-3 border-b border-zinc-800"
+                className="grid grid-cols-3 border-b border-stone-200 dark:border-zinc-800"
             >
-                    <ModeTab
-                        active={mode === "browse"}
-                        icon={<List className="h-4 w-4" />}
-                        label="All abilities"
-                        onClick={() => setMode("browse")}
-                        panelId="ability-panel-browse"
-                    />
-                    <ModeTab
-                        active={mode === "race"}
-                        icon={<Users className="h-4 w-4" />}
-                        label="Race jobs"
-                        onClick={() => setMode("race")}
-                        panelId="ability-panel-race"
-                    />
-                    <ModeTab
-                        active={mode === "characters"}
-                        icon={<UserRound className="h-4 w-4" />}
-                        label="Recruits"
-                        onClick={() => setMode("characters")}
-                        panelId="ability-panel-characters"
-                    />
+                {ABILITY_MODE_TABS.map((tab, index) => {
+                    const Icon = tab.icon;
+                    return (
+                        <ModeTab
+                            key={tab.id}
+                            active={mode === tab.id}
+                            icon={
+                                <Icon
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                            }
+                            id={tab.tabId}
+                            label={tab.label}
+                            onClick={() => setMode(tab.id)}
+                            onKeyDown={(event) =>
+                                handleTabKeyDown(event, index)
+                            }
+                            panelId={tab.panelId}
+                            tabRef={(el) => {
+                                tabRefs.current[tab.id] = el;
+                            }}
+                        />
+                    );
+                })}
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <label
                     htmlFor={searchId}
-                    className="text-xs font-semibold uppercase text-zinc-400"
+                    className="text-xs font-semibold uppercase text-stone-600 dark:text-zinc-400"
                 >
                     Search abilities
                 </label>
@@ -197,7 +271,7 @@ export function AbilityHub() {
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search by job, set, ability, or effect..."
-                    className="min-h-11 w-full rounded-md border border-zinc-700/80 bg-zinc-950/70 px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-sky-500/70 focus:outline-none focus:ring-2 focus:ring-sky-500/70 sm:w-80 sm:text-sm"
+                    className="min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/40 sm:w-80 sm:text-sm dark:border-zinc-700/80 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-sky-500/70 dark:focus:ring-sky-500/70"
                 />
             </div>
 
@@ -228,29 +302,39 @@ function ModeTab({
     active,
     disabled = false,
     icon,
+    id,
     label,
     onClick,
+    onKeyDown,
     panelId,
+    tabRef,
 }: {
     active: boolean;
     disabled?: boolean;
     icon: React.ReactNode;
+    id: string;
     label: string;
     onClick: () => void;
+    onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
     panelId: string;
+    tabRef: (element: HTMLButtonElement | null) => void;
 }) {
     return (
         <button
+            ref={tabRef}
+            id={id}
             type="button"
             role="tab"
+            tabIndex={active ? 0 : -1}
             aria-controls={active ? panelId : undefined}
             aria-selected={active}
             disabled={disabled}
             onClick={onClick}
-            className={`flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
+            onKeyDown={onKeyDown}
+            className={`flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm dark:focus-visible:ring-sky-300 ${
                 active
-                    ? "border-sky-400 text-sky-200"
-                    : "border-transparent text-zinc-400 hover:text-zinc-200"
+                    ? "border-sky-600 text-sky-900 dark:border-sky-400 dark:text-sky-200"
+                    : "border-transparent text-stone-600 hover:text-stone-950 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
         >
             {icon}
@@ -309,55 +393,61 @@ function BrowseAbilities({ query }: { query: string }) {
         });
     }, [query, setsWithAbilities]);
 
-    if (filtered.length === 0) {
-        return (
-            <p role="status" className="py-4 text-sm text-zinc-400">
-                No ability sets match your search.
-            </p>
-        );
-    }
-
     const searching = query.trim().length > 0;
 
     return (
         <div
             id="ability-panel-browse"
             role="tabpanel"
+            aria-labelledby="ability-tab-browse"
             className="space-y-3 lg:max-h-[70vh] lg:overflow-y-auto lg:pr-2"
         >
-            <p className="sr-only" role="status">
-                {filtered.length} matching ability sets.
-            </p>
-            {filtered.map(({ set, abilities }) => {
-                const isOpen = searching || openSets[set.id] === true;
+            {filtered.length === 0 ? (
+                <p
+                    role="status"
+                    className="py-4 text-sm text-stone-600 dark:text-zinc-400"
+                >
+                    No ability sets match your search.
+                </p>
+            ) : (
+                <>
+                    <p className="sr-only" role="status">
+                        {filtered.length} matching ability sets.
+                    </p>
+                    {filtered.map(({ set, abilities }) => {
+                        const isOpen = searching || openSets[set.id] === true;
+                        const setContentId = `ability-set-${scopeSlug(set.id)}`;
 
-                return (
-                    <section
-                        key={set.id}
-                        className="overflow-hidden rounded-md border border-zinc-800/80 bg-zinc-950/60"
-                    >
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setOpenSets((current) => ({
-                                    ...current,
-                                    [set.id]: !isOpen,
-                                }))
-                            }
-                            aria-expanded={isOpen}
-                            className="flex min-h-11 w-full items-center justify-between gap-3 bg-zinc-900/80 px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 sm:px-4 sm:py-3"
-                        >
+                        return (
+                            <section
+                                key={set.id}
+                                className="overflow-hidden rounded-md border border-stone-300 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/60"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setOpenSets((current) => ({
+                                            ...current,
+                                            [set.id]: !isOpen,
+                                        }))
+                                    }
+                                    aria-controls={
+                                        isOpen ? setContentId : undefined
+                                    }
+                                    aria-expanded={isOpen}
+                                    className="flex min-h-11 w-full items-center justify-between gap-3 bg-[#faf5ea] px-3 py-2.5 text-left transition-colors hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 sm:px-4 sm:py-3 dark:bg-zinc-900/80 dark:hover:bg-zinc-900 dark:focus-visible:ring-sky-300"
+                                >
                             <span className="min-w-0">
-                                <span className="block text-sm font-semibold text-zinc-50 sm:text-base">
+                                <span className="block text-sm font-semibold text-stone-950 sm:text-base dark:text-zinc-50">
                                     {set.name}
                                 </span>
                                 {set.description ? (
-                                    <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
+                                    <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                                         {set.description}
                                     </span>
                                 ) : null}
                             </span>
-                            <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-400">
+                            <span className="flex shrink-0 items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
                                 {abilities.length}
                                 <ChevronDown
                                     className={`h-4 w-4 transition-transform ${
@@ -367,24 +457,26 @@ function BrowseAbilities({ query }: { query: string }) {
                             </span>
                         </button>
 
-                        {isOpen ? (
-                            <>
-                                {set.id === "blue-magick" ? (
-                                    <BlueMagickGuidance />
+                                {isOpen ? (
+                                    <div id={setContentId}>
+                                        {set.id === "blue-magick" ? (
+                                            <BlueMagickGuidance />
+                                        ) : null}
+                                        <ul className="divide-y divide-stone-200 dark:divide-zinc-800/70">
+                                            {abilities.map((ability) => (
+                                                <AbilityDescription
+                                                    key={ability.id}
+                                                    ability={ability}
+                                                />
+                                            ))}
+                                        </ul>
+                                    </div>
                                 ) : null}
-                                <ul className="divide-y divide-zinc-800/70">
-                                    {abilities.map((ability) => (
-                                        <AbilityDescription
-                                            key={ability.id}
-                                            ability={ability}
-                                        />
-                                    ))}
-                                </ul>
-                            </>
-                        ) : null}
-                    </section>
-                );
-            })}
+                            </section>
+                        );
+                    })}
+                </>
+            )}
         </div>
     );
 }
@@ -402,7 +494,7 @@ function AbilityChecklistView({
     targets: AbilityTrackingTarget[];
     viewLabel: string;
 }) {
-    const { checked, setCheck } = useProgress();
+    const { checked, setCheck } = useCheckedProgress();
     const {
         isScopeEnabled,
         namedRecruitAbilityChecksRace,
@@ -427,15 +519,33 @@ function AbilityChecklistView({
         }
     }, [selectedId, targets]);
 
+    const panelId =
+        checklistKey === "abilityRace"
+            ? "ability-panel-race"
+            : "ability-panel-characters";
+    const tabId =
+        checklistKey === "abilityRace"
+            ? "ability-tab-race"
+            : "ability-tab-characters";
+
     const target =
         targets.find((candidate) => candidate.id === selectedId) ?? targets[0];
 
     if (!target) {
         return (
-            <p role="status" className="py-4 text-sm text-zinc-400">
-                No {viewLabel} checklists are enabled. Re-enable one in Checklist
-                settings.
-            </p>
+            <div
+                id={panelId}
+                role="tabpanel"
+                aria-labelledby={tabId}
+            >
+                <p
+                    role="status"
+                    className="py-4 text-sm text-stone-600 dark:text-zinc-400"
+                >
+                    No {viewLabel} checklists are enabled. Re-enable one in
+                    Checklist settings.
+                </p>
+            </div>
         );
     }
 
@@ -446,34 +556,59 @@ function AbilityChecklistView({
     ).length;
     const normalizedQuery = query.trim().toLowerCase();
     const groups = target.groups
-        .map((group) => ({
-            ...group,
-            abilities: normalizedQuery
+        .map((group) => {
+            const specialExtra = getSpecialJobExtraAbilities(group.job);
+            const matchingAbilities = normalizedQuery
                 ? group.abilities.filter((ability) =>
                       trackingAbilitySearchText(ability, group.job).includes(
                           normalizedQuery,
                       ),
                   )
-                : group.abilities,
-        }))
+                : group.abilities;
+            const specialExtraMatches =
+                Boolean(normalizedQuery && specialExtra) &&
+                [
+                    specialExtra!.job,
+                    specialExtra!.character,
+                    specialExtra!.note,
+                    ...specialExtra!.abilities.flatMap((extra) => [
+                        extra.name,
+                        extra.type,
+                        extra.equipment,
+                        `${extra.ap} ap`,
+                        extra.effect,
+                    ]),
+                ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(normalizedQuery);
+            return {
+                ...group,
+                abilities: matchingAbilities,
+                specialExtra,
+                specialExtraMatches,
+            };
+        })
         .filter(
             (group) =>
                 group.abilities.length > 0 ||
+                group.specialExtraMatches ||
                 (!normalizedQuery && Boolean(group.note)),
         );
     const searching = normalizedQuery.length > 0;
-    const panelId =
-        checklistKey === "abilityRace"
-            ? "ability-panel-race"
-            : "ability-panel-characters";
 
     return (
-        <div id={panelId} role="tabpanel" className="space-y-4">
-            <div className="grid gap-3 border-y border-zinc-800 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-end">
+        <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={tabId}
+            className="space-y-4"
+        >
+            <div className="grid gap-3 border-y border-stone-200 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-end dark:border-zinc-800">
                 <div>
                     <label
                         htmlFor={selectId}
-                        className="text-xs font-semibold uppercase text-zinc-400"
+                        className="text-xs font-semibold uppercase text-stone-600 dark:text-zinc-400"
                     >
                         {viewLabel}
                     </label>
@@ -481,7 +616,7 @@ function AbilityChecklistView({
                         id={selectId}
                         value={target.id}
                         onChange={(event) => setSelectedId(event.target.value)}
-                        className="mt-1 min-h-11 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-base text-zinc-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-400 sm:text-sm"
+                        className="mt-1 min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-sky-500 dark:focus:ring-sky-400"
                     >
                         {targets.map((option) => (
                             <option key={option.id} value={option.id}>
@@ -489,7 +624,7 @@ function AbilityChecklistView({
                             </option>
                         ))}
                     </select>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                         {target.description}
                     </p>
                 </div>
@@ -501,51 +636,59 @@ function AbilityChecklistView({
                         total={targetAbilities.length}
                     />
                 ) : (
-                    <div className="flex min-h-11 items-center justify-between border-y border-zinc-800 py-2 text-sm sm:border-y-0 sm:py-0">
-                        <span className="text-zinc-400">Reference list</span>
-                        <span className="font-semibold text-zinc-200">
+                    <div className="flex min-h-11 items-center justify-between border-y border-stone-200 py-2 text-sm sm:border-y-0 sm:py-0 dark:border-zinc-800">
+                        <span className="text-stone-600 dark:text-zinc-400">
+                            Reference list
+                        </span>
+                        <span className="font-semibold text-stone-900 dark:text-zinc-200">
                             {targetAbilities.length} abilities
                         </span>
                     </div>
                 )}
             </div>
 
-            <p role="status" className="text-xs text-zinc-400">
+            <p
+                role="status"
+                className="text-xs text-stone-600 dark:text-zinc-400"
+            >
                 {searching
                     ? `${groups.reduce((total, group) => total + group.abilities.length, 0)} matching entries across ${groups.length} ${groups.length === 1 ? "job" : "jobs"}.`
                     : `${targetAbilities.length} unique abilities across ${target.groups.length} ${target.groups.length === 1 ? "job" : "jobs"}. Shared abilities update everywhere they appear.`}
             </p>
 
             {groups.length === 0 ? (
-                <p className="py-4 text-sm text-zinc-400">
+                <p className="py-4 text-sm text-stone-600 dark:text-zinc-400">
                     No abilities match your search for {target.label}.
                 </p>
             ) : (
                 <div className="space-y-3 lg:max-h-[64vh] lg:overflow-y-auto lg:pr-2">
                     {groups.map((group) => {
-                        if (group.abilities.length === 0) {
+                        if (
+                            group.abilities.length === 0 &&
+                            !group.specialExtraMatches
+                        ) {
                             return (
                                 <section
                                     key={group.job}
-                                    className="border border-zinc-800 bg-zinc-950/60 px-3 py-3 sm:px-4"
+                                    className="rounded-md border border-stone-300 bg-white px-3 py-3 sm:px-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                                 >
                                     <div className="flex min-h-11 items-start justify-between gap-3">
                                         <span className="min-w-0">
-                                            <span className="block font-semibold text-zinc-100">
+                                            <span className="block font-semibold text-stone-950 dark:text-zinc-100">
                                                 {group.job}
                                             </span>
                                             {group.summary ? (
-                                                <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
+                                                <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                                                     {group.summary}
                                                 </span>
                                             ) : null}
                                             {group.note ? (
-                                                <span className="mt-1 block text-xs leading-relaxed text-sky-300">
+                                                <span className="mt-1 block text-xs leading-relaxed text-sky-800 dark:text-sky-300">
                                                     {group.note}
                                                 </span>
                                             ) : null}
                                         </span>
-                                        <span className="shrink-0 text-xs text-zinc-500">
+                                        <span className="shrink-0 text-xs text-stone-600 dark:text-zinc-400">
                                             Reference only
                                         </span>
                                     </div>
@@ -554,6 +697,7 @@ function AbilityChecklistView({
                         }
 
                         const groupId = `${target.id}:${group.job}`;
+                        const jobContentId = `ability-job-${scopeSlug(groupId)}`;
                         const isOpen = searching || openJobs[groupId] === true;
                         const groupComplete = group.abilities.filter((ability) =>
                             checked[progressKey(target.id, ability.id)],
@@ -563,10 +707,13 @@ function AbilityChecklistView({
                         return (
                             <section
                                 key={group.job}
-                                className="overflow-hidden rounded-md border border-zinc-800 bg-zinc-950/60"
+                                className="overflow-hidden rounded-md border border-stone-300 bg-white dark:border-zinc-800 dark:bg-zinc-950/60"
                             >
                                 <button
                                     type="button"
+                                    aria-controls={
+                                        isOpen ? jobContentId : undefined
+                                    }
                                     aria-expanded={isOpen}
                                     onClick={() =>
                                         setOpenJobs((current) => ({
@@ -574,24 +721,24 @@ function AbilityChecklistView({
                                             [groupId]: !isOpen,
                                         }))
                                     }
-                                    className="flex min-h-11 w-full items-center justify-between gap-3 bg-zinc-900/80 px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 sm:px-4"
+                                    className="flex min-h-11 w-full items-center justify-between gap-3 bg-[#faf5ea] px-3 py-2.5 text-left transition-colors hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 sm:px-4 dark:bg-zinc-900/80 dark:hover:bg-zinc-900 dark:focus-visible:ring-sky-300"
                                 >
                                     <span className="min-w-0">
-                                        <span className="block font-semibold text-zinc-100">
+                                        <span className="block font-semibold text-stone-950 dark:text-zinc-100">
                                             {group.job}
                                         </span>
                                         {group.summary ? (
-                                            <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
+                                            <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
                                                 {group.summary}
                                             </span>
                                         ) : null}
                                         {group.note ? (
-                                            <span className="mt-1 block text-xs leading-relaxed text-sky-300">
+                                            <span className="mt-1 block text-xs leading-relaxed text-sky-800 dark:text-sky-300">
                                                 {group.note}
                                             </span>
                                         ) : null}
                                     </span>
-                                    <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-400">
+                                    <span className="flex shrink-0 items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
                                         {targetTrackingEnabled
                                             ? `${groupComplete}/${group.abilities.length}`
                                             : `${group.abilities.length}`}
@@ -604,148 +751,155 @@ function AbilityChecklistView({
                                 </button>
 
                                 {isOpen ? (
-                                    <>
-                                    <div className="space-y-2 border-b border-zinc-800 bg-zinc-950/80 px-3 py-2.5 text-xs leading-relaxed sm:px-4">
-                                        <p>
-                                            <span className="font-semibold text-zinc-300">
-                                                Unlock:
-                                            </span>{" "}
-                                            <span className="text-zinc-400">
-                                                {jobReference?.prerequisites ??
-                                                    "Available immediately"}
-                                            </span>
-                                        </p>
-                                        {group.job === "Blue Mage" ? (
-                                            <BlueMagickGuidance embedded />
+                                    <div id={jobContentId}>
+                                        <div className="space-y-2 border-b border-stone-200 bg-[#f6f1e7]/70 px-3 py-2.5 text-xs leading-relaxed sm:px-4 dark:border-zinc-800 dark:bg-zinc-950/80">
+                                            <p>
+                                                <span className="font-semibold text-stone-800 dark:text-zinc-300">
+                                                    Unlock:
+                                                </span>{" "}
+                                                <span className="text-stone-700 dark:text-zinc-400">
+                                                    {jobReference?.prerequisites ??
+                                                        "Available immediately"}
+                                                </span>
+                                            </p>
+                                            {group.job === "Blue Mage" ? (
+                                                <BlueMagickGuidance embedded />
+                                            ) : null}
+                                            {group.specialExtra ? (
+                                                <SpecialJobExtraAbilitiesNote
+                                                    group={group.specialExtra}
+                                                />
+                                            ) : null}
+                                        </div>
+                                        {group.abilities.length > 0 ? (
+                                            <ul className="divide-y divide-stone-200 dark:divide-zinc-800/70">
+                                                {group.abilities.map((ability) => {
+                                                    const key = progressKey(
+                                                        target.id,
+                                                        ability.id,
+                                                    );
+                                                    const setName =
+                                                        ABILITY_SETS[ability.setId]?.name ??
+                                                        ability.setId;
+                                                    const reference =
+                                                        getJobAbilityReference(
+                                                            group.job,
+                                                            ability.id,
+                                                        );
+
+                                                    const ItemWrapper =
+                                                        targetTrackingEnabled
+                                                            ? "label"
+                                                            : "div";
+
+                                                    return (
+                                                        <li key={ability.id}>
+                                                            <ItemWrapper
+                                                                className={`flex min-h-12 items-start gap-3 px-3 py-2.5 transition-colors sm:px-4 ${
+                                                                    targetTrackingEnabled
+                                                                        ? "cursor-pointer hover:bg-stone-100/80 focus-within:ring-2 focus-within:ring-inset focus-within:ring-sky-600 dark:hover:bg-zinc-900/60 dark:focus-within:ring-sky-300"
+                                                                        : ""
+                                                                }`}
+                                                            >
+                                                                {targetTrackingEnabled ? (
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={!!checked[key]}
+                                                                        onChange={(event) => {
+                                                                            const learned =
+                                                                                event.target
+                                                                                    .checked;
+                                                                            setCheck(key, learned);
+
+                                                                            if (
+                                                                                !learned ||
+                                                                                checklistKey !==
+                                                                                    "abilityCharacters" ||
+                                                                                !namedRecruitAbilityChecksRace ||
+                                                                                !target.raceTargetId
+                                                                            ) {
+                                                                                return;
+                                                                            }
+
+                                                                            const raceTarget =
+                                                                                RACE_ABILITY_TARGETS.find(
+                                                                                    (candidate) =>
+                                                                                        candidate.id ===
+                                                                                        target.raceTargetId,
+                                                                                );
+                                                                            if (
+                                                                                raceTarget &&
+                                                                                uniqueAbilitiesForTarget(
+                                                                                    raceTarget,
+                                                                                ).some(
+                                                                                    (racialAbility) =>
+                                                                                        racialAbility.id ===
+                                                                                        ability.id,
+                                                                                )
+                                                                            ) {
+                                                                                setCheck(
+                                                                                    raceAbilityProgressKey(
+                                                                                        target.raceTargetId,
+                                                                                        ability.id,
+                                                                                    ),
+                                                                                    true,
+                                                                                );
+                                                                            }
+                                                                        }}
+                                                                        className="mt-0.5 h-5 w-5 shrink-0 rounded border-stone-400 text-sky-700 focus:ring-sky-500 dark:border-zinc-500 dark:text-sky-500 dark:focus:ring-sky-400"
+                                                                    />
+                                                                ) : null}
+                                                                <span className="min-w-0">
+                                                                    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                                                        <span className="font-medium text-stone-950 dark:text-zinc-100">
+                                                                            {ability.name}
+                                                                        </span>
+                                                                        <span className="text-xs text-stone-600 dark:text-zinc-400">
+                                                                            {setName}
+                                                                        </span>
+                                                                    </span>
+                                                                    {ability.description?.length ? (
+                                                                        <span className="mt-0.5 block space-y-0.5 text-xs leading-relaxed text-stone-700 dark:text-zinc-400">
+                                                                            {ability.description.map(
+                                                                                (
+                                                                                    line,
+                                                                                    index,
+                                                                                ) => (
+                                                                                    <span
+                                                                                        key={`${ability.id}:${index}`}
+                                                                                        className="block"
+                                                                                    >
+                                                                                        {
+                                                                                            line
+                                                                                        }
+                                                                                    </span>
+                                                                                ),
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
+                                                                    {reference ? (
+                                                                        <AbilityReferenceLine
+                                                                            ability={ability}
+                                                                            reference={
+                                                                                reference
+                                                                            }
+                                                                        />
+                                                                    ) : null}
+                                                                    {ability.blueMagic ? (
+                                                                        <BlueMagickLearning
+                                                                            abilityId={
+                                                                                ability.id
+                                                                            }
+                                                                        />
+                                                                    ) : null}
+                                                                </span>
+                                                            </ItemWrapper>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
                                         ) : null}
                                     </div>
-                                    <ul className="divide-y divide-zinc-800/70">
-                                        {group.abilities.map((ability) => {
-                                            const key = progressKey(
-                                                target.id,
-                                                ability.id,
-                                            );
-                                            const setName =
-                                                ABILITY_SETS[ability.setId]?.name ??
-                                                ability.setId;
-                                            const reference =
-                                                getJobAbilityReference(
-                                                    group.job,
-                                                    ability.id,
-                                                );
-
-                                            const ItemWrapper =
-                                                targetTrackingEnabled
-                                                    ? "label"
-                                                    : "div";
-
-                                            return (
-                                                <li key={ability.id}>
-                                                    <ItemWrapper
-                                                        className={`flex min-h-12 items-start gap-3 px-3 py-2.5 transition-colors sm:px-4 ${
-                                                            targetTrackingEnabled
-                                                                ? "cursor-pointer hover:bg-zinc-900/60 focus-within:ring-2 focus-within:ring-inset focus-within:ring-sky-300"
-                                                                : ""
-                                                        }`}
-                                                    >
-                                                        {targetTrackingEnabled ? (
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!!checked[key]}
-                                                            onChange={(event) => {
-                                                                const learned =
-                                                                    event.target
-                                                                        .checked;
-                                                                setCheck(key, learned);
-
-                                                                if (
-                                                                    !learned ||
-                                                                    checklistKey !==
-                                                                        "abilityCharacters" ||
-                                                                    !namedRecruitAbilityChecksRace ||
-                                                                    !target.raceTargetId
-                                                                ) {
-                                                                    return;
-                                                                }
-
-                                                                const raceTarget =
-                                                                    RACE_ABILITY_TARGETS.find(
-                                                                        (candidate) =>
-                                                                            candidate.id ===
-                                                                            target.raceTargetId,
-                                                                    );
-                                                                if (
-                                                                    raceTarget &&
-                                                                    uniqueAbilitiesForTarget(
-                                                                        raceTarget,
-                                                                    ).some(
-                                                                        (racialAbility) =>
-                                                                            racialAbility.id ===
-                                                                            ability.id,
-                                                                    )
-                                                                ) {
-                                                                    setCheck(
-                                                                        raceAbilityProgressKey(
-                                                                            target.raceTargetId,
-                                                                            ability.id,
-                                                                        ),
-                                                                        true,
-                                                                    );
-                                                                }
-                                                            }}
-                                                            className="mt-0.5 h-5 w-5 shrink-0 rounded border-zinc-500 text-sky-500 focus:ring-sky-400"
-                                                        />
-                                                        ) : null}
-                                                        <span className="min-w-0">
-                                                            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                                                <span className="font-medium text-zinc-100">
-                                                                    {ability.name}
-                                                                </span>
-                                                                <span className="text-xs text-zinc-500">
-                                                                    {setName}
-                                                                </span>
-                                                            </span>
-                                                            {ability.description?.length ? (
-                                                                <span className="mt-0.5 block space-y-0.5 text-xs leading-relaxed text-zinc-400">
-                                                                    {ability.description.map(
-                                                                        (
-                                                                            line,
-                                                                            index,
-                                                                        ) => (
-                                                                            <span
-                                                                                key={`${ability.id}:${index}`}
-                                                                                className="block"
-                                                                            >
-                                                                                {
-                                                                                    line
-                                                                                }
-                                                                            </span>
-                                                                        ),
-                                                                    )}
-                                                                </span>
-                                                            ) : null}
-                                                            {reference ? (
-                                                                <AbilityReferenceLine
-                                                                    ability={ability}
-                                                                    reference={
-                                                                        reference
-                                                                    }
-                                                                />
-                                                            ) : null}
-                                                            {ability.blueMagic ? (
-                                                                <BlueMagickLearning
-                                                                    abilityId={
-                                                                        ability.id
-                                                                    }
-                                                                />
-                                                            ) : null}
-                                                        </span>
-                                                    </ItemWrapper>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                    </>
                                 ) : null}
                             </section>
                         );
@@ -756,31 +910,70 @@ function AbilityChecklistView({
     );
 }
 
+function SpecialJobExtraAbilitiesNote({
+    group,
+}: {
+    group: SpecialJobExtraAbilityGroup;
+}) {
+    return (
+        <div className="rounded-md border border-amber-300 bg-amber-50/80 p-2.5 text-xs leading-relaxed text-stone-800 dark:border-amber-700/60 dark:bg-amber-950/25 dark:text-zinc-200">
+            <p className="font-semibold text-amber-950 dark:text-amber-200">
+                Additional Reaction &amp; Passive abilities ({group.character})
+            </p>
+            <p className="mt-0.5 text-stone-700 dark:text-zinc-300">
+                {group.note}
+            </p>
+            <ul className="mt-2 space-y-1.5 border-t border-amber-200/90 pt-2 dark:border-amber-800/60">
+                {group.abilities.map((extra) => (
+                    <li key={extra.id}>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-stone-950 dark:text-zinc-100">
+                                {extra.name}
+                            </span>
+                            <span className="rounded-full border border-amber-400/80 bg-amber-100 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-amber-950 dark:border-amber-600/70 dark:bg-amber-900/40 dark:text-amber-200">
+                                {extra.type}
+                            </span>
+                            <span className="text-stone-600 dark:text-zinc-400">
+                                {extra.ap > 0
+                                    ? `${extra.ap} AP | Teaching item: ${extra.equipment}`
+                                    : extra.equipment}
+                            </span>
+                        </span>
+                        <span className="mt-0.5 block text-stone-700 dark:text-zinc-300">
+                            {extra.effect}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 function AbilityDescription({ ability }: { ability: AbilityMeta }) {
     const references = getAbilityJobReferences(ability.id);
 
     return (
         <li className="px-3 py-2.5 sm:px-4 sm:py-3">
-            <div className="flex flex-wrap items-center gap-1.5 font-medium text-zinc-50">
+            <div className="flex flex-wrap items-center gap-1.5 font-medium text-stone-950 dark:text-zinc-50">
                 <span>{ability.name}</span>
                 {ability.blueMagic ? (
-                    <span className="inline-flex items-center rounded-full border border-sky-600/70 bg-sky-900/40 px-1.5 py-px text-[0.65rem] uppercase text-sky-200">
+                    <span className="inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-sky-900 dark:border-sky-600/70 dark:bg-sky-900/40 dark:text-sky-200">
                         Blue Magic
                     </span>
                 ) : null}
             </div>
             {ability.description?.length ? (
-                <div className="mt-0.5 space-y-0.5 text-xs leading-relaxed text-zinc-400">
+                <div className="mt-0.5 space-y-0.5 text-xs leading-relaxed text-stone-700 dark:text-zinc-400">
                     {ability.description.map((line, index) => (
                         <p key={`${ability.id}:${index}`}>{line}</p>
                     ))}
                 </div>
             ) : null}
             {references.length > 0 ? (
-                <div className="mt-2 space-y-1 border-l border-zinc-700 pl-2.5">
+                <div className="mt-2 space-y-1 border-l border-stone-300 pl-2.5 dark:border-zinc-700">
                     {references.map(({ job, reference }) => (
                         <div key={job} className="text-xs leading-relaxed">
-                            <span className="font-semibold text-zinc-300">
+                            <span className="font-semibold text-stone-800 dark:text-zinc-300">
                                 {job}
                             </span>
                             <AbilityReferenceLine
@@ -824,7 +1017,7 @@ function AbilityReferenceLine({
     ].filter((value): value is string => Boolean(value));
 
     return (
-        <span className="mt-0.5 block text-xs leading-relaxed text-zinc-500">
+        <span className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
             {details.join(" | ")}
         </span>
     );
@@ -835,8 +1028,8 @@ function BlueMagickGuidance({ embedded = false }: { embedded?: boolean }) {
         <div
             className={
                 embedded
-                    ? "text-sky-200"
-                    : "border-b border-zinc-800 bg-sky-950/20 px-3 py-2.5 text-xs leading-relaxed text-sky-100 sm:px-4"
+                    ? "text-sky-900 dark:text-sky-200"
+                    : "border-b border-stone-200 bg-sky-50/90 px-3 py-2.5 text-xs leading-relaxed text-sky-950 sm:px-4 dark:border-zinc-800 dark:bg-sky-950/20 dark:text-sky-100"
             }
         >
             <p className="font-semibold">Learning setup</p>
@@ -855,14 +1048,16 @@ function BlueMagickLearning({ abilityId }: { abilityId: string }) {
 
     return (
         <div className="mt-2 text-xs leading-relaxed">
-            <p className="font-semibold text-sky-300">Known monster sources</p>
-            <ul className="mt-0.5 grid list-disc gap-x-5 gap-y-0.5 pl-4 text-zinc-300 sm:grid-cols-2">
+            <p className="font-semibold text-sky-800 dark:text-sky-300">
+                Known monster sources
+            </p>
+            <ul className="mt-0.5 grid list-disc gap-x-5 gap-y-0.5 pl-4 text-stone-700 sm:grid-cols-2 dark:text-zinc-300">
                 {reference.sources.map((source) => (
                     <li key={source}>{source}</li>
                 ))}
             </ul>
             {reference.note ? (
-                <p className="mt-1.5 border-l-2 border-amber-600/70 pl-2 text-amber-100">
+                <p className="mt-1.5 border-l-2 border-amber-600 pl-2 text-amber-950 dark:border-amber-600/70 dark:text-amber-100">
                     {reference.note}
                 </p>
             ) : null}

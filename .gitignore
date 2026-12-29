@@ -9,8 +9,13 @@ audit/research/
 # Local environment files. Keep Firebase project config and any future secrets
 # out of git; commit .env.example instead.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Editor backups and swap files.
+*.un~
+*~
+*.sw?
 
 # Firebase local/debug output.
 .firebase/

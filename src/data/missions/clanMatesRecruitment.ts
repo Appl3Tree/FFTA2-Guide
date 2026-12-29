@@ -75,7 +75,7 @@ export const CLAN_MATES_RECRUITMENT_GUIDE: MissionRecruitmentGuide = {
         },
         {
             race: "Viera",
-            months: ["Ashleaf", "Mintleaf"],
+            months: ["Ashleaf", "Mistleaf"],
             results: [
                 { job: "Archer", answers: ["AAAA", "AABA", "BABA"] },
                 { job: "Fencer", answers: ["AAAB", "BAAB"] },

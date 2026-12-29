@@ -1,5 +1,17 @@
 import type { BazaarRecipe } from "../types/ffta2";
 
+export const BAZAAR_SECTION_NOTES: Readonly<Record<string, string>> = {
+    "Hurdy's Request":
+        "One-time craft warning: Strawood is unique (only one exists per save), and Flutegrass is the game's only permanently missable loot — visit Sant D'alsa Bluff (ME-08) right after accepting D4-01 Making Music or clearing its Aisenfield fight, before crafting/buying Hurdy's instrument in the Bazaar (which permanently locks out ME-08). Crafting Shining Lute vs. Brilliant Theorbo is mutually exclusive in the Bazaar, though the other instrument can still be won via quests (Shining Lute from D1-07 The Rivalry of the Rupies; Brilliant Theorbo by clearing E1-04 Bonga Bugle - Mistleaf in 4–5 rounds — 1–3 rounds awards Nirvana instead — or winning Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
+};
+
+export const BAZAAR_RECIPE_NOTES: Readonly<Record<string, string>> = {
+    "hurdys-request-rank-a-shining-lute":
+        "Uses the unique Strawood and missable Flutegrass (ME-08 in Sant D'alsa Bluff; permanently locked once Hurdy's Request is crafted/bought in the Bazaar). Mutually exclusive in the Bazaar with Brilliant Theorbo, which can still be won by clearing E1-04 Bonga Bugle - Mistleaf in 4–5 rounds (1–3 rounds awards Nirvana) or Special Rank A in ME-44 The Luck-Stick Trader.",
+    "hurdys-request-rank-b-brilliant-theorbo":
+        "Uses the unique Strawood. Mutually exclusive in the Bazaar with Shining Lute, which requires missable Flutegrass (ME-08 in Sant D'alsa Bluff before crafting/buying Hurdy's Request) or can be won via D1-07 The Rivalry of the Rupies.",
+};
+
 export const BAZAAR_RECIPES: BazaarRecipe[] = [
     {
         id: "hurdys-request-rank-a-shining-lute",
@@ -125,7 +137,7 @@ export const BAZAAR_RECIPES: BazaarRecipe[] = [
         section: "Thunder's Cry",
         rank: "Rank D",
         result: "Gae Bolg",
-        loot: ["Thunder Stone", "Cruzle Brass", "Telaq Flower"],
+        loot: ["Storm Stone", "Cruzle Brass", "Telaq Flower"],
     },
     {
         id: "thunders-cry-rank-e-atomos-blade",

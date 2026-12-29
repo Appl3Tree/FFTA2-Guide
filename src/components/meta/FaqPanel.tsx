@@ -34,36 +34,37 @@ export function FaqPanel() {
         >
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <p className="text-sm text-zinc-700 dark:text-zinc-200">
+                    <p className="text-sm text-stone-700 dark:text-zinc-200">
                         Practical answers for common planning, mission, law, job,
                         and progression questions.
                     </p>
                     <label className="relative block">
                         <span className="sr-only">Search FAQ answers</span>
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500 dark:text-zinc-400" />
                         <input
                             type="search"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder="Search failed missions, auctions, Scions, Bazaar..."
-                            className="min-h-11 w-full rounded-lg border border-zinc-300/80 bg-white px-9 py-2 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300/60 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 sm:text-sm"
+                            className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus:border-indigo-500 dark:focus:ring-indigo-300/60"
                         />
                     </label>
                     {query.trim() && (
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <p className="text-xs text-stone-600 dark:text-zinc-400">
                             Showing {filteredItems.length} of {FAQ_ITEMS.length} answers.
                         </p>
                     )}
                 </div>
 
                 {filteredItems.length === 0 ? (
-                    <p className="rounded-lg border border-zinc-200/80 bg-white/70 p-3 text-sm text-zinc-600 dark:border-zinc-700/70 dark:bg-zinc-900/40 dark:text-zinc-300">
+                    <p className="rounded-lg border border-stone-300 bg-white/80 p-3 text-sm text-stone-700 dark:border-zinc-700/70 dark:bg-zinc-900/40 dark:text-zinc-300">
                         No FAQ answers match that search.
                     </p>
                 ) : (
-                    <div className="divide-y divide-zinc-200/80 border-y border-zinc-200/80 dark:divide-zinc-800 dark:border-zinc-800">
+                    <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
                         {filteredItems.map((item) => {
                             const isOpen = openQuestions[item.id] === true;
+                            const answerId = `faq-answer-${item.id}`;
 
                             return (
                                 <article key={item.id}>
@@ -75,19 +76,22 @@ export function FaqPanel() {
                                                 [item.id]: !isOpen,
                                             }))
                                         }
+                                        aria-controls={
+                                            isOpen ? answerId : undefined
+                                        }
                                         aria-expanded={isOpen}
-                                        className="flex min-h-14 w-full items-center gap-3 px-2 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-300"
+                                        className="flex min-h-14 w-full items-center gap-3 px-2 py-2.5 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 dark:hover:bg-zinc-900/60 dark:focus-visible:ring-indigo-300"
                                     >
-                                        <HelpCircle className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                                        <HelpCircle className="h-4 w-4 shrink-0 text-stone-600 dark:text-zinc-400" />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block text-sm font-semibold leading-snug text-zinc-950 dark:text-zinc-50">
+                                            <span className="block text-sm font-semibold leading-snug text-stone-950 dark:text-zinc-50">
                                                 {item.question}
                                             </span>
                                             <span className="mt-1 flex flex-wrap gap-1.5">
                                                 {item.tags.map((tag) => (
                                                     <span
                                                         key={tag}
-                                                        className="rounded-full bg-zinc-200/80 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        className="rounded-full bg-stone-200/90 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-stone-800 dark:bg-zinc-800 dark:text-zinc-200"
                                                     >
                                                         {tag}
                                                     </span>
@@ -96,13 +100,16 @@ export function FaqPanel() {
                                         </span>
                                         <ChevronDown
                                             aria-hidden="true"
-                                            className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${
+                                            className={`h-4 w-4 shrink-0 text-stone-600 transition-transform dark:text-zinc-400 ${
                                                 isOpen ? "rotate-180" : ""
                                             }`}
                                         />
                                     </button>
                                     {isOpen ? (
-                                        <p className="px-9 pb-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
+                                        <p
+                                            id={answerId}
+                                            className="px-9 pb-4 text-sm leading-relaxed text-stone-800 dark:text-zinc-200"
+                                        >
                                             {item.answer}
                                         </p>
                                     ) : null}

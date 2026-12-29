@@ -146,13 +146,13 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
         ],
         strategy: [
             "Send melee attackers after the Nidhogg and Werewolf, and use ranged attacks against the status-heavy enemies.",
-            "The Head Editor may give a variable bonus weapon for fast completion, including Brilliant Theorbo or Nirvana.",
+            "Clear in 4–5 rounds to receive Brilliant Theorbo (1–3 rounds awards Nirvana instead); Brilliant Theorbo can also be won via Special Rank A in ME-44: The Luck-Stick Trader in Fluorgis.",
         ],
         rewards: {
             gil: 6970,
             cp: 68,
             loot: "Onion ×1",
-            other: "Variable bonus weapon for fast completion, including Brilliant Theorbo or Nirvana."
+            other: "Variable fast-clear bonus weapon: Nirvana (1–3 rounds) or Brilliant Theorbo (4–5 rounds)."
         },
         notes: "",
         tags: ["optional"]
@@ -274,7 +274,7 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
         id: "E1-12",
         arc: "E1",
         name: "Bonga Bugle - Plumfrost",
-        description: "Greetings from the Bonga Bugle! This month, we'll be getting up close and personal with the man himself, the Bugle Owner! All who wish to see just what our great Own is made of had better not miss this unique opportunity! -Head Editor, Bonga Bugle *There will be interviews. The secret phrase is: \"You'll be owner next!\" (Transportation costs reimbursed.)",
+        description: "Greetings from the Bonga Bugle! This month, we'll be getting up close and personal with the man himself, the Bugle Owner! All who wish to see just what our great Owner is made of had better not miss this unique opportunity! -Head Editor, Bonga Bugle *There will be interviews. The secret phrase is: \"You'll be owner next!\" (Transportation costs reimbursed.)",
         rank: 43,
         region: "Moorabella",
         fee: 500,

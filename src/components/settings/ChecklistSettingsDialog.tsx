@@ -95,8 +95,7 @@ export function ChecklistSettingsDialog({
         if (!open) return;
 
         const previouslyFocused = document.activeElement as HTMLElement | null;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
+        document.body.classList.add("ffta2-modal-open");
         const focusFrame = window.requestAnimationFrame(() =>
             dialogRef.current?.querySelector<HTMLElement>("button")?.focus(),
         );
@@ -118,7 +117,10 @@ export function ChecklistSettingsDialog({
 
             const first = focusable[0]!;
             const last = focusable[focusable.length - 1]!;
-            if (event.shiftKey && document.activeElement === first) {
+            if (!dialogRef.current.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            } else if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
                 last.focus();
             } else if (!event.shiftKey && document.activeElement === last) {
@@ -130,7 +132,7 @@ export function ChecklistSettingsDialog({
         document.addEventListener("keydown", handleKeyDown);
         return () => {
             window.cancelAnimationFrame(focusFrame);
-            document.body.style.overflow = previousOverflow;
+            document.body.classList.remove("ffta2-modal-open");
             document.removeEventListener("keydown", handleKeyDown);
             previouslyFocused?.focus();
         };
@@ -151,9 +153,9 @@ export function ChecklistSettingsDialog({
                 aria-modal="true"
                 aria-labelledby="checklist-settings-title"
                 aria-describedby="checklist-settings-description"
-                className="relative flex max-h-[calc(100dvh-0.75rem)] w-full max-w-xl flex-col overflow-hidden rounded-t-lg border border-zinc-700 bg-zinc-950 text-zinc-100 shadow-2xl sm:max-h-[90dvh] sm:rounded-lg"
+                className="relative flex max-h-[calc(100dvh-0.75rem)] w-full max-w-xl flex-col overflow-hidden rounded-t-xl border border-stone-300 bg-[#fffdf8] text-stone-900 shadow-2xl sm:max-h-[90dvh] sm:rounded-xl dark:border-zinc-700 dark:bg-[#141824] dark:text-zinc-100"
             >
-                <header className="flex items-start justify-between gap-4 border-b border-zinc-800 px-4 py-4 sm:px-5">
+                <header className="flex items-start justify-between gap-4 border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
                     <div>
                         <h2
                             id="checklist-settings-title"
@@ -163,7 +165,7 @@ export function ChecklistSettingsDialog({
                         </h2>
                         <p
                             id="checklist-settings-description"
-                            className="mt-1 text-sm leading-relaxed text-zinc-400"
+                            className="mt-1 text-sm leading-relaxed text-stone-600 dark:text-zinc-400"
                         >
                             Choose which completion and collection controls appear in
                             the app.
@@ -173,7 +175,7 @@ export function ChecklistSettingsDialog({
                         type="button"
                         onClick={onClose}
                         aria-label="Close checklist settings"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-200 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
                     >
                         <X className="h-4 w-4" />
                     </button>
@@ -191,10 +193,10 @@ export function ChecklistSettingsDialog({
                     <div className="mt-5 space-y-5">
                         {CHECKLIST_GROUPS.map((group) => (
                             <fieldset key={group.title}>
-                                <legend className="mb-2 text-xs font-semibold uppercase text-zinc-400">
+                                <legend className="mb-2 text-xs font-semibold uppercase text-stone-600 dark:text-zinc-400">
                                     {group.title}
                                 </legend>
-                                <div className="divide-y divide-zinc-800 border-y border-zinc-800">
+                                <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
                                     {group.options.map((option) => {
                                         const scopeOptions =
                                             CHECKLIST_SCOPE_OPTIONS[option.key];
@@ -242,7 +244,7 @@ export function ChecklistSettingsDialog({
                                         );
                                     })}
                                     {group.title === "Ability mastery" ? (
-                                        <div className="border-t border-zinc-800">
+                                        <div className="border-t border-stone-200 dark:border-zinc-800">
                                             <ToggleRow
                                                 checked={namedRecruitAbilityChecksRace}
                                                 description="Checking a named recruit's ability also completes that ability for their race. Race progress never checks off named recruits."
@@ -292,11 +294,11 @@ function AdvancedScopeSettings({
                 aria-expanded={open}
                 disabled={disabled}
                 onClick={() => onOpenChange(!open)}
-                className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-xs font-semibold text-zinc-400 transition-colors hover:bg-zinc-900/60 hover:text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100 dark:focus-visible:ring-amber-300"
             >
                 <SlidersHorizontal className="h-4 w-4" />
                 <span>Advanced</span>
-                <span className="ml-auto font-normal text-zinc-500">
+                <span className="ml-auto font-normal text-stone-600 dark:text-zinc-400">
                     {enabledCount}/{options.length} shown
                 </span>
                 <ChevronDown
@@ -309,7 +311,7 @@ function AdvancedScopeSettings({
             {open ? (
                 <fieldset
                     id={regionId}
-                    className="ml-4 border-l-2 border-zinc-800 py-1 pl-3"
+                    className="ml-4 border-l-2 border-stone-300 py-1 pl-3 dark:border-zinc-800"
                 >
                     <legend className="sr-only">
                         Advanced {checklistKey} checklist settings
@@ -360,20 +362,20 @@ function ToggleRow({
             aria-labelledby={labelId}
             disabled={disabled}
             onClick={() => onChange(!checked)}
-            className={`flex min-h-16 w-full items-center justify-between gap-4 px-2 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
-                prominent ? "rounded-lg bg-zinc-900/80 px-3" : ""
-            } ${disabled ? "cursor-not-allowed opacity-50" : "hover:bg-zinc-900/60"}`}
+            className={`flex min-h-16 w-full items-center justify-between gap-4 px-2 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-amber-300 ${
+                prominent ? "rounded-lg bg-stone-100 px-3 dark:bg-zinc-900/80" : ""
+            } ${disabled ? "cursor-not-allowed opacity-50" : "hover:bg-stone-100/80 dark:hover:bg-zinc-900/60"}`}
         >
             <span className="min-w-0">
                 <span
                     id={labelId}
-                    className="block text-sm font-semibold text-zinc-100"
+                    className="block text-sm font-semibold text-stone-900 dark:text-zinc-100"
                 >
                     {label}
                 </span>
                 <span
                     id={descriptionId}
-                    className="mt-0.5 block text-xs leading-relaxed text-zinc-400"
+                    className="mt-0.5 block text-xs leading-relaxed text-stone-600 dark:text-zinc-400"
                 >
                     {description}
                 </span>
@@ -381,7 +383,7 @@ function ToggleRow({
             <span
                 aria-hidden="true"
                 className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                    checked ? "bg-sky-500" : "bg-zinc-700"
+                    checked ? "bg-indigo-600 dark:bg-sky-500" : "bg-stone-300 dark:bg-zinc-700"
                 }`}
             >
                 <span

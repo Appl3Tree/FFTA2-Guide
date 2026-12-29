@@ -1005,6 +1005,64 @@ for (const row of metaRows) {
     }
 }
 
+const allMissionsModule = await loadTypeScriptModule(
+    "src/data/missions/allMissions.ts",
+);
+const missionLootIndexModule = await loadTypeScriptModule(
+    "src/data/missionLootRewardIndex.ts",
+);
+const lootCatalogModule = await loadTypeScriptModule(
+    "src/data/lootCatalog.ts",
+);
+
+const expectedLootIndex = [];
+for (const m of allMissionsModule.ALL_MISSIONS) {
+    const rawLoot = m.rewards?.loot;
+    const items = [];
+    const pushUnique = (t) => {
+        const trimmed = t.trim();
+        if (trimmed && !items.includes(trimmed)) items.push(trimmed);
+    };
+    if (typeof rawLoot === "string" && rawLoot.trim()) {
+        for (const part of rawLoot.split(",")) pushUnique(part);
+    } else if (Array.isArray(rawLoot)) {
+        for (const item of rawLoot) {
+            for (const part of String(item).split(",")) pushUnique(part);
+        }
+    }
+    if (m.rewards?.other) {
+        for (const part of m.rewards.other.split(/[,;]/)) {
+            const trimmed = part.trim();
+            if (trimmed && lootCatalogModule.getLootSourceEntry(trimmed)) {
+                pushUnique(trimmed);
+            }
+        }
+    }
+    if (m.id === "D4-01") {
+        pushUnique("Strawood");
+    }
+    if (items.length > 0) {
+        expectedLootIndex.push({ id: m.id, name: m.name, arc: m.arc, loot: items });
+    }
+}
+
+const actualLootIndex = missionLootIndexModule.MISSION_LOOT_REWARD_INDEX;
+if (JSON.stringify(actualLootIndex) !== JSON.stringify(expectedLootIndex)) {
+    add(findings, {
+        type: "mission-loot-reward-index-drift",
+        expectedCount: expectedLootIndex.length,
+        actualCount: actualLootIndex.length,
+    });
+}
+
+if (lootCatalogModule.LOOT_CATALOG.length !== 204) {
+    add(findings, {
+        type: "loot-catalog-count-mismatch",
+        expected: 204,
+        actual: lootCatalogModule.LOOT_CATALOG.length,
+    });
+}
+
 const report = {
     counts: {
         abilitySets: abilities.sets.size,

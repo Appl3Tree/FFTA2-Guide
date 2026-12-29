@@ -33,6 +33,16 @@ const PHASE_DEFINITIONS: Array<{
         patterns: [/\bthird\s+bout\b/i, /\bthird\b(?!\s+phase)/i],
     },
     {
+        key: "fourth",
+        title: "Fourth Bout",
+        patterns: [/\bfourth\s+bout\b/i, /\bfourth\b(?!\s+phase)/i],
+    },
+    {
+        key: "fifth",
+        title: "Fifth Bout",
+        patterns: [/\bfifth\s+bout\b/i, /\bfifth\b(?!\s+phase)/i],
+    },
+    {
         key: "elimination",
         title: "Elimination Bout",
         patterns: [/\belimination\s+bout\b/i, /\belimination\b/i],
@@ -145,7 +155,7 @@ const PHASE_DEFINITIONS: Array<{
 ];
 
 const PHASE_LABEL_PATTERN =
-    /\b(entry|second|third|elimination|final\s+phase|final|phase\s*\d+|stage\s*\d+|round\s*\d+|battle\s*\d+|camoa|graszton|moorabella|moora|zedlei(?:\s+forest)?|bisga(?:\s+greenlands)?|nazan(?:\s+mines)?|kthili(?:\s+sands)?)\s*:/gi;
+    /\b(entry|second|third|fourth|fifth|elimination|final\s+phase|final|phase\s*\d+|stage\s*\d+|round\s*\d+|battle\s*\d+|camoa|graszton|moorabella|moora|zedlei(?:\s+forest)?|bisga(?:\s+greenlands)?|nazan(?:\s+mines)?|kthili(?:\s+sands)?)\s*:/gi;
 
 function getPhaseDefinition(text?: string | null) {
     if (!text) return undefined;
@@ -213,15 +223,17 @@ export function getMissionPhaseSummary(
     const phaseOrder: string[] = [];
 
     for (const enemy of mission.enemies ?? []) {
-        const definition = getPhaseDefinition(enemy.notes);
-        if (!definition) continue;
+        const definitions = getPhaseDefinitions(enemy.notes);
+        if (definitions.length === 0) continue;
 
-        if (!phaseEnemies.has(definition.key)) {
-            phaseOrder.push(definition.key);
+        for (const definition of definitions) {
+            if (!phaseEnemies.has(definition.key)) {
+                phaseOrder.push(definition.key);
+            }
+            const list = phaseEnemies.get(definition.key) ?? [];
+            list.push(enemy);
+            phaseEnemies.set(definition.key, list);
         }
-        const list = phaseEnemies.get(definition.key) ?? [];
-        list.push(enemy);
-        phaseEnemies.set(definition.key, list);
     }
 
     if (phaseEnemies.size < 2) {

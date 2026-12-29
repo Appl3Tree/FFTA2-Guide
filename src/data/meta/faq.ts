@@ -106,7 +106,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     {
         id: "auctions",
         question: "Are auctions worth doing early?",
-        answer: "Yes, but save beforehand and do not spend clan points blindly. Auctions open after Now That's a Fire! and let your clan take regional territory. Controlled areas make sidequests appear more often, reduce goods costs in that region, can trigger walking rewards, and can also make rival clans challenge you. Once you become Region Champ, later auctions in that region award items instead of area control.",
+        answer: "Yes, but save beforehand and do not spend clan points blindly. Auctions open after Now That's a Fire! and let your clan take regional territory. Controlled areas make sidequests appear more often, reduce goods costs in that region, can trigger walking rewards, and can also make rival clans challenge you. Once you earn Region Master (5× 1st Place) → Champions for Life (post-intro city sweep), later auctions in that city award items instead of area control.",
         tags: ["Auctions", "Rewards"],
     },
     {
@@ -124,13 +124,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     {
         id: "scions",
         question: "When should I use Scions?",
-        answer: "Use Scions as big swings once the Smash Gauge reaches at least 25%, the unit has the relevant summoning accessory equipped, and the law allows them. Saving more gauge strengthens the effect, but a Scion can be summoned only once per battle. Scion abilities are not permanently learned from AP; without the accessory, that unit cannot use that Scion. Several missions ban Scion summoning, so do not make them your only answer to hard fights.",
+        answer: "Use Scions as big swings once the Smash Gauge turns orange at roughly one-third full (~3 successful actions, or faster with Smash Gauge Bonus privileges), the unit has the relevant summoning accessory equipped, and the law allows them. Saving more gauge strengthens the effect, but a Scion can be summoned only once per battle. Scion abilities are not permanently learned from AP; without the accessory, that unit cannot use that Scion. Several missions ban Scion summoning, so do not make them your only answer to hard fights.",
         tags: ["Scions", "Smash Gauge"],
     },
     {
         id: "chocobo-hunting",
         question: "Where do I find chocobos for Chocobo Knights?",
-        answer: "Chocobos come from random encounters in specific regions: Yellow in Targ Wood, Red in Kthili Sands, Black in Galleria Deep, Green in Zedlei Forest, Brown in Aldanna Range, White in Rupie Mountains, and random colors around Goug. Clear existing random encounters to cycle the map when hunting.",
+        answer: "Chocobos come from random encounters in specific regions: Yellow in Targ Wood, Red in Kthili Sands, Black in Galerria Deep, Green in Zedlei Forest, Brown in Aldanna Range, White in Rupie Mountains, and random colors around Goug. Clear existing random encounters to cycle the map when hunting.",
         tags: ["Chocobos", "Jobs"],
     },
 ];

@@ -211,7 +211,7 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
     ],
     "D4-01": [
         "The Alchemist is the only required target. Remove the two Headless and Ranger if they block the route, but do not harm the protected female Raptor under the law.",
-        "After the battle, visit Sant D'alsa Bluff before crafting Hurdy's instrument to unlock the one-time Flutegrass battle.",
+        "PERMANENT MISSABLE CUTOFF: Visit Sant D'alsa Bluff right after accepting D4-01 or clearing the Aisenfield fight — before crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar, which triggers the hard permanent lock on ME-08 (Flutegrass Battle).",
         "Flutegrass can make the Shining Lute, but that lute has another acquisition route; the Brilliant Theorbo from the standard request is the harder instrument to replace.",
     ],
     "D4-09": [
@@ -354,7 +354,7 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Harming Moogles is forbidden, so check every area effect before confirming it near the two protected units.",
     ],
     "ME-32": [
-        "Declining the auction reward lets Prima Donna hand it over without a fight; demanding it starts this battle and awards a Eureka Crystal.",
+        "Accept their offer to trigger the Clan Battle and win a Eureka Crystal (+ Wind Stone ×2, 2,300 Gil, 58 CP, 30 AP); Refuse to skip combat and receive a Maiden's Kiss instead.",
         "If fighting, remove the Hunter first, then the Spellblade before Poison, Stun, or Death Sickle can disrupt the party. Handle the Raptor and Fencer next.",
         "Leave the two low-level Devotees until last, and do not deploy active Nu Mou units because their actions are forbidden.",
     ],

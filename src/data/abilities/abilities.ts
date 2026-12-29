@@ -580,7 +580,7 @@ export const ABILITIES: Record<AbilityId, AbilityMeta> = {
     bile: {
         id: "bile",
         setId: "sands",
-        name: "bile",
+        name: "Bile",
         description: [
             "Damages and lowers Defense and Magick Resistance.",
         ],
@@ -588,7 +588,7 @@ export const ABILITIES: Record<AbilityId, AbilityMeta> = {
     mucus: {
         id: "mucus",
         setId: "sands",
-        name: "mucus",
+        name: "Mucus",
         description: [
             "Damages and inflicts Slow.",
         ],
@@ -596,7 +596,7 @@ export const ABILITIES: Record<AbilityId, AbilityMeta> = {
     saliva: {
         id: "saliva",
         setId: "sands",
-        name: "saliva",
+        name: "Saliva",
         description: [
             "Damages and decreases Speed.",
         ],
@@ -604,7 +604,7 @@ export const ABILITIES: Record<AbilityId, AbilityMeta> = {
     subsidence: {
         id: "subsidence",
         setId: "sands",
-        name: "subsidence",
+        name: "Subsidence",
         description: [
             "Deals Earth damage.",
         ],

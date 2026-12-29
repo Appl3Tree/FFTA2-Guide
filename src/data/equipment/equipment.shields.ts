@@ -176,7 +176,7 @@ export const SHIELD_EQUIPMENT: Record<EquipmentId, EquipmentMeta> = {
         rst: 5,
         eva: 12,
         spd: 0,
-        immunity: ["Poison", "Blind", "Silence", "Immobilize", "DIsable", "Confuse", "Charm"],
+        immunity: ["Poison", "Blind", "Silence", "Immobilize", "Disable", "Confuse", "Charm"],
         element: ["Holy"],
         description: "It is said this shield was a gift from the world above to a mortal king.",
     },

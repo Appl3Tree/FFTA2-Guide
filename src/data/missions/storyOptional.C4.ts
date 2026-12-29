@@ -36,7 +36,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 2280,
             cp: 26,
-            loot: "Bomb Shell ×2, Giant Feather ×1, Fire Stone ×5"
+            loot: "Bomb Shell ×2, Giant Feather ×1, Fire Stone ×5",
+            other: "Assassin job"
         },
         notes: "",
         tags: ["optional"]
@@ -73,7 +74,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 1600,
             cp: 28,
-            loot: "Tiger Hide ×3, Peppergrass ×1, Ice Stone ×5"
+            loot: "Tiger Hide ×3, Peppergrass ×1, Ice Stone ×5",
+            other: "Fighter job"
         },
         notes: "",
         tags: ["optional"]
@@ -118,7 +120,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 4360,
             cp: 54,
-            loot: "Blood-Darkened Bone ×4, Adamantite ×3"
+            loot: "Blood-Darkened Bone ×4, Adamantite ×3",
+            other: "Chocobo Knight job"
         },
         notes: "",
         tags: ["optional"]
@@ -127,7 +130,7 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         id: "C4-06",
         arc: "C4",
         name: "Of Kupos and Cannons",
-        description: "Strange noises punctuate the night. There's naught but trees and the occasional abandoned well for many leagues, yet the din of",
+        description: "Strange noises punctuate the night. There's naught but trees and the occasional abandoned well for many leagues, yet the din of \"kupo\"s and firearms is quite overwhelming. I can scarcely focus, never mind study, and so I find myself turning to frivolous fictions. Predictably, my schoolwork has begun to suffer and my very future is now in peril. Please find the cause of this nuisance and put a stop to it! -Orposi, Sophomore (again)",
         rank: 22,
         region: "Camoa",
         fee: 400,
@@ -154,7 +157,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 2870,
             cp: 44,
-            loot: "Tyrant Hide ×4, Alraune Drill ×2"
+            loot: "Tyrant Hide ×4, Alraune Drill ×2",
+            other: "Flintlock job"
         },
         notes: "",
         tags: ["optional"]
@@ -190,7 +194,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 2350,
             cp: 38,
-            loot: "Hedychium Pollen ×4, Leucojum ×3"
+            loot: "Hedychium Pollen ×4, Leucojum ×3",
+            other: "Raptor job"
         },
         notes: "",
         tags: ["optional"]
@@ -263,7 +268,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 2350,
             cp: 36,
-            loot: "Quince ×4"
+            loot: "Quince ×4",
+            other: "Scholar job"
         },
         notes: "",
         tags: ["optional"]
@@ -303,7 +309,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 2790,
             cp: 46,
-            loot: "Earth Sigil ×5"
+            loot: "Earth Sigil ×5",
+            other: "Trickster job"
         },
         notes: "",
         tags: ["optional", "job-unlock"]
@@ -382,7 +389,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 5340,
             cp: 58,
-            loot: "Body Ceffyl ×4"
+            loot: "Body Ceffyl ×4",
+            other: "Master Monk job"
         },
         notes: "",
         tags: ["optional"]
@@ -420,7 +428,8 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         rewards: {
             gil: 6150,
             cp: 56,
-            loot: "Einherjarium ×3, Orichalcum ×2"
+            loot: "Einherjarium ×3, Orichalcum ×2",
+            other: "Seer job"
         },
         notes: "",
         tags: ["optional"]

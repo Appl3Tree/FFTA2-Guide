@@ -36,12 +36,15 @@ if (firebaseEnabled) {
     googleProvider = new GoogleAuthProvider();
 }
 
+export function guideDocRef(uid: string) {
+    if (!db) throw new Error("Cloud storage is unavailable.");
+    return doc(db, "users", uid, "guides", GUIDE_SLUG);
+}
+
 export {
     app,
     auth,
     createUserWithEmailAndPassword,
-    db,
-    doc,
     firebaseEnabled,
     firebaseSignOut,
     getDoc,

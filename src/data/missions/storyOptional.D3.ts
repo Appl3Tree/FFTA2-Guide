@@ -374,7 +374,7 @@ export const OPTIONAL_MISSIONS_D3: Mission[] = [
         enemies: [],
         strategy: [
             "Capture a Black Chocobo with a Moogle Chocobo Knight before accepting the delivery turn-in.",
-            "Search the Galleria Deep during Coppersun for the One-eyed Evil encounter. Defeat every other enemy, weaken the Black Chocobo to critical HP, then mount it with the Chocobo Knight.",
+            "Search the Galerria Deep during Coppersun for the One-eyed Evil encounter. Defeat every other enemy, weaken the Black Chocobo to critical HP, then mount it with the Chocobo Knight.",
         ],
         rewards: {
             gil: 1750,

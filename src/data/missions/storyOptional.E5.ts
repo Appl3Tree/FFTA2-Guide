@@ -64,11 +64,15 @@ export const OPTIONAL_MISSIONS_E5: Mission[] = [
             adaptability: 54,
         },
         enemies: [],
-        strategy: [        ],
+        strategy: [
+            "Prerequisite checklist: (1) Clear the 4 regional Cups manually — A2-01 Camoa Cup → A2-05 Graszton Cup → A2-09 Moorabella Cup → A2-13 Fluorgis Cup (for Gigas Pendant & Pin of Order; do NOT dispatch); (2) Complete Mack's Tome chain — A1-03 → A1-04 → B1-01 → B1-02 The Last Step (for Earrings of the Dead); (3) Reach Postgame (Game Complete save); (4) Reach Teamwork 54 and Adaptability 54.",
+            "Non-combat recruitment event on Baptiste Hill — visit with 1 member once all prerequisites are met to recruit Montblanc.",
+        ],
         rewards: {
             gil: 7880,
             cp: 98,
-            loot: "Emperor Scale ×1"
+            loot: "Emperor Scale ×1",
+            other: "Montblanc joins the clan"
         },
         notes: "",
         tags: ["optional"]
