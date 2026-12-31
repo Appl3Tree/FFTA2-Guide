@@ -358,6 +358,7 @@ export function MissionTabs() {
 
     const [focusedStoryMissionId, setFocusedStoryMissionId] =
         React.useState<string>("");
+    const [storyJump, setStoryJump] = React.useState<{ anchorId: string } | null>(null);
     const [activeArc, setActiveArc] = useGuidePreference<ArcFilter>(
         "filters.missions.arc",
         "ALL",
@@ -426,11 +427,15 @@ export function MissionTabs() {
     );
     const [visibleCount, setVisibleCount] = React.useState(MOBILE_BATCH_SIZE);
     const detailRef = React.useRef<HTMLDivElement>(null);
-    const storyStepRefs = React.useRef<Record<string, HTMLLIElement | null>>(
-        {},
-    );
-    const checkpointRefs = React.useRef<Record<string, HTMLElement | null>>({});
     const filterId = React.useId();
+
+    React.useLayoutEffect(() => {
+        if (!storyJump) return;
+        const target = document.getElementById(storyJump.anchorId);
+        if (!target) return;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: "instant", block: "start" });
+    }, [storyJump]);
 
     const missionTrackingEnabled =
         isChecklistEnabled("missions") &&
@@ -639,24 +644,18 @@ export function MissionTabs() {
     }, [activeFocusMission]);
 
     const handleJumpToCutoff = () => {
+        const { checkpointAnchorId, targetMissionId } = nextCutoff;
         if (focusMode) {
             const targetIndex = storyRouteMissions.findIndex(
-                (mission) => mission.id === nextCutoff.targetMissionId,
+                (mission) => mission.id === targetMissionId,
             );
-            if (targetIndex >= 0) setFocusStepIndex(targetIndex);
-            return;
+            if (targetIndex < 0) return;
+            setFocusStepIndex(targetIndex);
+        } else if (!checkpointAnchorId) {
+            setFocusedStoryMissionId(targetMissionId);
         }
-        const { checkpointAnchorId, targetMissionId } = nextCutoff;
-        setFocusedStoryMissionId(targetMissionId);
-        window.requestAnimationFrame(() => {
-            const checkpoint = checkpointAnchorId
-                ? checkpointRefs.current[checkpointAnchorId]
-                : null;
-            (checkpoint ?? storyStepRefs.current[targetMissionId])?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
-        });
+        // Opening the preceding battle after a jump moves its checkpoint offscreen.
+        setStoryJump({ anchorId: checkpointAnchorId ?? `story-mission-${targetMissionId}` });
     };
 
     const handleCompleteAndAdvance = () => {
@@ -686,25 +685,13 @@ export function MissionTabs() {
     const handleResumeNextStory = () => {
         if (isFlutegrassCutoffPending) {
             setFocusedStoryMissionId("ME-08");
-            window.requestAnimationFrame(() => {
-                checkpointRefs.current["checkpoint-flutegrass-ponr"]?.scrollIntoView(
-                    {
-                        behavior: "smooth",
-                        block: "start",
-                    },
-                );
-            });
+            setStoryJump({ anchorId: "checkpoint-flutegrass-ponr" });
             return;
         }
         const target = nextUncheckedStoryMission ?? storyRouteMissions[0];
         if (!target) return;
         setFocusedStoryMissionId(target.id);
-        window.requestAnimationFrame(() => {
-            storyStepRefs.current[target.id]?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
-        });
+        setStoryJump({ anchorId: `story-mission-${target.id}` });
     };
 
     const handleSearchChange = (value: string) => {
@@ -1111,7 +1098,13 @@ export function MissionTabs() {
                     ) : null}
 
                     {focusMode && activeFocusMission ? (
-                        <div className="space-y-4">
+                        <div
+                            id={`story-mission-${activeFocusMission.id}`}
+                            tabIndex={-1}
+                            role="group"
+                            aria-label={activeFocusMission.name}
+                            className="scroll-mt-24 space-y-4 focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300"
+                        >
                             {/* Focus Mode Thumb-Friendly Top Controls */}
                             <div className="grimoire-companion-strip flex flex-wrap items-center justify-between gap-2 rounded-sm p-3">
                                 <button
@@ -1210,8 +1203,10 @@ export function MissionTabs() {
                                 return (
                                     <aside
                                         key={checkpoint.id}
+                                        id={checkpoint.id}
+                                        tabIndex={-1}
                                         aria-label={checkpoint.title}
-                                        className={`space-y-2.5 rounded-sm border border-l-[3px] p-3.5 ${
+                                        className={`scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300 ${
                                             checkpoint.tone === "danger"
                                                 ? "border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25"
                                                 : checkpoint.tone === "amber"
@@ -1332,11 +1327,9 @@ export function MissionTabs() {
                                 return (
                                     <li
                                         key={mission.id}
-                                        ref={(el) => {
-                                            storyStepRefs.current[mission.id] =
-                                                el;
-                                        }}
-                                        className="scroll-mt-24 space-y-3"
+                                        id={`story-mission-${mission.id}`}
+                                        tabIndex={-1}
+                                        className="scroll-mt-24 space-y-3 focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300"
                                     >
                                         <div className="space-y-1">
                                             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -1429,15 +1422,11 @@ export function MissionTabs() {
                                                 <aside
                                                     key={checkpoint.id}
                                                     id={checkpoint.id}
-                                                    ref={(el) => {
-                                                        checkpointRefs.current[
-                                                            checkpoint.id
-                                                        ] = el;
-                                                    }}
+                                                    tabIndex={-1}
                                                     aria-label={
                                                         checkpoint.title
                                                     }
-                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 sm:ml-4 ${calloutToneClass}`}
+                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 focus-visible:ring-2 focus-visible:ring-amber-700 sm:ml-4 dark:focus-visible:ring-amber-300 ${calloutToneClass}`}
                                                 >
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <span
