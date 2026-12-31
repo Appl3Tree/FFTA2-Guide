@@ -73,7 +73,7 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Get Flutegrass in ME-08 before taking the only Strawood back to Hurdy or making his instrument. You can still win the other instrument later: Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (aim for round four) or ME-44 (Special Rank A).",
+            "Get Flutegrass in ME-08 before turning Making Music in to Hurdy in Fluorgis (that turn-in permanently locks ME-08) or spending your sole Strawood. You can still win the other instrument later: Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (rounds 3–5; within 2 rounds gives Nirvana; round 4 is safest) or ME-44 (Special Rank A).",
     },
     "D4-07": {
         status: "recoverable",
@@ -188,7 +188,7 @@ export const BAZAAR_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "Uses the sole Strawood (mutually exclusive in the Bazaar with Shining Lute), but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf (aim for round four; very fast clears award Nirvana) or ME-44 Special Rank A.",
+            "Uses the sole Strawood (mutually exclusive in the Bazaar with Shining Lute), but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf (rounds 3–5; within 2 rounds gives Nirvana; round cutoff varies slightly across guides so round 4 is safest) or ME-44 Special Rank A.",
     },
 };
 

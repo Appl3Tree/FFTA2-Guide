@@ -695,7 +695,7 @@ export const AUCTION_RECORDS: readonly AuctionRecordEntry[] = [
         title: "Played",
         requirement: "Participate in 20 auction rounds",
         reward: "Unlocks the Token Emporium",
-        notes: "Lets you buy extra coins with CP before bidding: 1-Coin (5 CP), 2-Coin (10 CP), 5-Coin (70 CP), plus 3-Coin tokens at the price shown in the Token Emporium. Purchased coins expire after that auction.",
+        notes: "Lets you buy extra coins with CP before bidding: 1-Coin (5 CP), 2-Coin (10 CP), 3-Coin (20 CP), and 5-Coin (70 CP). Purchased coins expire after that auction.",
     },
     {
         id: "bonuses",
@@ -794,7 +794,7 @@ export const BRIGHTMOON_TOR_TOWERS: readonly BrightmoonTorTowerEntry[] = [
             "High-tier monster loot from Nemeshis and Brightmoon Tor variants",
         ],
         tacticalTips: [
-            "Loadout before entering: bring a Thief with Steal Accessory (Jambiya) for Blackwinds carrying Orb of Minwu on Floors 1–3, plus a Gria or Faerie Shoes unit for the Floor 3 Crimson Tear urn.",
+            "Unchanging Law on every floor of all 3 Ascents: No Summoning Scions (never use Scions!). Bring a Thief with Steal Accessory (Jambiya) for Blackwinds carrying Orb of Minwu on Floors 1–3, plus a Gria or Faerie Shoes unit for the Floor 3 Crimson Tear urn.",
             "Crimson Tear path: Floor 1 sole crystal → Floor 2 right crystal (on repeat runs, avoid the shortcut crystal if you still need the Tear) → Floor 3 urn across the gap (re-enterable if skipped).",
             "HP and MP carry over between floors unless a unit levels up — heal to full before touching the exit crystal.",
             "Bring Pierce or Rend Armor/physicals for Humbaba's Mirror Mail on the Watch, plus Ribbons/Orb of Minwu against Nemeshis status ailments and Slow. Units with Invisible cannot activate crystals.",
@@ -814,7 +814,7 @@ export const BRIGHTMOON_TOR_TOWERS: readonly BrightmoonTorTowerEntry[] = [
         notableSteals: ["Endgame monster loot from Lv. 99 Evil Eyes and Orthros"],
         tacticalTips: [
             "Snowy Tear path: Floor 1 clear all enemies for the spawned crystal → Floor 2 sole crystal → Floor 3 clear all enemies and have the rest of the team use the ordinary crystal first, sending your Gria/Faerie Shoes unit through the isolated gap crystal LAST → Floor 4 urn.",
-            "Evil Eyes absorb Dark and are weak to Holy, while Orthros is weak to Air — bring direct Holy attacks, Wind burst, and non-Scion healing (check the active floor law before relying on Scions).",
+            "Evil Eyes absorb Dark and are weak to Holy, while Orthros is weak to Air — bring direct Holy attacks, Wind burst, and non-Scion healing (every floor across all 3 towers forbids Summoning Scions).",
             "Prepare KO/status protection (Ribbons, Orb of Minwu, Angel Rings) because Evil Eyes move fast and combine Ahriman gazes with Turning.",
         ],
     },
@@ -833,7 +833,7 @@ export const BRIGHTMOON_TOR_TOWERS: readonly BrightmoonTorTowerEntry[] = [
         tacticalTips: [
             "Azure Tear path: Floor 1 clear all enemies → Floor 2 crystal → Floor 3 send the main team through the ordinary crystal first and your Faerie Shoes/Gria unit through the isolated gap crystal LAST → Floor 4 crystal → Floor 5 pickup.",
             "Bring a Thief with Steal Accessory to continue farming unlimited Orbs of Minwu (male-accessible status immunity) from Blackwinds.",
-            "Enemies move extremely fast and carry Turning; stabilize with Haste, Reraise, Doublecast direct healing (verify active floor law before relying on Scions), and Water attacks against Blackwinds.",
+            "Enemies move extremely fast and carry Turning; stabilize with Haste, Reraise, Doublecast direct healing (No Summoning Scions applies on every floor of all 3 towers), and Water attacks against Blackwinds.",
         ],
     },
 ];

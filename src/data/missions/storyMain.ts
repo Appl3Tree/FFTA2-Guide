@@ -534,13 +534,13 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Randomized Name",
                 job: "Antlion",
-                quantity: 3,
-                notes: "Support pit beasts that advance from the sands while you pressure the mark.",
+                quantity: 2,
+                notes: "2 initial Antlions (Lv. 13 and Lv. 12) open the fight; KO'ing smaller Antlions triggers reinforcements (Lv. 18 Sandpit / Pit Beast, Lv. 13 & Lv. 11 Antlions).",
             },
         ],
         strategy: [
             "After your first auction, take Pearls in the Deep from the pub and head into the Galerria Deep. Leave Nu Mou out of your team (or have them wait), since the Law forbids them from acting.",
-            "Use the starting ledge to take out advancing Antlions and attack from safety. Bring a Bishop with Aero or another ranged attacker who isn’t Nu Mou.",
+            "The battle opens with 2 Antlions (Lv. 13 and Lv. 12) alongside the Lv. 16 Lord of the Flowsand, and knocking out smaller Antlions triggers reinforcements (including Pit Beasts / Sandpits). Use the starting ledge to control advancing Antlions and focus the Lord with non-Nu Mou ranged attacks such as Aero.",
             "The Lord of the Flowsand uses Draw In to pull allies into the pit, drain their HP, and heal itself. Once you have room to attack safely, focus on the Lord to end the fight.",
         ],
         rewards: {
@@ -796,9 +796,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Save before you start Making Music. After accepting it, check Sant D'alsa Bluff in the Zegrots Stones for the Flutegrass battle (ME-08). If it isn’t there yet, win the Aisenfield fight and go straight to Sant D'alsa Bluff. Get Flutegrass before returning to Hurdy in Fluorgis or before crafting his instrument.",
+            "Save before you start Making Music. After accepting it, check Sant D'alsa Bluff in the Zegrots Stones for the Flutegrass battle (ME-08). If it isn’t there yet, win the Aisenfield fight and go straight to Sant D'alsa Bluff before crafting his instrument. Turning Making Music in to Hurdy in Fluorgis permanently locks out ME-08 and Flutegrass (and crafting Brilliant Theorbo with your sole Strawood also blocks making Shining Lute).",
             "In Aisenfield, you only need to defeat the Alchemist. Don’t damage the Gria Raptor, even with attacks aimed at nearby enemies: that breaks Harming Females. Watch for the Ranger’s traps and Mirror Items, which reverses item effects. Finish the Alchemist before the Ranger sets two traps to earn I Activate My Trap Card!",
-            "Hurdy’s Request has two recipes, but you only get one Strawood. Shining Lute uses Flutegrass and teaches Magick Ballad; Brilliant Theorbo uses Spiral Vine. You can also win Shining Lute from The Rivalry of the Rupies (D1-07), or Brilliant Theorbo by aiming to clear Bonga Bugle - Mistleaf (E1-04) in round four or drawing Special Rank A at the Luck-Stick Trader (ME-44) in Fluorgis.",
+            "Hurdy’s Request has two recipes, but you only get one Strawood. Shining Lute uses Flutegrass and teaches Magick Ballad; Brilliant Theorbo uses Spiral Vine. You can also win Shining Lute from The Rivalry of the Rupies (D1-07), or Brilliant Theorbo from Bonga Bugle - Mistleaf (E1-04: clear within 2 rounds for Nirvana, or wait until rounds 3–5 for Brilliant Theorbo [aim for round 4; upper cutoff varies slightly across guides]) or drawing Special Rank A at the Luck-Stick Trader (ME-44) in Fluorgis.",
         ],
         rewards: {
             gil: 4730,

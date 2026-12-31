@@ -388,11 +388,11 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Black Mage": {
-        "prerequisites": "Humes must master one White Mage action ability. Moogles start with Black Mage. For Nu Mou, check the job list first; if Black Mage is locked, master one White Mage action ability.",
+        "prerequisites": "Humes must master one White Mage action ability. Nu Mou and Moogles start with Black Mage unlocked from the beginning.",
         "prerequisitesByRace": {
             "Hume": "Master one White Mage action ability.",
             "Moogle": null,
-            "Nu Mou": "Check the job list first. If Black Mage is locked, master one White Mage action ability."
+            "Nu Mou": null
         },
         "abilities": {
             "fire": {

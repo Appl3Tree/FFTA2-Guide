@@ -44,7 +44,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         tone: "amber",
         paragraphs: [
             "Jylland is the region spanning two continents — Loar (Camoa, Graszton, Moorabella) and western Ordalia (Fluorgis, Goug). Winning 1st place 5 times unlocks the Region Master title, which enables sweeping every territory in a city during a post-intro auction to hold them as Champions for Life and open Treasure/Artifact Auctions the next year. Winning every lot in an artifact auction yields one of that city's eight Grand Prizes; saving before auction season opens lets you reload until the prize pool rolls the item you want.",
-            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding for extra tokens: 1-Coin for 5 CP, 2-Coin for 10 CP, 5-Coin for 70 CP, plus 3-Coin tokens at the price shown in-game), and the Region Master title (owning a region gives 20% off shop purchases, 20% more Gil when selling, and half-price pub fees)."
+            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding for extra tokens: 1-Coin for 5 CP, 2-Coin for 10 CP, 3-Coin for 20 CP, and 5-Coin for 70 CP), and the Region Master title (owning a region gives 20% off shop purchases, 20% more Gil when selling, and half-price pub fees)."
         ],
         bullets: [
             "Camoa Grand Prizes (Camoa, Targ Wood, Baptiste Hill): Black Hat, Ever Robe, Gleisburst, Judicer's Coat, Mjolnir, Ribbon, Veil of Wiyu, Zeus Mace.",
@@ -186,7 +186,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         subtitle: "Endgame endurance towers, one-time Tears, and repeatable Moon Maidens.",
         tone: "indigo",
         paragraphs: [
-            "Brightmoon Tor is a three-tower endurance dungeon unlocked by clearing its prerequisite quests and reading the corresponding pub Rumors in order: 'The Mysterious Tower', 'The Mysterious Tower, Part 2', and 'The Mysterious Tower, Part 3'. HP and MP carry over between floors unless a unit levels up, and units with Invisible cannot activate exit crystals.",
+            "Brightmoon Tor is a three-tower endurance dungeon unlocked by clearing its prerequisite quests and reading the corresponding pub Rumors in order: 'The Mysterious Tower', 'The Mysterious Tower, Part 2', and 'The Mysterious Tower, Part 3'. Every floor across all three Ascents shares the same unchanging Law: No Summoning Scions. HP and MP carry over between floors unless a unit levels up, and units with Invisible cannot activate exit crystals.",
             "Each tower hides one unique, one-time Tear accessory behind a gap that requires a Gria or a unit equipped with Faerie Shoes. If you miss a Tear, you can re-enter the tower to claim it; after clearing a tower once, a Floor 2 shortcut crystal lets repeat runs warp straight to that tower's Watch."
         ],
         bullets: [
