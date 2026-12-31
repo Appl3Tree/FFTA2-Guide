@@ -980,7 +980,7 @@ export const DIFFICULTY_AND_LOOT_RULES: readonly DifficultyLootRule[] = [
         details: [
             "Strawood is strictly 1-per-playthrough (obtained from D4-01: Making Music in Aisenfield), making the Bazaar choice between Shining Lute and Brilliant Theorbo mutually exclusive.",
             "Flutegrass is FFTA2's only permanently missable loot: inside D4-01 (Making Music), visit Sant D'alsa Bluff (ME-08) right after accepting the bill or straight after Aisenfield — BEFORE returning to Fluorgis to turn in Strawood or crafting Hurdy's Request in the Bazaar.",
-            "Both instruments still have non-Bazaar sources: Shining Lute from D1-07 (The Rivalry of the Rupies), and Brilliant Theorbo by aiming for a round-four clear in E1-04 (Bonga Bugle - Mistleaf; very fast clears award Nirvana instead) or drawing Special Rank A in ME-44 (The Luck-Stick Trader in Fluorgis).",
+            "Both instruments still have non-Bazaar sources: Shining Lute from D1-07 (The Rivalry of the Rupies), and Brilliant Theorbo in E1-04 (Bonga Bugle - Mistleaf) by waiting until the 3rd stopwatch tick passes on the turn bar and finishing in rounds 4–5 (aim for round 4; rounds 1–3, or 0–2 stopwatch ticks, award Nirvana and the exact upper cutoff past round 5 is not confirmed) or as a backup by drawing Special Rank A in ME-44 (The Luck-Stick Trader in Fluorgis).",
         ],
     },
 ];

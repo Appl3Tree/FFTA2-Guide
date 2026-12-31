@@ -269,7 +269,7 @@ const CURATED_LOOT_METADATA: Readonly<Record<string, CuratedLootMeta>> = {
     },
     strawood: {
         sourceNotes:
-            "UNIQUE (1 per playthrough): Obtained from D4-01 (Making Music) in Aisenfield. Forces a one-time Bazaar choice in Hurdy's Request between Shining Lute (Strawood + Flutegrass; also winnable from D1-07) and Brilliant Theorbo (Strawood + Spiral Vine; also obtainable by aiming for a round-four clear in E1-04 — very fast clears award Nirvana instead — or Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
+            "UNIQUE (1 per playthrough): Obtained from D4-01 (Making Music) in Aisenfield. Forces a one-time Bazaar choice in Hurdy's Request between Shining Lute (Strawood + Flutegrass; also winnable from D1-07) and Brilliant Theorbo (Strawood + Spiral Vine; also obtainable in E1-04 by waiting until the 3rd stopwatch tick passes on the turn bar for rounds 4–5 — aim for round 4, since rounds 1–3 [0–2 stopwatch ticks] award Nirvana and the exact upper cutoff past round 5 is not confirmed — or Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis as a backup).",
     },
     "high arcana": {
         sourceNotes:

@@ -146,7 +146,7 @@ const UNIQUE_MATERIAL_CAVEATS: Readonly<Record<string, string>> = {
     "hurdys-request-rank-a-shining-lute":
         "Stocks one copy per submission, but only 1 Strawood exists per save — Shining Lute and Brilliant Theorbo are mutually exclusive in the Bazaar (another Shining Lute can be won in D1-07).",
     "hurdys-request-rank-b-brilliant-theorbo":
-        "Stocks one copy per submission, but only 1 Strawood exists per save — Brilliant Theorbo and Shining Lute are mutually exclusive in the Bazaar (recover Brilliant Theorbo via E1-04 round-four clear or ME-44 Special Rank A).",
+        "Stocks one copy per submission, but only 1 Strawood exists per save — Brilliant Theorbo and Shining Lute are mutually exclusive in the Bazaar (recover Brilliant Theorbo in E1-04 by waiting past the 3rd stopwatch tick for rounds 4–5 and aiming for round 4 — rounds 1–3 award Nirvana — or via ME-44 Special Rank A backup).",
 };
 
 export function isRepeatCraftResult(resultOrId: string): boolean {

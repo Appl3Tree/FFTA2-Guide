@@ -2,12 +2,12 @@ import type { BazaarRecipe } from "../types/ffta2";
 
 export const BAZAAR_SECTION_NOTES: Readonly<Record<string, string>> = {
     "Hurdy's Request":
-        "One-time Bazaar choice: only 1 Strawood exists per save, and Flutegrass (used ONLY for Shining Lute) is permanently missable — visit Sant D'alsa Bluff (ME-08) inside D4-01 Making Music (after accepting the bill or straight after Aisenfield) BEFORE turning in Strawood in Fluorgis or crafting Hurdy's Request. Shining Lute vs. Brilliant Theorbo are mutually exclusive in the Bazaar, though both have alternate sources (Shining Lute from D1-07 The Rivalry of the Rupies; Brilliant Theorbo by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf — very fast clears award Nirvana instead — or Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
+        "One-time Bazaar choice: only 1 Strawood exists per save, and Flutegrass (used ONLY for Shining Lute) is permanently missable — visit Sant D'alsa Bluff (ME-08) inside D4-01 Making Music (after accepting the bill or straight after Aisenfield) BEFORE turning in Strawood in Fluorgis or crafting Hurdy's Request. Shining Lute vs. Brilliant Theorbo are mutually exclusive in the Bazaar, though both have alternate sources (Shining Lute from D1-07 The Rivalry of the Rupies; Brilliant Theorbo in E1-04 Bonga Bugle - Mistleaf by waiting until the 3rd stopwatch tick passes on the turn bar and finishing in rounds 4–5 — aim for round 4, since rounds 1–3 [0–2 stopwatch ticks] award Nirvana and the exact upper cutoff past round 5 is not confirmed — or Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis as a backup).",
 };
 
 export const BAZAAR_RECIPE_NOTES: Readonly<Record<string, string>> = {
     "hurdys-request-rank-a-shining-lute":
-        "Uses the unique Strawood and missable Flutegrass (ME-08 in Sant D'alsa Bluff — clear before turning in Strawood or crafting Hurdy's Request). Mutually exclusive in the Bazaar with Brilliant Theorbo, which can still be won by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf (very fast clears award Nirvana) or Special Rank A in ME-44 The Luck-Stick Trader.",
+        "Uses the unique Strawood and missable Flutegrass (ME-08 in Sant D'alsa Bluff — clear before turning in Strawood or crafting Hurdy's Request). Mutually exclusive in the Bazaar with Brilliant Theorbo, which can still be won in E1-04 Bonga Bugle - Mistleaf by waiting until the 3rd stopwatch tick passes on the turn bar for rounds 4–5 (aim for round 4; rounds 1–3, or 0–2 stopwatch ticks, award Nirvana and the exact upper cutoff past round 5 is not confirmed) or as a backup from Special Rank A in ME-44 The Luck-Stick Trader.",
     "hurdys-request-rank-b-brilliant-theorbo":
         "Uses Spiral Vine and the unique Strawood (does not consume Flutegrass). Mutually exclusive in the Bazaar with Shining Lute, which can also be won via D1-07 The Rivalry of the Rupies.",
 };

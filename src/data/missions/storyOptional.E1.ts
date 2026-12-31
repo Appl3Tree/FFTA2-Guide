@@ -147,14 +147,14 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
         ],
         strategy: [
             "Decide before deployment whether you want the weapon bonus or Blue Magick. For Dragon Force, bring Learn and a Beastmaster with Drake Beast Lore (Hurdy-gurdy), and keep the Nidhogg alive until it casts on the learner.",
-            "For the speed reward, check levels under Harming the Weak and remove the Malboro and Deathscythe early. Clearing within 2 rounds awards Nirvana; finishing in rounds 3–5 awards Brilliant Theorbo (aim for round 4, as the exact round cutoff varies slightly across guides). Skip the spell-learning detour on a timed attempt.",
-            "Brilliant Theorbo can also be drawn as Special Rank A in ME-44, The Luck-Stick Trader in Fluorgis.",
+            "For the speed reward, check levels under Harming the Weak and remove the Malboro and Deathscythe early. Clearing in rounds 1–3 (0–2 stopwatch ticks on the turn bar) awards Nirvana; to aim for Brilliant Theorbo instead, wait until the 3rd stopwatch tick passes on the turn bar and finish in rounds 4–5 (aim for round 4; the exact upper cutoff past round 5 is not confirmed). Skip the spell-learning detour on a timed attempt.",
+            "Brilliant Theorbo can also be drawn as a backup from Special Rank A in ME-44, The Luck-Stick Trader in Fluorgis.",
         ],
         rewards: {
             gil: 6970,
             cp: 68,
             loot: "Onion ×1",
-            other: "Speed bonus: clear within 2 rounds for Nirvana, or rounds 3–5 for Brilliant Theorbo (round cutoff varies slightly across guides; round 4 is safest)."
+            other: "Speed bonus: rounds 1–3 (0–2 stopwatch ticks on the turn bar) award Nirvana; wait until the 3rd stopwatch tick passes and finish in rounds 4–5 (aim for round 4; exact upper cutoff past round 5 not confirmed) for Brilliant Theorbo, or use ME-44 Special Rank A as a backup."
         },
         notes: "",
         tags: ["optional"]

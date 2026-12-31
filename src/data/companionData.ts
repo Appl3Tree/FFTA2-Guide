@@ -73,7 +73,7 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Get Flutegrass in ME-08 before turning Making Music in to Hurdy in Fluorgis (that turn-in permanently locks ME-08) or spending your sole Strawood. You can still win the other instrument later: Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (rounds 3–5; within 2 rounds gives Nirvana; round 4 is safest) or ME-44 (Special Rank A).",
+            "Get Flutegrass in ME-08 before turning Making Music in to Hurdy in Fluorgis (that turn-in permanently locks ME-08) or spending your sole Strawood. You can still win the other instrument later: Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (rounds 1–3, or 0–2 stopwatch ticks on the turn bar, award Nirvana; wait until the 3rd stopwatch tick passes for rounds 4–5 and aim for round 4 — exact upper cutoff past round 5 is not confirmed) or ME-44 (Special Rank A backup).",
     },
     "D4-07": {
         status: "recoverable",
@@ -163,7 +163,7 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
     "E1-04": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Alternate Brilliant Theorbo source (aim for a round-four clear; very fast clears award Nirvana instead).",
+        method: "Alternate Brilliant Theorbo source: rounds 1–3 (0–2 stopwatch ticks on the turn bar) award Nirvana; wait until the 3rd stopwatch tick passes and finish in rounds 4–5 (aim for round 4; exact upper cutoff past round 5 is not confirmed), or use ME-44 Special Rank A as a backup.",
     },
     "ME-44": {
         status: "recoverable",
@@ -188,7 +188,7 @@ export const BAZAAR_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "Uses the sole Strawood (mutually exclusive in the Bazaar with Shining Lute), but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf (rounds 3–5; within 2 rounds gives Nirvana; round cutoff varies slightly across guides so round 4 is safest) or ME-44 Special Rank A.",
+            "Uses the sole Strawood (mutually exclusive in the Bazaar with Shining Lute), but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf (rounds 1–3, or 0–2 stopwatch ticks on the turn bar, award Nirvana; wait until the 3rd stopwatch tick passes for rounds 4–5 and aim for round 4 — exact upper cutoff past round 5 is not confirmed) or ME-44 Special Rank A as a backup.",
     },
 };
 
@@ -981,7 +981,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
             },
             {
                 recipeId: "hurdys-request-rank-b-brilliant-theorbo",
-                highlight: "Spiral Vine + Strawood (2,500 Gil) → Bard Soul Etude. Alternate source: E1-04 Bonga Bugle - Mistleaf (aim for round four; very fast clears give Nirvana) or ME-44 Special Rank A.",
+                highlight: "Spiral Vine + Strawood (2,500 Gil) → Bard Soul Etude. Alternate source: E1-04 Bonga Bugle - Mistleaf (wait until the 3rd stopwatch tick passes for rounds 4–5 and aim for round 4; rounds 1–3 award Nirvana) or ME-44 Special Rank A backup.",
                 priority: "Cutoff Choice",
                 recovery: BAZAAR_RECOVERY_META["hurdys-request-rank-b-brilliant-theorbo"],
             },
@@ -1206,7 +1206,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "pickup",
                 progressKey: "pickup-d4-01-flutegrass-verified",
                 label: "Get Flutegrass and choose an instrument",
-                detail: "Check that you have Flutegrass before spending your only Strawood. You can also win Shining Lute from D1-07 or Brilliant Theorbo from E1-04 (aim for round four) or ME-44 (Special Rank A).",
+                detail: "Check that you have Flutegrass before spending your only Strawood. You can also win Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (wait until the 3rd stopwatch tick passes for rounds 4–5 and aim for round 4; rounds 1–3 award Nirvana) or ME-44 (Special Rank A backup).",
                 modes: ["100%"],
                 recovery: "permanent",
                 recoveryNote: "Strawood is 1 per save; Flutegrass cannot be recovered once ME-08 locks.",
