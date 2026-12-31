@@ -170,7 +170,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Thief": {
-        "prerequisites": "Master 1 Soldier A-ability (Hume)",
+        "prerequisites": "Master 1 Soldier action ability (Hume)",
         "abilities": {
             "loot-lv-1": {
                 "type": "Action",
@@ -245,7 +245,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Archer": {
-        "prerequisites": "Master 1 Soldier A-ability (Hume)",
+        "prerequisites": "Master 1 Soldier action ability (Hume)",
         "abilities": {
             "focus": {
                 "type": "Action",
@@ -388,11 +388,11 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Black Mage": {
-        "prerequisites": "Hume: Master 1 White Mage A-ability · Moogle: Base starting job (Moogle has no White Mage) · Nu Mou: Early caster (sources disagree on whether 1 White Mage A-ability is required)",
+        "prerequisites": "Humes must master one White Mage action ability. Moogles start with Black Mage. For Nu Mou, check the job list first; if Black Mage is locked, master one White Mage action ability.",
         "prerequisitesByRace": {
-            "Hume": "Master 1 White Mage A-ability",
+            "Hume": "Master one White Mage action ability.",
             "Moogle": null,
-            "Nu Mou": "Base or 1 White Mage A-ability (sources disagree)"
+            "Nu Mou": "Check the job list first. If Black Mage is locked, master one White Mage action ability."
         },
         "abilities": {
             "fire": {
@@ -475,7 +475,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Fighter": {
-        "prerequisites": "Complete Quest C4-02 (To Be a Fighter), master 3 Soldier A-abilities",
+        "prerequisites": "Complete Quest C4-02 (To Be a Fighter), master 3 Soldier action abilities",
         "abilities": {
             "rush": {
                 "type": "Action",
@@ -550,7 +550,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Paladin": {
-        "prerequisites": "Master 3 Soldier A-abilities",
+        "prerequisites": "Master 3 Soldier action abilities",
         "abilities": {
             "nurse": {
                 "type": "Action",
@@ -625,7 +625,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Ninja": {
-        "prerequisites": "Master 4 Thief A-abilities",
+        "prerequisites": "Master 4 Thief action abilities",
         "abilities": {
             "throw": {
                 "type": "Action",
@@ -700,7 +700,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Hunter": {
-        "prerequisites": "Master 3 Archer A-abilities (Hume)",
+        "prerequisites": "Master 3 Archer action abilities (Hume)",
         "abilities": {
             "advice": {
                 "type": "Action",
@@ -775,7 +775,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Illusionist": {
-        "prerequisites": "Master 2 White Mage A-abilities and 4 Black Mage A-abilities",
+        "prerequisites": "Master 2 White Mage action abilities and 4 Black Mage action abilities",
         "abilities": {
             "prominence": {
                 "type": "Action",
@@ -850,7 +850,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Blue Mage": {
-        "prerequisites": "Master 1 Black Mage A-ability",
+        "prerequisites": "Master 1 Black Mage action ability",
         "abilities": {
             "magick-hammer": {
                 "type": "Action",
@@ -1016,7 +1016,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Parivir": {
-        "prerequisites": "Complete Quest B4-08 (The Eastwatch), master 3 Fighter A-abilities",
+        "prerequisites": "Complete Quest B4-08 (The Eastwatch), master 3 Fighter action abilities",
         "abilities": {
             "wind-slash": {
                 "type": "Action",
@@ -1091,7 +1091,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Seer": {
-        "prerequisites": "Complete Quest C4-14 (The Cat's Meow), master 4 White Mage A-abilities.",
+        "prerequisites": "Complete Quest C4-14 (The Cat's Meow), master 4 White Mage action abilities.",
         "abilities": {
             "cura": {
                 "type": "Action",
@@ -1248,7 +1248,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Green Mage": {
-        "prerequisites": "Complete Quest C3-14 (Green Dominion), master 1 White Mage A-ability",
+        "prerequisites": "Complete Quest C3-14 (Green Dominion), master 1 White Mage action ability",
         "abilities": {
             "protect": {
                 "type": "Action",
@@ -1330,7 +1330,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Elementalist": {
-        "prerequisites": "Master 2 White Mage A-abilities",
+        "prerequisites": "Master 2 White Mage action abilities",
         "abilities": {
             "boulder-crush": {
                 "type": "Action",
@@ -1391,7 +1391,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Red Mage": {
-        "prerequisites": "Master 1 Fencer and 1 White Mage A-ability",
+        "prerequisites": "Master 1 Fencer and 1 White Mage action ability",
         "abilities": {
             "cure": {
                 "type": "Action",
@@ -1466,7 +1466,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Spellblade": {
-        "prerequisites": "Complete Quest B4-12 (To Be a Spellblade), master 2 Red Mage A-abilities",
+        "prerequisites": "Complete Quest B4-12 (To Be a Spellblade), master 2 Red Mage action abilities",
         "abilities": {
             "stun-blade": {
                 "type": "Action",
@@ -1541,7 +1541,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Summoner": {
-        "prerequisites": "Master 2 Elementalist A-abilities",
+        "prerequisites": "Master 2 Elementalist action abilities",
         "abilities": {
             "kirin": {
                 "type": "Action",
@@ -1609,7 +1609,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Assassin": {
-        "prerequisites": "Complete Quest C4-01 (Veis, Assassin), master 2 Elementalist A-abilities and 1 Sniper A-ability",
+        "prerequisites": "Complete Quest C4-01 (Veis, Assassin), master 2 Elementalist action abilities and 1 Sniper action ability",
         "abilities": {
             "aphonia": {
                 "type": "Action",
@@ -1677,7 +1677,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Sniper": {
-        "prerequisites": "Master 2 Archer A-abilities",
+        "prerequisites": "Master 2 Archer action abilities",
         "abilities": {
             "death-sickle": {
                 "type": "Action",
@@ -1895,7 +1895,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Dragoon": {
-        "prerequisites": "Complete Quest C3-13 (Kyrra, Dragoon), master 2 Warrior A-abilities",
+        "prerequisites": "Complete Quest C3-13 (Kyrra, Dragoon), master 2 Warrior action abilities",
         "abilities": {
             "jump": {
                 "type": "Action",
@@ -1963,7 +1963,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Defender": {
-        "prerequisites": "Master 2 Gladiator A-abilities",
+        "prerequisites": "Master 2 Gladiator action abilities",
         "abilities": {
             "hibernate": {
                 "type": "Action",
@@ -2045,7 +2045,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Gladiator": {
-        "prerequisites": "Master 2 Warrior A-abilities",
+        "prerequisites": "Master 2 Warrior action abilities",
         "abilities": {
             "rush": {
                 "type": "Action",
@@ -2120,7 +2120,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Master Monk": {
-        "prerequisites": "Complete Quest C4-13 (Banbanga!), master 2 Warrior A-abilities and 2 White Monk A-abilities",
+        "prerequisites": "Complete Quest C4-13 (Banbanga!), master 2 Warrior action abilities and 2 White Monk action abilities",
         "abilities": {
             "dark-fist": {
                 "type": "Action",
@@ -2195,7 +2195,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Bishop": {
-        "prerequisites": "Master 2 White Monk A-abilities",
+        "prerequisites": "Master 2 White Monk action abilities",
         "abilities": {
             "pilfer": {
                 "type": "Action",
@@ -2270,7 +2270,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Templar": {
-        "prerequisites": "Master 2 Bishop A-abilities",
+        "prerequisites": "Master 2 Bishop action abilities",
         "abilities": {
             "discipline": {
                 "type": "Action",
@@ -2345,7 +2345,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Cannoneer": {
-        "prerequisites": "Complete Quest C1-15 (The Bangaa Brotherhood), master 2 Dragoon A-abilities",
+        "prerequisites": "Complete Quest C1-15 (The Bangaa Brotherhood), master 2 Dragoon action abilities",
         "abilities": {
             "buckshot": {
                 "type": "Action",
@@ -2413,7 +2413,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Trickster": {
-        "prerequisites": "Complete Quest C4-10 (Sleight of Hand), master 2 Master Monk A-abilities",
+        "prerequisites": "Complete Quest C4-10 (Sleight of Hand), master 2 Master Monk action abilities",
         "abilities": {
             "hypochondria": {
                 "type": "Action",
@@ -2654,7 +2654,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Time Mage": {
-        "prerequisites": "Master 5 Black Mage A-abilities",
+        "prerequisites": "Master 5 Black Mage action abilities",
         "abilities": {
             "extend": {
                 "type": "Action",
@@ -2729,7 +2729,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Alchemist": {
-        "prerequisites": "Master 2 Illusionist A-abilities",
+        "prerequisites": "Master 2 Illusionist action abilities",
         "abilities": {
             "poison": {
                 "type": "Action",
@@ -2804,7 +2804,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Arcanist": {
-        "prerequisites": "Complete Quest C1-12 (The Nu Mou Nobles), master 2 Time Mage A-abilities",
+        "prerequisites": "Complete Quest C1-12 (The Nu Mou Nobles), master 2 Time Mage action abilities",
         "abilities": {
             "gravity": {
                 "type": "Action",
@@ -2879,7 +2879,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Sage": {
-        "prerequisites": "Master 1 Beastmaster and 2 White Mage A-abilities",
+        "prerequisites": "Master 1 Beastmaster and 2 White Mage action abilities",
         "abilities": {
             "blind": {
                 "type": "Action",
@@ -2961,7 +2961,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Scholar": {
-        "prerequisites": "Complete Quest C4-09 (Treasured Tomes), master 1 Sage and 1 Time Mage A-ability",
+        "prerequisites": "Complete Quest C4-09 (Treasured Tomes), master 1 Sage and 1 Time Mage action ability",
         "abilities": {
             "study": {
                 "type": "Action",
@@ -3097,7 +3097,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Moogle Knight": {
-        "prerequisites": "Master 1 Animist A-ability",
+        "prerequisites": "Master 1 Animist action ability",
         "abilities": {
             "moogle-attack": {
                 "type": "Action",
@@ -3172,7 +3172,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Fusilier": {
-        "prerequisites": "Complete Quest B4-04 (The Goug Consortium), master 1 Animist A-ability",
+        "prerequisites": "Complete Quest B4-04 (The Goug Consortium), master 1 Animist action ability",
         "abilities": {
             "fireshot": {
                 "type": "Action",
@@ -3240,7 +3240,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Juggler": {
-        "prerequisites": "Master 2 Tinker A-abilities",
+        "prerequisites": "Master 2 Tinker action abilities",
         "abilities": {
             "gil-toss": {
                 "type": "Action",
@@ -3308,7 +3308,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Tinker": {
-        "prerequisites": "Master 2 Thief A-abilities",
+        "prerequisites": "Master 2 Thief action abilities",
         "abilities": {
             "silver-disc": {
                 "type": "Action",
@@ -3390,11 +3390,11 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Chocobo Knight": {
-        "prerequisites": "Complete Quest C4-05 (Popocho's Chocobos), master 2 Animist A-abilities (Moogle only; Hurdy and Montblanc cannot become Chocobo Knights). Mount abilities come from the current chocobo and are not mastered with AP.",
+        "prerequisites": "Complete Quest C4-05 (Popocho's Chocobos), master 2 Animist action abilities (Moogle only; Hurdy and Montblanc cannot become Chocobo Knights). Mount abilities come from the current chocobo and are not mastered with AP.",
         "abilities": {}
     },
     "Flintlock": {
-        "prerequisites": "Complete Quest C4-06 (Of Kupos and Cannons), master 2 Fusilier A-abilities and 2 Tinker A-abilities",
+        "prerequisites": "Complete Quest C4-06 (Of Kupos and Cannons), master 2 Fusilier action abilities and 2 Tinker action abilities",
         "abilities": {
             "prime": {
                 "type": "Action",
@@ -3640,7 +3640,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Viking": {
-        "prerequisites": "Complete Quest B4-16 (Lord Grayrl!), master 1 Ranger A-ability",
+        "prerequisites": "Complete Quest B4-16 (Lord Grayrl!), master 1 Ranger action ability",
         "abilities": {
             "thunder": {
                 "type": "Action",
@@ -3736,7 +3736,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Lanista": {
-        "prerequisites": "Complete Quest C5-06 (A Lanista's Pride), master 1 Berserker A-ability",
+        "prerequisites": "Complete Quest C5-06 (A Lanista's Pride), master 1 Berserker action ability",
         "abilities": {
             "souleater": {
                 "type": "Action",
@@ -3825,7 +3825,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Raptor": {
-        "prerequisites": "Complete Quest C4-07 (Instrument of Inspiration), master 1 Hunter A-ability",
+        "prerequisites": "Complete Quest C4-07 (Instrument of Inspiration), master 1 Hunter action ability",
         "abilities": {
             "power-crush": {
                 "type": "Action",
@@ -3921,7 +3921,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Ravager": {
-        "prerequisites": "Complete Quest C5-05 (Ravager), master 1 Hunter A-ability",
+        "prerequisites": "Complete Quest C5-05 (Ravager), master 1 Hunter action ability",
         "abilities": {
             "en-garde": {
                 "type": "Action",
@@ -4017,7 +4017,7 @@ export const JOB_REFERENCE_DETAILS: Readonly<Record<string, JobReferenceDetail>>
         }
     },
     "Geomancer": {
-        "prerequisites": "Complete the 4-quest Geomancer's Way chain (Sun C5-02 → Rain C5-01 → Snow B5-04 → Mist B5-08), master 1 Hunter A-ability",
+        "prerequisites": "Complete the 4-quest Geomancer's Way chain (Sun C5-02 → Rain C5-01 → Snow B5-04 → Mist B5-08), master 1 Hunter action ability",
         "abilities": {
             "venom-squall": {
                 "type": "Action",

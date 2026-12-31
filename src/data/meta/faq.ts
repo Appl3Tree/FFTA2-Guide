@@ -64,7 +64,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     {
         id: "bazaar-sell",
         question: "Should I sell loot or put it into the Bazaar?",
-        answer: "Use loot for Bazaar recipes unless you have a specific reason to hold it. Bazaar unlocks are how many new weapons, armor, accessories, and ability-teaching items enter shops, but making a Bazaar item does not give you a free copy. You still have to buy it from the shop. Some items only stock one copy after you make them, so buying another one means spending the loot to make that Bazaar entry again.",
+        answer: "Trade loot through the Bazaar menu to put new gear on sale, then buy it from the shop. Selling from the separate Sell Loot menu only gives you Gil. Some recipes put just one copy on sale; to buy another, turn in the ingredients again if the recipe lets you.",
         tags: ["Bazaar", "Loot"],
     },
     {

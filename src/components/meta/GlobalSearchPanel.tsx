@@ -4834,7 +4834,7 @@ export function GlobalSearchPanel({
                                                                 }
                                                                 className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-semibold text-indigo-900 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/70"
                                                             >
-                                                                Open Codex
+                                                                View in Consumables &amp; Loot
                                                             </button>
                                                         </div>
                                                     </div>
@@ -4917,7 +4917,7 @@ export function GlobalSearchPanel({
                                                             }
                                                             className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-semibold text-indigo-900 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/70"
                                                         >
-                                                            Open Codex
+                                                            View in Consumables &amp; Loot
                                                         </button>
                                                     </div>
                                                 </div>

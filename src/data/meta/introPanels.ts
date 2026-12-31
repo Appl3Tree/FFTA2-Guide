@@ -42,7 +42,7 @@ export const INTRO_PANELS: MetaPanel[] = [
         subtitle: "Keeping the Judge on your side without feeling restricted.",
         tone: "amber",
         paragraphs: [
-            "In Judge-led battles, the law is fixed for that battle. Follow it and you keep access to your chosen clan privilege, the ability to revive KO'd units, and the law bonus reward. Break it and the Judge leaves: the privilege shuts off, KO'd units cannot be revived for the rest of the battle, and the law bonus is lost. Reraise still works after a law break.",
+            "In Judge-led battles, the Law stays the same for the whole fight. Follow it to keep your chosen Clan Privilege, earn the Law Bonus reward, and revive KO'd allies. Unlike the original Final Fantasy Tactics Advance, breaking a Law never sends anyone to prison — instead, the Judge leaves, your Clan Privilege shuts off, you lose the Law Bonus, and KO'd allies stay down until the battle ends (only Reraise still brings them back).",
             "Most laws fall into a few simple patterns: banning a specific element, disallowing a weapon type, or restricting a category of actions like items or debuffs. Some late-game laws are more unusual, like punishing repeated actions or attacks against certain races or level differences.",
             "You do not need to play scared of laws. Mission notes call out especially awkward restrictions and situations where ignoring one may be reasonable. Many fights are easier if you accept a law break in exchange for a safer or faster clear."
         ],
@@ -59,8 +59,8 @@ export const INTRO_PANELS: MetaPanel[] = [
         subtitle: "Turning drops into real power spikes.",
         tone: "purple",
         paragraphs: [
-            "Loot is the backbone of FFTA2’s equipment system. Instead of buying most gear directly, you trade monster drops and mission rewards into the Bazaar, which then unlocks new weapons, armor, and accessories in shops.",
-            "Feed most loot into Bazaar recipes as you go. You don’t need to memorize every combination; steadily unlocking new tiers of weapons, staves, bows, and armor keeps abilities and survivability aligned with story ranks.",
+            "Loot is how you unlock most gear in FFTA2. Instead of selling monster drops and quest rewards for cash in Sell Loot, turn them into the Bazaar to unlock new weapons, armor, and accessories for sale in shops (you still buy the finished gear with Gil).",
+            "Keep new gear equipped until your unit earns enough Ability Points (AP) from quests to learn its abilities permanently — everyone in your clan earns AP, even units who sit out. Regularly unlocking new gear in the Bazaar keeps your skills and stats ready for tougher story fights.",
             "Some loot comes from normal fights, but marks and certain quest chains provide higher-quality drops that push Bazaar tiers forward faster. Clan Trials matter for a different reason: their privileges and talent changes can make the fights that feed your Bazaar much easier."
         ],
         bullets: [

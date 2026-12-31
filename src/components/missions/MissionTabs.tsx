@@ -56,134 +56,171 @@ type MissionViewMode = "route" | "index";
 
 interface StoryCheckpointCallout {
     id: string;
-    afterMissionId: string;
     tone: "danger" | "amber" | "neutral";
     badge: string;
     title: string;
     summary: string;
-    inlineMissionIds: readonly string[];
+    inlineMissionIds?: readonly string[];
 }
 
 const STORY_CHRONOLOGICAL_IDS: readonly string[] = STORY_MAIN_MISSIONS.map(
     (mission) => mission.id,
 );
 
-const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
+const STORY_INTROS_BY_MISSION_ID: Readonly<
     Record<string, readonly StoryCheckpointCallout[]>
 > = {
+    "A1-06": [
+        {
+            id: "intro-bazaar",
+            tone: "neutral",
+            badge: "At the Shop",
+            title: "Loot & Bazaar",
+            summary:
+                "At the Wood Village Shop, turn in Loot from battles and quests using the Bazaar menu to unlock new gear to buy with Gil. Don’t sell your ingredients for cash in the Sell Loot menu; that won’t unlock recipes.",
+        },
+        {
+            id: "intro-ability-points",
+            tone: "neutral",
+            badge: "At the Shop",
+            title: "Learning Abilities from Gear",
+            summary:
+                "Equip a piece of gear to use the abilities it teaches. Quests award Ability Points (AP) even to clan members who sit out; keep the gear on until the ability is mastered, and you can use it after swapping gear.",
+        },
+        {
+            id: "intro-laws-privileges",
+            tone: "amber",
+            badge: "Before the Fight",
+            title: "Laws & Clan Privileges",
+            summary:
+                "Pick one Clan Privilege, a battle bonus, before you fight, and check the Law to see what’s forbidden. Breaking the Law doesn’t send anyone to jail: the Judge leaves, you lose your Clan Privilege and the Law Bonus reward, and you can’t revive fallen allies for the rest of the fight.",
+        },
+    ],
+    "A1-16": [
+        {
+            id: "checkpoint-clan-trials",
+            tone: "neutral",
+            badge: "Available Now",
+            title: "Your First Clan Trials",
+            summary:
+                "After The Yellow Wings, ask at the pub about Clan Trials: these short challenges cost Clan Points (CP) instead of Gil and earn new Clan Privileges and titles. They also change your Clan Talents, the four ratings that let you take on some quests.",
+        },
+        {
+            id: "checkpoint-blue-magick",
+            tone: "neutral",
+            badge: "While You Train",
+            title: "Blue Magick: Learn Monster Moves",
+            summary:
+                "Once a Hume masters one Black Mage action ability, switch them to Blue Mage and use a Light Saber to master Learn. Set Learn as their passive ability, let a monster’s move affect them, and keep them alive to learn that move as Blue Magick.",
+        },
+    ],
     "B2-11": [
         {
             id: "checkpoint-auctions",
-            afterMissionId: "B2-11",
             tone: "neutral",
-            badge: "System Unlock",
-            title: "Auction House Opens Across Jylland",
+            badge: "After the Fight",
+            title: "Auctions: Win Control of an Area",
             summary:
-                "Complete the introductory auction at Camoa or Graszton — its month sets your annual 20-day Auction Season (recurs every 240-day year, 20 CP per house). Win 1st place 5 times for Region Master (20% off local shop purchases, +20% sell price, 50% pub fee adjustment) and sweep a city's territories post-intro for Champions for Life and next year's Artifact Auctions (Grand Prizes: Ribbon, Ninja Tabi, Angel Ring, Tournesol; Cinquedea and Faerie Shoes are Camoa artifact lots). Save one day before Auction Season opens to reroll pools.",
-            inlineMissionIds: [],
+                "Clans bid with tokens during the 20-day Auction Season to control each area for the coming year. After this fight, finish the free first auction in Camoa or Graszton to open the next story mission and set the month when auctions return each year (every 240 days).",
         },
     ],
+};
+
+const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
+    Record<string, readonly StoryCheckpointCallout[]>
+> = {
     "C3-01": [
         {
             id: "checkpoint-brightmoon-tor-1",
-            afterMissionId: "C3-01",
             tone: "neutral",
             badge: "Endgame Tower Unlock",
             title: "Brightmoon Tor Tower 1 — The Sun Seal Chain",
             summary:
-                "Mountain Watch opens the final Seal quest for Brightmoon Tor Tower 1 in Graszton (Melby Point): clear A1-15 (The Star Seal) → A2-03 (The Moon Seal) and E1-02 (Bonga Bugle - Silversun), then complete A2-02 (The Sun Seal — Phase 1 bans Items, so do not use Phoenix Down) and read the Rumor \"The Mysterious Tower\". Bring a Thief with Steal Accessory to steal Orb of Minwu from Blackwinds on Floors 1–3, plus Faerie Shoes or a Gria for the Floor 3 Crimson Tear urn.",
+                "Mountain Watch opens the final Seal quest for Brightmoon Tor Tower 1 in Graszton (Melby Point). Clear A1-15 (The Star Seal), A2-03 (The Moon Seal), and E1-02 (Bonga Bugle - Silversun), then complete A2-02 (The Sun Seal — Phase 1 bans Items, so don’t use Phoenix Down) and read the pub Rumor \"The Mysterious Tower\". Bring a Thief with Steal Accessory to steal Orb of Minwu from Blackwinds on Floors 1–3, plus Faerie Shoes or a Gria to cross the gap for the Floor 3 Crimson Tear urn.",
             inlineMissionIds: ["A2-02", "E1-02"],
         },
     ],
     "D4-01": [
         {
             id: "checkpoint-flutegrass-ponr",
-            afterMissionId: "D4-01",
             tone: "danger",
-            badge: "Permanent Missable Cutoff",
-            title: "Flutegrass Detour (ME-08) — Clear Inside Making Music Before Turn-In or Bazaar!",
+            badge: "Permanent Cutoff",
+            title: "Get Flutegrass (ME-08) Before Returning to Hurdy",
             summary:
-                "PERMANENT MISSABLE CUTOFF: Do NOT wait until D4-01 is turned in! Check Sant D'alsa Bluff (The Zegrots Stones) right after accepting Making Music — if not present yet, clear Aisenfield and travel STRAIGHT to Sant D'alsa Bluff BEFORE returning to Fluorgis to turn in Strawood or crafting Hurdy's Request in the Bazaar. Flutegrass is only used for Shining Lute; both Hurdy's Request crafts consume the single Strawood.",
+                "After taking Making Music (D4-01), check Sant D'alsa Bluff in the Zegrots Stones for the Flutegrass fight. If it isn’t there yet, win the Aisenfield fight and go straight to the bluff. Don’t return to Hurdy in Fluorgis or craft his instrument until you have Flutegrass.",
             inlineMissionIds: ["ME-08"],
         },
     ],
     "D4-06": [
         {
             id: "checkpoint-hurdy-return",
-            afterMissionId: "D4-06",
             tone: "amber",
             badge: "Story Checkpoint",
             title: "Hurdy's Return (ME-07) & Brightmoon Tor Tower 2",
             summary:
-                "After Seeking the Stone, visit any town and travel to Fluorgis for Hurdy's return event (ME-07: I'm Back, Kupo!), and check Brightmoon Tor progress — clearing Tower 1 plus Seeking the Stone unlocks the pub Rumor \"The Mysterious Tower, Part 2\" for Tower 2 in Aisenfield.",
+                "After Seeking the Stone, visit any town and then head to Fluorgis for Hurdy’s return event (ME-07: I’m Back, Kupo!). If you already cleared Brightmoon Tor Tower 1, clearing Seeking the Stone also unlocks the pub Rumor \"The Mysterious Tower, Part 2\" for Tower 2 in Aisenfield.",
             inlineMissionIds: ["ME-07"],
         },
     ],
     "D4-16": [
         {
             id: "checkpoint-d4-07-ezel-card",
-            afterMissionId: "D4-16",
             tone: "amber",
-            badge: "Opens Now · Pre-E5-16 Window",
-            title: "D4-07 (I've Been Had, Kupo!) Opens Now — Earn Ezel's Card Early",
+            badge: "Opens Now · Before E5-16",
+            title: "D4-07 Opens Now: Get Ezel’s Card",
             summary:
-                "D4-07 opens immediately after A Request (visit any town → pub bill, Teamwork/Adaptability 28). Clearing it awards Ezel's protection card, which stops Illua from banishing the Judge on Turn 0 of E5-16 (The Ritual) so you can uphold Harming Males for My Judge!. (D4-07 remains playable later for side chains, but its E5-16 window must be prepared before entering E5-16.)",
+                "After A Request, visit a town and check the pub for I’ve Been Had, Kupo! (D4-07). You need Teamwork 28 and Adaptability 28. Finish it before The Ritual (E5-16) so Ezel’s card keeps the Judge in that fight.",
             inlineMissionIds: ["D4-07"],
         },
         {
             id: "checkpoint-frimelda-ultima",
-            afterMissionId: "D4-16",
             tone: "neutral",
             badge: "Recruit & Scion Chain",
             title: "Frimelda & Ultima Scion Chain (B5-03: Hunted — The Fallen Angel)",
             summary:
-                "After clearing A Request (and B4-15: Show of Strength), accept B5-03: Hunted in Aisenfield (forced Luso, Cid, and Adelle — clear before Adelle's temporary departure after E5-01 if convenient). Protect undead Frimelda with Dark healing (not Cure), defeat Sir Luc Sardarc for The Fallen Angel and High Seraph's Plume (Ultima Scion), and advance Frimelda's recruitment chain.",
+                "After clearing A Request and B4-15 (Show of Strength), accept B5-03 (Hunted) in Aisenfield — doing it before Adelle’s short break after E5-01 is easiest. Heal undead Frimelda with Dark-element moves (never Cure), then defeat Sir Luc Sardarc to win The Fallen Angel, High Seraph’s Plume (Ultima Scion), and the next step toward recruiting Frimelda.",
             inlineMissionIds: ["B5-03"],
         },
     ],
     "E5-06": [
         {
             id: "checkpoint-adelle-heritor",
-            afterMissionId: "E5-06",
             tone: "neutral",
             badge: "Job Unlock & Recruit",
-            title: "Adelle Heritor (ME-01, EX-03) & Frimelda Joins (B5-07)",
+            title: "Adelle's Heritor Job (ME-01, EX-03) & Frimelda Joins (B5-07)",
             summary:
-                "Through Another's Eyes unlocks Adelle's personal Heritor questline — follow ME-01 (The Search) → EX-03 (Gifted) to unlock Adelle's exclusive Heritor job — and also opens B5-07 (Memories Forged, after B5-03) to recruit Frimelda (grab the Orb of Minwu chest on the Kthili Sands high ledge before ending the battle).",
+                "Through Another’s Eyes opens Adelle’s personal Heritor quests — complete ME-01 (The Search) and then EX-03 (Gifted) to unlock Adelle’s exclusive Heritor job. It also opens B5-07 (Memories Forged, after B5-03) to recruit Frimelda; grab the Orb of Minwu treasure chest on the high ledge in Kthili Sands before ending the battle.",
             inlineMissionIds: ["ME-01", "EX-03", "B5-07"],
         },
     ],
     "E5-11": [
         {
             id: "checkpoint-sky-pirate",
-            afterMissionId: "E5-11",
             tone: "neutral",
             badge: "Recruit Chain",
-            title: "Sky Pirate Recruitment (ME-02, ME-04, ME-05 — Penelo & Vaan!)",
+            title: "Recruit Penelo & Vaan (ME-02, ME-04, ME-05)",
             summary:
-                "Following Pirate Problems, visit Fluorgis for ME-02 (An Elegant Encounter — Penelo joins), complete ME-04 (Where Could He Be? — Vaan joins), and watch ME-05 (A Moment's Respite) to add both Sky Pirate and Dancer allies to your clan.",
+                "After Pirate Problems, visit Fluorgis for ME-02 (An Elegant Encounter — Penelo joins), complete ME-04 (Where Could He Be? — Vaan joins), and watch ME-05 (A Moment’s Respite) to add both allies to your clan.",
             inlineMissionIds: ["ME-02", "ME-04", "ME-05"],
         },
         {
             id: "checkpoint-judge-cutoff",
-            afterMissionId: "E5-11",
             tone: "danger",
-            badge: "First-Clear Window",
-            title: "Pre-E5-16 Check — Enter The Ritual With Ezel's Card (D4-07) & Uphold Harming Males",
+            badge: "Cutoff Before E5-16",
+            title: "Bring Ezel’s Card (D4-07) Into The Ritual",
             summary:
-                "FINAL PRE-RITUAL CHECK: D4-07 itself is not lost after E5-16, but the first-clear My Judge! window requires clearing D4-07 (for Ezel's card) BEFORE entering E5-16 and then upholding Harming Males during The Ritual (leave the male Time Mage and Arcanist unharmed).",
+                "Clear I’ve Been Had, Kupo! (D4-07) before entering The Ritual (E5-16). Without Ezel’s card, you lose the Judge at the start of the fight. For My Judge!, you also need to obey Harming Males: don’t damage the Time Mage or Arcanist. D4-07 stays available later, but you can’t redo The Ritual.",
             inlineMissionIds: ["D4-07"],
         },
     ],
     "EX-02": [
         {
             id: "checkpoint-postgame",
-            afterMissionId: "EX-02",
             tone: "amber",
             badge: "Postgame Unlocks",
             title: "Postgame (Reload GAME COMPLETE): Tower 3, Al-Cid, Montblanc, Five Kings & Final Quest",
             summary:
-                "Save GAME COMPLETE onto your up-to-date post-Ritual slot after the credits and reload to unlock postgame content: Brightmoon Tor Tower 3 (Zellea), Al-Cid recruitment (clear E5-15 → read An Elegant Letter → visit Targ Wood for ME-06), Montblanc (E5-12), The Five Kings (A5-14), ME-23 Of a Feather (defeat or mount Lv. 99 Redhawk for Armlet of Whispers), and after clearing all 300 Quest Report missions, read An Invitation to Combat → Sant D'alsa Bluff in Blackfrost for the 5-bout Lv. 99 Final Quest.",
+                "After the credits, save GAME COMPLETE onto your current slot and reload to unlock postgame quests: Brightmoon Tor Tower 3 (Zellea), Al-Cid recruitment (clear E5-15, read An Elegant Letter, then visit Targ Wood for ME-06), Montblanc (E5-12), The Five Kings (A5-14), and ME-23 Of a Feather (defeat or mount Lv. 99 Redhawk for Armlet of Whispers). Once all 300 Quest Report missions are clear, read An Invitation to Combat and visit Sant D’alsa Bluff in Blackfrost for the 5-bout Lv. 99 Final Quest.",
             inlineMissionIds: ["E5-15", "ME-06", "E5-12", "A5-14", "ME-23"],
         },
     ],
@@ -306,6 +343,85 @@ function sortByArcAndIndex(left: Mission, right: Mission) {
         leftKey.chapterLetter.localeCompare(rightKey.chapterLetter) ||
         leftKey.arcNumber - rightKey.arcNumber ||
         leftKey.missionIndex - rightKey.missionIndex
+    );
+}
+
+function StoryCheckpointAside({
+    checkpoint,
+    missionsById,
+    indent = false,
+    isUrgentCutoff = false,
+    focusedStoryMissionId,
+    forceOpenCutoffCards = false,
+}: {
+    checkpoint: StoryCheckpointCallout;
+    missionsById: ReadonlyMap<string, Mission>;
+    indent?: boolean;
+    isUrgentCutoff?: boolean;
+    focusedStoryMissionId?: string | null;
+    forceOpenCutoffCards?: boolean;
+}) {
+    const inlineMissions = checkpoint.inlineMissionIds;
+    const calloutToneClass =
+        checkpoint.tone === "danger"
+            ? `border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25${
+                  isUrgentCutoff ? " font-medium" : ""
+              }`
+            : checkpoint.tone === "amber"
+              ? "border-[var(--rift-gold-soft)] border-l-[#9a6418] bg-[#faf4e8] dark:border-l-[#d9a443] dark:bg-[#231719]"
+              : "border-stone-300/90 border-l-stone-500 bg-[#faf6ee] dark:border-zinc-700/80 dark:border-l-stone-400 dark:bg-[#1f1517]";
+    const badgeToneClass =
+        checkpoint.tone === "danger"
+            ? "grimoire-chip-cutoff"
+            : checkpoint.tone === "amber"
+              ? "grimoire-chip-highlight"
+              : "";
+
+    return (
+        <aside
+            id={checkpoint.id}
+            tabIndex={-1}
+            aria-label={checkpoint.title}
+            className={`${indent ? "ml-2 sm:ml-4 " : ""}scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300 ${calloutToneClass}`}
+        >
+            <div className="flex flex-wrap items-center gap-2">
+                <span className={`grimoire-chip ${badgeToneClass}`}>
+                    {checkpoint.tone === "danger" ? (
+                        <AlertTriangle
+                            aria-hidden="true"
+                            className="h-3 w-3 shrink-0"
+                        />
+                    ) : (
+                        <WingedGrimoireIcon className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    {checkpoint.badge}
+                </span>
+                <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
+                    {checkpoint.title}
+                </h3>
+            </div>
+            <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
+                {checkpoint.summary}
+            </p>
+            {inlineMissions?.length ? (
+                <div className="space-y-2 pt-1">
+                    {inlineMissions.map((id) => {
+                        const mission = missionsById.get(id);
+                        return mission ? (
+                            <MissionCard
+                                key={id}
+                                mission={mission}
+                                forceOpen={
+                                    forceOpenCutoffCards
+                                        ? id === "ME-08" || id === "D4-07"
+                                        : focusedStoryMissionId === id
+                                }
+                            />
+                        ) : null;
+                    })}
+                </div>
+            ) : null}
+        </aside>
     );
 }
 
@@ -919,7 +1035,7 @@ export function MissionTabs() {
                                 }
                                 maxLength={4000}
                                 rows={4}
-                                placeholder="Track your current party build, Bazaar targets, auction year, or side-quest reminders..."
+                                placeholder="Write down your plans, reminders, or questions..."
                                 className="w-full rounded-sm border border-stone-300 bg-[#fffdf8] px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 dark:border-zinc-700 dark:bg-[#140f10] dark:text-stone-100 dark:placeholder:text-stone-400"
                             />
                         </label>
@@ -1177,12 +1293,26 @@ export function MissionTabs() {
                                 />
                             ) : null}
 
+                            {/* Introduce mechanics at the first relevant stop. */}
+                            {(
+                                STORY_INTROS_BY_MISSION_ID[
+                                    activeFocusMission.id
+                                ] ?? []
+                            ).map((intro) => (
+                                <StoryCheckpointAside
+                                    key={intro.id}
+                                    checkpoint={intro}
+                                    missionsById={missionsById}
+                                />
+                            ))}
+
                             {/* Isolated Current Story Mission (expanded automatically for couch/phone readability) */}
                             <MissionCard
                                 key={activeFocusMission.id}
                                 mission={activeFocusMission}
                                 mode="accordion"
                                 forceOpen
+                                storyRoute
                             />
 
                             {/* Live Pre-Cutoff Gate immediately following the focused mission */}
@@ -1203,66 +1333,14 @@ export function MissionTabs() {
                                 STORY_CHECKPOINTS_BY_MISSION_ID[
                                     activeFocusMission.id
                                 ] ?? []
-                            ).map((checkpoint) => {
-                                const inlineMissions =
-                                    checkpoint.inlineMissionIds
-                                        .map((mid) => missionsById.get(mid))
-                                        .filter((m): m is Mission =>
-                                            Boolean(m),
-                                        );
-                                return (
-                                    <aside
-                                        key={checkpoint.id}
-                                        id={checkpoint.id}
-                                        tabIndex={-1}
-                                        aria-label={checkpoint.title}
-                                        className={`scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300 ${
-                                            checkpoint.tone === "danger"
-                                                ? "border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25"
-                                                : checkpoint.tone === "amber"
-                                                  ? "border-[var(--rift-gold-soft)] border-l-[#9a6418] bg-[#faf4e8] dark:border-l-[#d9a443] dark:bg-[#231719]"
-                                                  : "border-stone-300/90 border-l-stone-500 bg-[#faf6ee] dark:border-zinc-700/80 dark:border-l-stone-400 dark:bg-[#1f1517]"
-                                        }`}
-                                    >
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className={`grimoire-chip ${
-                                                checkpoint.tone === "danger" ? "grimoire-chip-cutoff" : ""
-                                            }`}>
-                                                {checkpoint.badge}
-                                            </span>
-                                            <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
-                                                {checkpoint.title}
-                                            </h3>
-                                        </div>
-                                        <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
-                                            {checkpoint.summary}
-                                        </p>
-                                        {inlineMissions.length > 0 ? (
-                                            <div className="space-y-2 pt-1">
-                                                {inlineMissions.map(
-                                                    (inlineMission) => (
-                                                        <MissionCard
-                                                            key={
-                                                                inlineMission.id
-                                                            }
-                                                            mission={
-                                                                inlineMission
-                                                            }
-                                                            mode="accordion"
-                                                            forceOpen={
-                                                                inlineMission.id ===
-                                                                    "ME-08" ||
-                                                                inlineMission.id ===
-                                                                    "D4-07"
-                                                            }
-                                                        />
-                                                    ),
-                                                )}
-                                            </div>
-                                        ) : null}
-                                    </aside>
-                                );
-                            })}
+                            ).map((checkpoint) => (
+                                <StoryCheckpointAside
+                                    key={checkpoint.id}
+                                    checkpoint={checkpoint}
+                                    missionsById={missionsById}
+                                    forceOpenCutoffCards
+                                />
+                            ))}
 
                             {/* Thumb-Friendly Bottom Focus Bar */}
                             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rift-gold-soft)] pt-3">
@@ -1317,6 +1395,9 @@ export function MissionTabs() {
                     ) : (
                         <ol className="space-y-4">
                             {storyRouteMissions.map((mission, index) => {
+                                const intros =
+                                    STORY_INTROS_BY_MISSION_ID[mission.id] ??
+                                    [];
                                 const checkpoints =
                                     STORY_CHECKPOINTS_BY_MISSION_ID[
                                         mission.id
@@ -1383,10 +1464,19 @@ export function MissionTabs() {
                                                 </button>
                                             </div>
 
+                                            {intros.map((intro) => (
+                                                <StoryCheckpointAside
+                                                    key={intro.id}
+                                                    checkpoint={intro}
+                                                    missionsById={missionsById}
+                                                />
+                                            ))}
+
                                             <MissionCard
                                                 mission={mission}
                                                 mode="accordion"
                                                 forceOpen={isFocused}
+                                                storyRoute
                                             />
                                         </div>
 
@@ -1396,97 +1486,22 @@ export function MissionTabs() {
                                             />
                                         ) : null}
 
-                                        {checkpoints.map((checkpoint) => {
-                                            const inlineMissions =
-                                                checkpoint.inlineMissionIds
-                                                    .map((mid) =>
-                                                        missionsById.get(mid),
-                                                    )
-                                                    .filter(
-                                                        (m): m is Mission =>
-                                                            Boolean(m),
-                                                    );
-                                            const isUrgentCutoff =
-                                                checkpoint.id ===
-                                                    "checkpoint-flutegrass-ponr" &&
-                                                isFlutegrassCutoffPending;
-                                            const calloutToneClass =
-                                                checkpoint.tone === "danger"
-                                                    ? `border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25${
-                                                          isUrgentCutoff
-                                                              ? " font-medium"
-                                                              : ""
-                                                      }`
-                                                    : checkpoint.tone ===
-                                                        "amber"
-                                                      ? "border-[var(--rift-gold-soft)] border-l-[#9a6418] bg-[#faf4e8] dark:border-l-[#d9a443] dark:bg-[#231719]"
-                                                      : "border-stone-300/90 border-l-stone-500 bg-[#faf6ee] dark:border-zinc-700/80 dark:border-l-stone-400 dark:bg-[#1f1517]";
-                                            const badgeToneClass =
-                                                checkpoint.tone === "danger"
-                                                    ? "grimoire-chip-cutoff"
-                                                    : checkpoint.tone === "amber"
-                                                      ? "grimoire-chip-highlight"
-                                                      : "";
-
-                                            return (
-                                                <aside
-                                                    key={checkpoint.id}
-                                                    id={checkpoint.id}
-                                                    tabIndex={-1}
-                                                    aria-label={
-                                                        checkpoint.title
-                                                    }
-                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 focus-visible:ring-2 focus-visible:ring-amber-700 sm:ml-4 dark:focus-visible:ring-amber-300 ${calloutToneClass}`}
-                                                >
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span
-                                                            className={`grimoire-chip ${badgeToneClass}`}
-                                                        >
-                                                            {checkpoint.tone ===
-                                                            "danger" ? (
-                                                                <AlertTriangle
-                                                                    aria-hidden="true"
-                                                                    className="h-3 w-3 shrink-0"
-                                                                />
-                                                            ) : (
-                                                                <WingedGrimoireIcon className="h-3.5 w-3.5 shrink-0" />
-                                                            )}
-                                                            {checkpoint.badge}
-                                                        </span>
-                                                        <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
-                                                            {checkpoint.title}
-                                                        </h3>
-                                                    </div>
-                                                    <p className="text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
-                                                        {checkpoint.summary}
-                                                    </p>
-                                                    {inlineMissions.length >
-                                                    0 ? (
-                                                        <div className="space-y-2 pt-1">
-                                                            {inlineMissions.map(
-                                                                (
-                                                                    inlineMission,
-                                                                ) => (
-                                                                    <MissionCard
-                                                                        key={
-                                                                            inlineMission.id
-                                                                        }
-                                                                        mission={
-                                                                            inlineMission
-                                                                        }
-                                                                        mode="accordion"
-                                                                        forceOpen={
-                                                                            focusedStoryMissionId ===
-                                                                            inlineMission.id
-                                                                        }
-                                                                    />
-                                                                ),
-                                                            )}
-                                                        </div>
-                                                    ) : null}
-                                                </aside>
-                                            );
-                                        })}
+                                        {checkpoints.map((checkpoint) => (
+                                            <StoryCheckpointAside
+                                                key={checkpoint.id}
+                                                checkpoint={checkpoint}
+                                                missionsById={missionsById}
+                                                indent
+                                                isUrgentCutoff={
+                                                    checkpoint.id ===
+                                                        "checkpoint-flutegrass-ponr" &&
+                                                    isFlutegrassCutoffPending
+                                                }
+                                                focusedStoryMissionId={
+                                                    focusedStoryMissionId
+                                                }
+                                            />
+                                        ))}
                                     </li>
                                 );
                             })}

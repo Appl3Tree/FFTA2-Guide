@@ -1,16 +1,3 @@
-/**
- * Phase 5 GameFAQs-grade Companion Data & Pure Logic for
- * Final Fantasy Tactics A2: Grimoire of the Rift.
- *
- * Covers:
- * - Playstyle mode metadata & dynamic completion `%` calculation
- * - Recovery Status classification (`Permanent — Gone Forever` vs `Recoverable Later`)
- * - Compact Story Boss & Scion Quick-Cards (`Weakness · Immune · Must-Steal · Strategy · Kill-Move / Law`)
- * - Inline Story-Arc Bazaar / Town Shop / Regional Auction Unlocks & Recommended Buys
- * - Live Pre-Cutoff Gates with Gate Release Invariant (including checkable local route pickups)
- * - Active-run telemetry (`currentLabel`, `nextCutoff`) for `ff-guides:companion:ffta2`
- */
-
 import type { CheckedMap } from "../lib/progressSync";
 import type { CheckedPickups, PlaystyleMode } from "../lib/companionStore";
 import type { RecoveryStatus } from "../types/ffta2";
@@ -41,21 +28,21 @@ export const PLAYSTYLE_OPTIONS: readonly PlaystyleModeOption[] = [
         label: "Story / Casual · Zero Missables",
         shortLabel: "Story / Casual",
         tagline:
-            "All 22 story missions plus permanent missable cutoffs (ME-08 Flutegrass & D4-07 Judge).",
+            "Follow all 22 story missions and get a warning before either permanent cutoff.",
     },
     {
         id: "platinum",
         label: "RetroAchievements (185)",
         shortLabel: "RetroAchievements",
         tagline:
-            "Story route, permanent cutoffs, and all 185 RetroAchievements (including all 40 missables).",
+            "Follow the story and track all 185 RetroAchievements, including the 40 you can miss.",
     },
     {
         id: "100%",
         label: "True 100%",
         shortLabel: "True 100%",
         tagline:
-            "All 347 missions, 185 achievements, 70 trials, 355 Bazaar crafts, 404 gear, abilities, and route pickups.",
+            "Track all 347 missions, 185 achievements, 70 Clan Trial titles, 355 recipes, 404 pieces of gear, plus abilities and pickups.",
     },
 ];
 
@@ -80,19 +67,19 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Clear ME-08 at Sant D'alsa Bluff inside Making Music (right after accepting D4-01 or straight after Aisenfield) — before turning in Strawood in Fluorgis or crafting Hurdy's Request in the Bazaar.",
+            "Take Making Music (D4-01) and check Sant D'alsa Bluff for the Flutegrass fight. If it isn’t there, win at Aisenfield and go straight to the bluff. Don’t return to Hurdy in Fluorgis or make his instrument until you have Flutegrass.",
     },
     "D4-01": {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Strawood is 1 per save and Flutegrass (ME-08) is permanently missable if skipped before turning in / crafting Hurdy's Request. The unchosen Bazaar instrument remains recoverable via D1-07 (Shining Lute) or E1-04 round-four clear / ME-44 Special Rank A (Brilliant Theorbo).",
+            "Get Flutegrass in ME-08 before taking the only Strawood back to Hurdy or making his instrument. You can still win the other instrument later: Shining Lute from D1-07, or Brilliant Theorbo from E1-04 (aim for round four) or ME-44 (Special Rank A).",
     },
     "D4-07": {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "D4-07 itself stays available for side quests, but you must clear it for Ezel's card BEFORE entering E5-16 (The Ritual) and uphold Harming Males for the first-clear My Judge! window.",
+            "Get Ezel’s card by clearing D4-07 before you enter The Ritual (E5-16), then obey Harming Males to earn My Judge! D4-07 stays available later, but The Ritual can’t be repeated.",
     },
     "D4-16": {
         status: "permanent",
@@ -110,13 +97,13 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "First-attempt warning: open the battlefield chest and uphold Forbidden: Buffs before defeating the target (save before entering; Zellea finale remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
+            "Keep a save from before the Zellea finale. On your first clear, open the battlefield chest and obey Forbidden: Buffs before defeating the boss.",
     },
     "EX-02": {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "First-attempt warning: destroy both auxiliary components before the central core and unequip Reaction Abilities (save before entering; Zellea finale remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
+            "Keep a save from before the Zellea finale. Unequip Reaction Abilities and destroy both side parts before the core on your first clear.",
     },
     "A2-01": {
         status: "recoverable",
@@ -244,7 +231,7 @@ export function getRetroRecoveryMeta(
         return {
             status: "permanent",
             label: "First attempt recommended",
-            method: "Complete on your first attempt with a pre-finale save: the Zellea finale remains replayable on a completed save, though RetroAchievements replay trigger eligibility is unverified.",
+            method: "Aim to earn the achievement on your first clear. Keep a save from before the Zellea finale so you can try again if you miss it.",
         };
     }
     if (isMissable) {
@@ -294,11 +281,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Klesta: Neutral · Cockatrices: Water",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "Rewards Gikhet Lead ×2 & Faren Pollen ×2 → immediate Broadsword Bazaar craft",
-        strategy: "Spread units around Klesta, protect Cid (keeps RA 'It Starts'), and focus Klesta down cleanly.",
-        killMoveAndLawWarning: "Territorial Marking hits clustered squads · Law bans Ranged Weapons (bows/guns/cards).",
+        mustStealOrLoot: "Keep the Gikhet Lead ×2 and Faren Pollen ×2 you earn here.",
+        strategy: "Spread out around Klesta and focus your attacks on it. Keep Cid from getting knocked out to earn It Starts.",
+        killMoveAndLawWarning: "Territorial Marking can hit several allies at once. Use swords and spells, not bows, greatbows, guns, hand-cannons, or cards.",
         recovery: "permanent",
-        recoveryNote: "Story boss (one-shot RA 'It Starts' if Cid is KO'd).",
+        recoveryNote: "If Cid falls, you miss It Starts on RetroAchievements. Keep a save from before this fight.",
     },
     "A1-11": {
         missionId: "A1-11",
@@ -306,11 +293,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Neutral (humanoid clan)",
         immuneOrAbsorb: "Kidd has Safeguard (gear immune to Steal/Break)",
-        mustStealOrLoot: "Rewards Lamia Scale ×2 & Sanative Needle ×3 → unlocks Stinger (Red Mage Thunder)",
-        strategy: "Drop the White Monk and Black Mage before Animist's 100% Wool buffs the frontline, then surround Kidd.",
-        killMoveAndLawWarning: "Kidd uses Steal Gil; Black Mage casts AoE · Law bans Ice weapons & spells.",
+        mustStealOrLoot: "You earn Lamia Scale ×2 and Sanative Needle ×3. Use them to make Stinger, which teaches Thunder to Red Mages.",
+        strategy: "Defeat the White Monk and Black Mage before the Animist uses 100% Wool to give them Protect and Shell. Then surround Kidd.",
+        killMoveAndLawWarning: "Kidd can use Steal Gil, and the Black Mage can hit several units at once. The Law forbids ice weapons and spells.",
         recovery: "permanent",
-        recoveryNote: "Story battle (one-shot RA 'United We Stand' — zero KOs).",
+        recoveryNote: "Win without any clan member getting knocked out to earn United We Stand.",
     },
     "A1-16": {
         missionId: "A1-16",
@@ -318,11 +305,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Alraune: Air · Deadly Nightshade: Water",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "Open lower-right battlefield chest before ending; kill all 4 Nightshades before Alraune (RA 'Tomato Paste')",
-        strategy: "Use guest Thief Adelle + fast units to rush the lower-right chest and sweep the 4 Nightshades first.",
-        killMoveAndLawWarning: "Blind & Silence spam (bring Eye Drops/Echo Herbs 45 Gil) · Law bans Lightning.",
+        mustStealOrLoot: "Open the chest in the lower right. For Tomato Paste, defeat all four Deadly Nightshades before the Alraune.",
+        strategy: "Send a fast unit to open the chest while Adelle helps fight the Deadly Nightshades.",
+        killMoveAndLawWarning: "Bring Eye Drops and Echo Herbs for Blind and Silence (45 Gil each with the starting discount). Avoid lightning attacks.",
         recovery: "permanent",
-        recoveryNote: "Battlefield chest & RA 'Tomato Paste' are one-shot during A1-16.",
+        recoveryNote: "This fight is your only chance to open the chest and earn Tomato Paste.",
     },
     "B2-01": {
         missionId: "B2-01",
@@ -330,11 +317,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Air (Cockatrices: Water)",
         immuneOrAbsorb: "Absorbs Earth · Very high physical Defense",
-        mustStealOrLoot: "Clear Wolves & Cockatrices before Ugohr for RA 'Turtle Power' · Drops Healing Water ×4 & Holy Stone ×3",
-        strategy: "Burst Cockatrices cleanly before critical-HP Quicken, then flank Ugohr from behind or hit with Air/magick.",
-        killMoveAndLawWarning: "Ugohr triggers Counter on melee hits · Law bans Restoring MP (no Ethers/MP regen).",
+        mustStealOrLoot: "For Turtle Power, defeat the Wolves and Cockatrices before Ugohr. You earn Healing Water ×4 and Holy Stone ×3.",
+        strategy: "Finish the Cockatrices before they get a turn from Quicken at low HP. Attack Ugohr from behind or use air magick.",
+        killMoveAndLawWarning: "Ugohr may Counter melee attacks. The Law forbids restoring MP, including using Ethers.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Turtle Power' if Ugohr falls before escorts.",
+        recoveryNote: "You miss Turtle Power if Ugohr falls before the other enemies.",
     },
     "B2-06": {
         missionId: "B2-06",
@@ -342,11 +329,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Gilmunto: Holy · Thunder Drake: Water",
         immuneOrAbsorb: "Gilmunto: Absorbs Dark, Halves Fire/Ice/Lightning · Drake & Jelly: Absorb Lightning",
-        mustStealOrLoot: "Clear all escorts before Gilmunto (RA 'Dragon Force') · Rewards Storm Stone ×5",
-        strategy: "Drop Worgens first, hit Drake/Jelly with Water/Ice/physicals, keep Protect/Shell up, then burst Gilmunto.",
-        killMoveAndLawWarning: "Multi-target serpent & lightning AoE spike · Law bans Fire (no Fire weapons/spells).",
+        mustStealOrLoot: "Defeat all other enemies before Gilmunto for Dragon Force. You earn Storm Stone ×5.",
+        strategy: "Defeat the Worgens first, then use water, ice, or physical attacks on the Thunder Drake and Yellow Jelly. Keep Protect and Shell up as you finish Gilmunto.",
+        killMoveAndLawWarning: "Gilmunto and the Thunder Drake can each hit several allies at once. The Law forbids fire weapons and spells.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Dragon Force' if Gilmunto falls first.",
+        recoveryNote: "This is your only chance to earn Dragon Force. Leave Gilmunto until last.",
     },
     "B2-11": {
         missionId: "B2-11",
@@ -354,23 +341,23 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Bombs & Red Marshmallow: Ice",
         immuneOrAbsorb: "Bombs & Red Marshmallow: Absorb Fire",
-        mustStealOrLoot: "Clear without Poison (RA 'Sleeping Death'); Red Marshmallow teaches Unction (Oil) · Unlocks Auction House & Platinum ×5",
-        strategy: "Spread out and burst Bombs from above critical HP (one Bomb has Critical: Quicken before Self-Destruct); hit the flan with Ice/Water.",
-        killMoveAndLawWarning: "Critical: Quicken Self-Destruct on one Bomb; Flan's Oil + Fire heals Bombs; Eyes' Gnaw can Poison · Law bans Restoring MP.",
+        mustStealOrLoot: "Win without anyone getting Poisoned for Sleeping Death. The Red Marshmallow can teach Unction (Oil), and the fight awards Platinum ×5.",
+        strategy: "Spread out and finish Bombs before they reach critical HP. Use ice or water against the Red Marshmallow.",
+        killMoveAndLawWarning: "Critical: Quicken can let one Bomb use Self-Destruct right away. Fire heals the Bombs and the Red Marshmallow; watch out for Oil from Unction and Poison from Gnaw. Don’t restore MP.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Sleeping Death' during B2-11.",
+        recoveryNote: "This fight is your only chance to earn Sleeping Death.",
     },
     "B2-16": {
         missionId: "B2-16",
-        bossName: "Lord of the Flowsand (Yowie) + 2× Initial Antlion (Pit Beast reinforcements)",
+        bossName: "Lord of the Flowsand (Yowie), Antlions, and Pit Beasts",
         roleLabel: "Story Boss",
         weakness: "Air (Yowie & Antlions)",
         immuneOrAbsorb: "Yowie: Immune Earth · Antlions: Absorb Earth",
-        mustStealOrLoot: "Rewards Zingu Pearl ×8 (White Robe Turbo MP Bazaar) · RA 'Sandstorm' attack rule",
-        strategy: "Hold your starting high ground with non-Nu Mou ranged/Bishop Aero users; punish advancing Antlions.",
-        killMoveAndLawWarning: "Draw In pulls units into the pit, drains HP, and heals Yowie · Law bans Actions by Nu Mou.",
+        mustStealOrLoot: "You earn Zingu Pearl ×8 for crafting White Robe, which teaches Turbo MP. Check Sandstorm’s attack restriction before the fight.",
+        strategy: "Hold the starting ledge and pick off advancing Antlions with ranged attacks or a Bishop’s Aero.",
+        killMoveAndLawWarning: "Draw In pulls units into the pit and drains their HP to heal the Lord. The Law forbids Nu Mou from acting.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Sandstorm' during B2-16.",
+        recoveryNote: "This fight is your only chance to earn Sandstorm.",
     },
     "C3-01": {
         missionId: "C3-01",
@@ -378,11 +365,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "Judge banished at battle start (no privileges or KO revival!)",
-        mustStealOrLoot: "Rewards Gemsteel ×3 & Spiral Incisor ×3 → unlocks Cinquedea (Loot Lv. 4) & Jambiya (Steal Accessory)",
-        strategy: "Shield healers immediately since KOs are permanent for this fight; rush Ewen or neutralize Assassin first.",
-        killMoveAndLawWarning: "No Judge / No Phoenix Down revival! Dual Wield + Unspell strips buffs · Law (if active) Ice.",
+        mustStealOrLoot: "You earn Gemsteel ×3 and Spiral Incisor ×3 for crafting Cinquedea (Loot Lv. 4) and Jambiya (Steal Accessory).",
+        strategy: "Protect your healers, since you can’t revive allies. Go straight for Ewen, or stop the Assassin first if it blocks your way.",
+        killMoveAndLawWarning: "Ewen fights with Dual Wield and removes buffs with Unspell. Without the Judge, Phoenix Down won’t revive allies. The listed Law forbids ice.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Equivalent Exchange' (defeat Ewen within 1 Ewen turn).",
+        recoveryNote: "Defeat Ewen before he gets a second turn to earn Equivalent Exchange.",
     },
     "C3-06": {
         missionId: "C3-06",
@@ -390,11 +377,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "Uphold law for RA 'Law Abiding Citizen' · Rewards Aqua Galac ×2 & Red Geeps ×2",
-        strategy: "Check unit levels BEFORE attacking; snipe the White Mage & Time Mage with equal-or-lower-level attackers, then drop Ed.",
-        killMoveAndLawWarning: "Sage AoE spells & Time Mage Slow · Law bans Harming the Weak (higher-level units cannot damage lower-level foes).",
+        mustStealOrLoot: "Obey the Law for Law Abiding Citizen. You earn Aqua Galac ×2 and Red Geeps ×2.",
+        strategy: "Check levels before attacking. Take out the White Mage and Time Mage with units at or below their levels, then defeat Genius Ed.",
+        killMoveAndLawWarning: "Watch for Genius Ed’s area spells and the Time Mage’s Slow. Under Harming the Weak, higher-level units can’t damage lower-level foes.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Law Abiding Citizen' during C3-06.",
+        recoveryNote: "This is your only chance to earn Law Abiding Citizen.",
     },
     "C3-11": {
         missionId: "C3-11",
@@ -402,11 +389,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Wraith, Ghost, Zombie: Holy (healing spells/items damage undead)",
         immuneOrAbsorb: "Wraith & Ghosts: Absorb Dark",
-        mustStealOrLoot: "Clear without Phoenix Downs (RA 'Evil Dead') · Rewards Rainbow Thread ×1 & Pink Tail ×2",
-        strategy: "Burst Wraith from healthy HP to 0 in one hit (avoid leaving it critical) and vary commands every turn.",
-        killMoveAndLawWarning: "Wraith's Critical: Vanish turns invisible & summons more undead · Law bans Copycat (repeating previous unit's action).",
+        mustStealOrLoot: "Win without using Phoenix Downs for Evil Dead. You earn Rainbow Thread ×1 and Pink Tail ×2.",
+        strategy: "Finish the Wraith with a strong hit so it doesn’t survive at critical HP. Use a different command from the unit that just acted.",
+        killMoveAndLawWarning: "At critical HP, the Wraith turns invisible and can summon more undead. Under Copycat, repeating the previous unit’s action breaks the Law.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Evil Dead' during C3-11.",
+        recoveryNote: "This is your only chance to earn Evil Dead.",
     },
     "C3-16": {
         missionId: "C3-16",
@@ -414,11 +401,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Oversoul, Wraiths, Zombie: Holy",
         immuneOrAbsorb: "Oversoul & Wraiths: Absorb Dark",
-        mustStealOrLoot: "Rewards Crusader Tonic ×3 (pair with Rainbow Thread → Orb of Minwu) · RA 'Nightmares' (0 MP spent)",
-        strategy: "Eliminate Bloody Orb and finish undead cleanly with Holy/Cure/Exorcise (or MP-free items/skills for RA 'Nightmares').",
-        killMoveAndLawWarning: "Undead revival & Dark bursts · Law bans Debuffs (avoid status-inflicting attacks/weapons).",
+        mustStealOrLoot: "Win without spending MP for Nightmares. You earn Crusader Tonic ×3 for making Orb of Minwu with Rainbow Thread and Low Arcana.",
+        strategy: "Defeat the Bloody Orb, then use Holy, Cure, or Exorcise on the undead. For Nightmares, use items or skills that cost no MP instead.",
+        killMoveAndLawWarning: "Watch for strong Dark attacks and undead getting back up. Don’t use attacks or weapons that inflict harmful status effects.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Nightmares' during C3-16.",
+        recoveryNote: "This is your only chance to earn Nightmares.",
     },
     "D4-01": {
         missionId: "D4-01",
@@ -426,11 +413,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Headless: Air · Alchemist/Ranger: Neutral",
         immuneOrAbsorb: "Raptor is protected by Harming Females law",
-        mustStealOrLoot: "Unique Strawood (1 per save!) — Clear ME-08 at Sant D'alsa Bluff BEFORE turning in Strawood or crafting Hurdy's Request!",
-        strategy: "Focus the Alchemist (only required target) while keeping direct and splash damage off the female Gria Raptor; route around Ranger traps.",
-        killMoveAndLawWarning: "Ranger's Mirror Items reverses item effects (e.g. heals become damage); Alchemist controls Headless · Law bans Harming Females.",
+        mustStealOrLoot: "Get Flutegrass (ME-08) at Sant D'alsa Bluff before taking Strawood back to Hurdy or crafting his instrument. You only get one Strawood.",
+        strategy: "Defeat the Alchemist to win. Avoid the Ranger’s traps and keep all attacks, including area attacks, away from the Gria Raptor.",
+        killMoveAndLawWarning: "Mirror Items can turn healing items into damage, and the Alchemist controls the Headless. Don’t damage the Gria Raptor under Harming Females.",
         recovery: "permanent",
-        recoveryNote: "HARD CUTOFF: Clear ME-08 inside Making Music before turning in Strawood or crafting Hurdy's Request.",
+        recoveryNote: "Keep a save from before this fight until you have Flutegrass.",
     },
     "ME-08": {
         missionId: "ME-08",
@@ -438,11 +425,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Focus Banshee & Lilith first; ranged/magick against Counter Sprite",
         immuneOrAbsorb: "One Sprite carries Counter",
-        mustStealOrLoot: "PERMANENT UNIQUE LOOT: Flutegrass (only for Shining Lute — clear BEFORE turning in Strawood or crafting Hurdy's Request!)",
-        strategy: "Burst Banshee & Lilith first with spells/ranged skills; bring White Mage Esuna & Cura or immunity gear (Items banned!).",
-        killMoveAndLawWarning: "Banshee's Petrifying Rattle (Stone) & Lv. ? Holy; Lilith's Twister (halves HP) & Night · Law bans Items.",
+        mustStealOrLoot: "Win the fight for Flutegrass, used only for Shining Lute. Do it before you return to Hurdy or make his instrument.",
+        strategy: "Take out the Banshee and Lilith first with spells or ranged skills. Use Esuna, Cura, or gear that blocks harmful effects: the Law bans Items.",
+        killMoveAndLawWarning: "The Banshee has Petrifying Rattle (Stone) and Lv. ? Holy. Lilith uses Night and Twister, which halves HP.",
         recovery: "permanent",
-        recoveryNote: "Permanent — Gone Forever once Making Music is turned in / Hurdy's Request is crafted.",
+        recoveryNote: "You can’t get Flutegrass if you miss this fight during Making Music.",
     },
     "D4-06": {
         missionId: "D4-06",
@@ -454,7 +441,7 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         strategy: "Watch Ranger Silence Gas & Hunter Rend MP; isolate Paladin from Narph so Cover cannot soak your burst.",
         killMoveAndLawWarning: "Narph's Earth/Rime/Thunder Tomes & Gria Hunter Vitals Shot · Law bans Targeting All Units.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Slow & Steady' (max 2 steps per unit per turn).",
+        recoveryNote: "For Slow & Steady, move each unit at most two tiles per turn.",
     },
     "D4-07": {
         missionId: "D4-07",
@@ -462,11 +449,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "PRE-E5-16 WINDOW: Grants Ezel's card (keeps the Judge on field in E5-16 so you can uphold Harming Males for My Judge!)",
-        strategy: "Only Nezzel must fall to win — rush or control Nezzel while watching Time Mage Slow/Stop and Green Mage Sleep/Blind/Silence.",
-        killMoveAndLawWarning: "Nezzel's Flare & Toad hit hard · Law bans ending a turn at Height >= 10 (crossing high tiles is fine).",
+        mustStealOrLoot: "Win Ezel’s card before starting The Ritual (E5-16). It keeps the Judge in the fight so you can obey Harming Males and earn My Judge!",
+        strategy: "Go straight for Nezzel, the only enemy you have to defeat. Watch for Slow and Stop from the Time Mage or Sleep, Blind, and Silence from the Green Mage.",
+        killMoveAndLawWarning: "Watch for Flare and Toad. Choose destinations below height 10; you can cross taller tiles without stopping on them.",
         recovery: "recoverable",
-        recoveryNote: "D4-07 itself stays playable afterward, but Ezel's card must be earned BEFORE entering E5-16 for My Judge!.",
+        recoveryNote: "This quest stays available later, but you won’t be able to save the Judge if you’ve already entered The Ritual.",
     },
     "D4-11": {
         missionId: "D4-11",
@@ -474,11 +461,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "Rewards Stormsoul Crystal ×2 & Gemsteel ×4 · RA 'One on One' (max 1 hit per turn)",
-        strategy: "Intercept the Gladiator and Ranger immediately to protect guest Vaan & Penelo, then drop the Bishop.",
-        killMoveAndLawWarning: "Gladiator Thunder Assault hits 200+; Ranger uses Mirror Items · Law requires Moving 1 Tile every turn.",
+        mustStealOrLoot: "Land at most one hit per turn for One on One. You earn Stormsoul Crystal ×2 and Gemsteel ×4.",
+        strategy: "Protect Vaan and Penelo from the Gladiator and Ranger. Then defeat the Bishop to stop its healing.",
+        killMoveAndLawWarning: "Thunder Assault can deal over 200 damage, and the Ranger uses Mirror Items. Move each unit exactly one tile on its turn.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'One on One' during D4-11.",
+        recoveryNote: "This is your only chance to earn One on One.",
     },
     "D4-16": {
         missionId: "D4-16",
@@ -486,11 +473,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Phase 2 Plagues: Holy · Illua & Pod: Neutral",
         immuneOrAbsorb: "Illua: Status-immune, Reflex evades basic attacks · Plagues: Absorb Dark",
-        mustStealOrLoot: "Phase 2 RA 'Fire The Cannon!': trigger 4 cannon FIRINGS (charge each set of lit purple points until it fires, repeat ×4) before killing Pod!",
-        strategy: "Phase 1: Bring pre-applied Reraise (Judge banished Turn 0!) and bypass Reflex with skills/magick. Phase 2 (Judge returns): split mobile units to charge all lit purple points for 4 cannon explosions before finishing Pod.",
-        killMoveAndLawWarning: "Phase 1: Turn-0 Judge Banish + Dimensional Rift (cuts HP 75%) · Phase 2 Law bans Opportunity Commands (Charge is legal).",
+        mustStealOrLoot: "For Fire The Cannon!, use Charge on every lit purple spot to fire the cannon. Repeat at the new spots until it fires four times, then defeat the Pod.",
+        strategy: "In the first fight, bring Reraise to prepare for losing the Judge, and use skills or spells to bypass Reflex. In the second fight, spread fast units out to reach lit spots quickly.",
+        killMoveAndLawWarning: "Illua sends away the Judge as the first fight begins. Dimensional Rift cuts HP by 75%. The Judge comes back for the second fight; don’t use Opportunity Commands, but you can use Charge.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Fire The Cannon!' per save during D4-16 Phase 2.",
+        recoveryNote: "The second fight in A Request is your only chance to earn Fire The Cannon!",
     },
     "E5-01": {
         missionId: "E5-01",
@@ -498,11 +485,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Mooglebane: Fire (BANNED by law!) · Chocobos: Water, Holy, Lightning (Lightning BANNED!)",
         immuneOrAbsorb: "Mooglebane: Absorbs Holy",
-        mustStealOrLoot: "Rewards Orichalcum ×1 & Hurdy-gurdy ×1 · RA 'Elemental Block' (no Fire/Ice/Lightning)",
-        strategy: "Use non-elemental physicals, Water/Wind/Earth skills, and drop the Red Chocobo first before Choco Meteor lands.",
-        killMoveAndLawWarning: "Red Chocobo's Choco Meteor & 4× Mooglebane burst · Law bans Fire, Ice, and Lightning.",
+        mustStealOrLoot: "Avoid fire, ice, and lightning for Elemental Block. You earn Orichalcum ×1 and Hurdy-gurdy ×1.",
+        strategy: "Use non-elemental weapons or water, wind, or earth skills. Defeat the Red Chocobo before it casts Choco Meteor.",
+        killMoveAndLawWarning: "Watch for Choco Meteor and hard hits from the four Mooglebane. The Law forbids fire, ice, and lightning.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Elemental Block' during E5-01.",
+        recoveryNote: "This is your only chance to earn Elemental Block.",
     },
     "E5-06": {
         missionId: "E5-06",
@@ -510,11 +497,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Thunder Drake: Water · Pit Beasts: Air",
         immuneOrAbsorb: "Thunder Drake: Absorbs Lightning · Pit Beasts: Absorb Earth",
-        mustStealOrLoot: "Rewards Orichalcum ×1 · Unlocks Adelle's Heritor chain (ME-01 → EX-03) & Frimelda (B5-07)",
-        strategy: "Move Luso adjacent and Talk to Adelle on 3 turns (Juggler Smile Toss speeds this up), OR KO Adelle directly — both clear the fight with no party loss.",
-        killMoveAndLawWarning: "Thunder Drake Geomancy + lightning AoE · Law bans Ranged Weapons (bows/guns/cards).",
+        mustStealOrLoot: "You earn Orichalcum ×1 and open the next quests for Adelle’s Heritor job (ME-01, then EX-03) and Frimelda (B5-07).",
+        strategy: "Move Luso next to Adelle and choose Talk on three turns. A Juggler’s Smile Toss can speed this up. You can also KO Adelle to win; either way, she rejoins you.",
+        killMoveAndLawWarning: "Don’t clump up near the Thunder Drake’s lightning attacks. The Law forbids ranged weapons such as bows, guns, and cards.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'So Close, Yet So Far Away' during E5-06.",
+        recoveryNote: "This is your only chance to earn So Close, Yet So Far Away.",
     },
     "E5-11": {
         missionId: "E5-11",
@@ -522,11 +509,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "Bangaa Cannoneer protected by Harming Bangaa law",
-        mustStealOrLoot: "Rewards Scarletite ×1 · Opens Penelo/Vaan recruit chain (ME-02 → ME-04) & PRE-E5-16 JUDGE CUTOFF!",
-        strategy: "Ignore the Bangaa Cannoneer to uphold the law; burst Van directly (3 hits or less unlocks RA 'Imposter Domination').",
-        killMoveAndLawWarning: "Sniper can break weapons; retaliations hitting Bangaa break law · Law bans Harming Bangaa.",
+        mustStealOrLoot: "Earn Scarletite ×1 and open Penelo and Vaan’s recruitment quests (ME-02, then ME-04). Get Ezel’s card (D4-07) before starting The Ritual.",
+        strategy: "Leave the Bangaa Cannoneer alone and go straight for Van. Defeat him in three hits or fewer for Imposter Domination.",
+        killMoveAndLawWarning: "The Sniper can break weapons. Under Harming Bangaa, even a counterattack against the Cannoneer breaks the Law.",
         recovery: "permanent",
-        recoveryNote: "One-shot RA 'Imposter Domination' during E5-11.",
+        recoveryNote: "This is your only chance to earn Imposter Domination.",
     },
     "E5-16": {
         missionId: "E5-16",
@@ -534,9 +521,9 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "Illua: Immune to debuffs & traps · Very high Speed",
-        mustStealOrLoot: "PRE-REQ CHECK: Clear D4-07 FIRST so Ezel's card keeps the Judge for RA 'My Judge!' · Rewards Prime Pelt ×1",
-        strategy: "Focus Illua directly with high-accuracy skills, Dual Wield, or Doublecast; leave the male Time Mage & Arcanist unharmed.",
-        killMoveAndLawWarning: "Without D4-07 cleared, Illua banishes the Judge on Turn 0! Law bans Harming Males.",
+        mustStealOrLoot: "Bring Ezel’s card from D4-07 before you start The Ritual. It keeps your Judge for My Judge! You earn Prime Pelt ×1.",
+        strategy: "Use accurate skills, Dual Wield, or Doublecast against Illua. Don’t damage the male Time Mage or Arcanist.",
+        killMoveAndLawWarning: "Without Ezel’s card, Illua sends the Judge away before anyone acts. With the Judge present, keep obeying Harming Males until you win.",
         recovery: "permanent",
         recoveryNote: "Permanent — Gone Forever for 'My Judge!' if E5-16 starts before D4-07.",
     },
@@ -547,11 +534,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Finale Boss",
         weakness: "Primary Target: Neutral · Behemoths: Ice",
         immuneOrAbsorb: "Primary Target: Status-immune, high Speed & mobility",
-        mustStealOrLoot: "First-attempt challenge: open the battlefield treasure chest AND uphold Forbidden: Buffs before winning (RA 'The End?')!",
+        mustStealOrLoot: "First-attempt challenge: open the battlefield treasure chest AND uphold Forbidden: Buffs before winning (RetroAchievements 'The End?')!",
         strategy: "Prep for BOTH EX-01 and EX-02 before entering Zellea. Use Jump 5 / flight / Faerie Shoes for the high shortcut (Ninja Tabi for Move), grab the chest, and focus direct damage on the boss.",
         killMoveAndLawWarning: "Sheol mass status swing + finite crystal spawns · Law bans Buffs (no Haste/Protect/Shell/Reraise casts!).",
         recovery: "recoverable",
-        recoveryNote: "First-attempt recommended (keep pre-finale save; Zellea finale is replayable on a clear save, though RA replay eligibility is unverified).",
+        recoveryNote: "Keep a save from before the Zellea finale and aim to earn the achievement on your first clear.",
     },
     "EX-02": {
         missionId: "EX-02",
@@ -560,11 +547,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Finale Boss",
         weakness: "Holy & Non-elemental bypass resistances",
         immuneOrAbsorb: "Absorbs Dark · Halves Air, Earth, Fire, Ice, Lightning, Water",
-        mustStealOrLoot: "First-attempt challenge: destroy BOTH auxiliary components before the central core for RA 'All or Nothing'!",
+        mustStealOrLoot: "First-attempt challenge: destroy BOTH auxiliary components before the central core for RetroAchievements 'All or Nothing'!",
         strategy: "Split mobile units across left/center/right stone rings for the teleporting Wisp (lifts Core protection); kill Pod first or in parallel to open right-side access; interact with Rewind-lit stones before Grand Cross.",
         killMoveAndLawWarning: "Pod's Syphonja/Telega + Core's Rewind/Grand Cross near lit stones · Law bans Reaction Abilities (UNEQUIP ALL!).",
         recovery: "recoverable",
-        recoveryNote: "First-attempt recommended (keep pre-finale save; Zellea finale is replayable on a clear save, though RA replay eligibility is unverified).",
+        recoveryNote: "Keep a save from before the Zellea finale and aim to earn the achievement on your first clear.",
     },
     // Scion & Endgame Boss Quick-Cards
     "A2-01": {
@@ -705,7 +692,7 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Scion Encounter",
         weakness: "Lightning, Holy, Water",
         immuneOrAbsorb: "Rare Lv. 99 Goug postgame encounter spawn",
-        mustStealOrLoot: "REWARD ON CLEAR: Defeat or mount named Lv. 99 Redhawk (and clear the herd) for Armlet of Whispers (Shemhazai) — defeat preferred for RA 'The Red Demon'!",
+        mustStealOrLoot: "REWARD ON CLEAR: Defeat or mount named Lv. 99 Redhawk (and clear the herd) for Armlet of Whispers (Shemhazai) — defeat preferred for RetroAchievements 'The Red Demon'!",
         strategy: "Inspect the red bird's name/level first; spread out against Choco Meteor and use Water/Lightning/Holy spells (Ranged Weapons banned). Optional Angel Ring loot farm: Redhawk Mythril (Lv. 3) / Lightwing Crystal (Lv. 4).",
         killMoveAndLawWarning: "Lv. 99 Choco Meteor deals heavy non-elemental AoE while support Chocobos heal · Law bans Ranged Weapons.",
         recovery: "recoverable",
@@ -743,40 +730,31 @@ export interface StoryShopWindow {
 export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
     Record<string, StoryShopWindow>
 > = {
-    "A1-01": {
-        missionId: "A1-01",
-        title: "Camoa Starter Shop & First Bazaar Craft",
-        townOrRegion: "Camoa (Loar)",
+    "A1-06": {
+        missionId: "A1-06",
+        title: "First Broadsword and Early Gear",
+        townOrRegion: "Wood Village",
         summary:
-            "FFTA2 shops do not use fixed city stock tiers — submitting Bazaar recipes stocks that crafted result in the shop (most unique items stock 1 copy per craft; repeat-craft recipes like Battle Boots can be crafted again). Right after A1-01's Gikhet Lead + Faren Pollen reward, craft your first AP weapon!",
+            "Visit the Wood Village Shop before the fight. Use Gikhet Lead and Faren Pollen from Stranger in the Woods to make a Broadsword available to buy. After A Paw Full of Feathers, use your Gikhet Lead, Snake Skin, and Tiny Mushrooms to unlock a Jackknife. Shops share the gear you unlock; some recipes stock only one copy at a time, and some, like Battle Boots, can be made again.",
         consumables: [
-            { itemName: "Potion", priceGil: 27, note: "Starter 10% Clan Title discount (30 Gil list)" },
-            { itemName: "Phoenix Down", priceGil: 180, note: "Keep 3–5 stocked for early Judge-led fights" },
-            { itemName: "Antidote", priceGil: 45, note: "Cheap early Poison insurance" },
+            { itemName: "Potion", priceGil: 27, note: "30 Gil before the starting 10% discount" },
+            { itemName: "Phoenix Down", priceGil: 180, note: "Buy a few when you can afford them to revive fallen allies." },
+            { itemName: "Antidote", priceGil: 45, note: "Cures Poison." },
         ],
         recommendedRecipes: [
             {
                 recipeId: "apprentice-weapons-rank-e-broadsword",
-                highlight: "Craft immediately from A1-01 rewards (Gikhet Lead + Faren Pollen) → teaches First Aid (Soldier/Warrior) & Oil Blade.",
+                highlight: "Use Gikhet Lead and Faren Pollen to unlock it. It teaches First Aid to Soldiers and Warriors, and Oil Blade to Spellblades.",
                 priority: "Essential",
             },
             {
                 recipeId: "bronze-armor-rank-e-bronze-armor",
-                highlight: "Easy Rank E frontline Defense upgrade once Cactus Fruit drops.",
+                highlight: "Use Cactus Fruit once you find some to make this Rank E Defense upgrade.",
                 priority: "Recommended",
             },
-        ],
-    },
-    "A1-06": {
-        missionId: "A1-06",
-        title: "Early Thief & Loot-Steal AP Weapon Unlocks",
-        townOrRegion: "Camoa Bazaar",
-        summary:
-            "A1-06 awards Snake Skin ×2 + Tiny Mushrooms ×2 — paired with A1-01's Gikhet Lead, you can immediately build Thief utility weapons so Adelle and Luso begin farming Bazaar materials early.",
-        recommendedRecipes: [
             {
                 recipeId: "survival-set-rank-e-jackknife",
-                highlight: "Craft directly from A1-01 + A1-06 story loot → teaches Thief Steal Gil & Juggler Gil Toss.",
+                highlight: "Use the loot from the first two battles. It teaches Thieves Steal Gil and Jugglers Gil Toss.",
                 priority: "Essential",
             },
             {
@@ -793,10 +771,10 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
     },
     "A1-11": {
         missionId: "A1-11",
-        title: "Camoa Highroad Expansion — Viera & Fighter AP Gear",
+        title: "Weapons for Red Mages, Fencers & Fighters",
         townOrRegion: "Camoa Bazaar",
         summary:
-            "A1-11 awards Lamia Scale ×2, Sanative Needle ×3, and Earth Stone ×3 — combine with A1-06's Fresh Water to unlock Red Mage/Fencer weapons and Fighter's Air Render.",
+            "You earn Lamia Scale ×2, Sanative Needle ×3, and Earth Stone ×3 from The Yellow Wings. Save them and the Fresh Water from A Paw Full of Feathers for these weapons.",
         recommendedRecipes: [
             {
                 recipeId: "ornamented-blades-rank-e-stinger",
@@ -889,12 +867,12 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
     },
     "B2-11": {
         missionId: "B2-11",
-        title: "Auction House Unlocks Across Jylland + Platinum Bazaar",
-        townOrRegion: "Camoa · Graszton · Moorabella (Loar) & Fluorgis · Goug (Ordalia)",
+        title: "Your First Auction and Platinum Gear",
+        townOrRegion: "Camoa or Graszton",
         summary:
-            "Clearing B2-11 opens the 5-city Auction House circuit AND awards Platinum ×5 for Silver-sheened Armor. Save 1 day before Auction Season (every 240 days, 20-day window) to reroll prize pools!",
+            "Now That’s a Fire! awards Platinum ×5 for Silver-sheened Armor. Once you finish the fight, visit the Auction House in Camoa or Graszton. You don’t have to win to open the next story quest.",
         auctionNote:
-            "Entry costs 20 CP (intro fee waived). Token Emporium (after 20 lots): 1-Coin 5 CP · 2-Coin 10 CP · 3-Coin 20–30 CP · 5-Coin 70 CP. Win 5× 1st place → Region Master (20% off local shop purchases, +20% sell price, 50% pub fee adjustment) → sweep a city post-intro for Champions for Life & Artifact Auctions next year.",
+            "The first auction is free. Later auctions cost 20 Clan Points to enter. Take first place in five rounds to earn Region Master. Winning a town gives you 20% off shop purchases, 20% more Gil when selling, and half-price pub fees. With Region Master, win every area in a town after the first auction for Champions for Life. This keeps the territory for good and lets you bid on rare gear there from the next year. Save the day before the season opens if you want to reload for different prizes.",
         recommendedRecipes: [
             {
                 recipeId: "silver-sheened-armor-rank-b-platinum-armor",
@@ -918,7 +896,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         title: "First Auction Route Dividends & Galerria Bazaar",
         townOrRegion: "Camoa / Graszton Auctions & Bazaar",
         summary:
-            "B2-16 requires completing an auction — start aiming for Camoa's Artifact Lots (Cinquedea, Faerie Shoes) & Grand Prize Ribbon, plus Graszton's Grand Prizes (Ninja Tabi, Genji gear). B2-16's Zingu Pearl ×8 unlocks White Robe (Turbo MP).",
+            "Finish your first auction to open Pearls in the Deep. After the battle, use the Zingu Pearl ×8 reward to unlock White Robe, which teaches Turbo MP.",
         auctionNote:
             "Camoa Artifact Lots: Cinquedea, Faerie Shoes · Sweep Grand Prize: Ribbon. Graszton Artifact Lot: Masamune · Sweep Grand Prizes: Ninja Tabi (+2 Move), Genji Set.",
         recommendedRecipes: [
@@ -990,10 +968,10 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
     },
     "D4-01": {
         missionId: "D4-01",
-        title: "HURDY'S REQUEST CUTOFF — ME-08 Flutegrass & Strawood Choice",
-        townOrRegion: "Sant D'alsa Bluff (ME-08) → Fluorgis Bazaar",
+        title: "Get Flutegrass Before Making Hurdy’s Instrument",
+        townOrRegion: "Sant D'alsa Bluff and Fluorgis",
         summary:
-            "STOP BEFORE TURN-IN OR CRAFTING: Inside Making Music, check Sant D'alsa Bluff for ME-08 (Flutegrass Battle) right after accepting D4-01 or straight after Aisenfield — BEFORE turning in Strawood in Fluorgis or crafting Hurdy's Request! Only 1 Strawood exists per save, making Shining Lute (uses Flutegrass) and Brilliant Theorbo (uses Spiral Vine) mutually exclusive in the Bazaar.",
+            "Check Sant D'alsa Bluff for the Flutegrass fight as soon as you take Making Music. If it isn’t there, win at Aisenfield and go straight to the bluff. Get Flutegrass before you return to Hurdy in Fluorgis or make his instrument. You get one Strawood, so you can make either Shining Lute with Flutegrass or Brilliant Theorbo with Spiral Vine, not both.",
         recommendedRecipes: [
             {
                 recipeId: "hurdys-request-rank-a-shining-lute",
@@ -1081,7 +1059,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
     },
     "E5-16": {
         missionId: "E5-16",
-        title: "Pre-Finale Armory Audit (Before Crossing E5-16 → EX-01 → EX-02)",
+        title: "Gear to Bring Into the Finale",
         townOrRegion: "All Jylland Shops, Bazaar & Auctions",
         summary:
             "Master build-critical endgame gear before the finale chain. Remember: clearing EX-02 opens GAME COMPLETE postgame so all recoverable Bazaar recipes, Auctions, Scions, and Brightmoon Tor Towers 1–3 stay accessible afterward.",
@@ -1139,9 +1117,9 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-before-b2-16",
         afterMissionId: "B2-11",
         beforeMissionId: "B2-16",
-        title: "Before You Leave Early Loar (Pre-B2-16 Auction Gate)",
+        title: "Before Pearls in the Deep",
         cutoffSummary:
-            "Confirm early Loar story clears, A1-16's battlefield chest, your opening Auction Season entry, and B2-11's missable challenge before entering Galerria Deep.",
+            "Finish your first auction to open the next story quest. Check that you opened the chest in You Say Tomato and earned Sleeping Death if you’re going for the achievement.",
         items: [
             {
                 id: "mission:A1-16",
@@ -1158,7 +1136,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "mission",
                 progressKey: "mission:B2-11",
                 label: "Clear B2-11: Now That's a Fire!",
-                detail: "Unlocks the 5-city Jylland Auction House circuit.",
+                detail: "Opens the Auction House in Camoa and Graszton.",
                 modes: ["story", "platinum", "100%"],
                 recovery: "recoverable",
                 recoveryNote: "Required story progression before B2-16.",
@@ -1167,7 +1145,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "retro:ra-sleeping-death",
                 kind: "retro",
                 progressKey: "retro:ra-sleeping-death",
-                label: "RA: Sleeping Death (B2-11)",
+                label: "RetroAchievements: Sleeping Death (B2-11)",
                 detail: "Clear B2-11 without any clan member getting Poisoned.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
@@ -1187,8 +1165,8 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "pickup-camoa-first-auction",
                 kind: "pickup",
                 progressKey: "pickup-camoa-first-auction",
-                label: "Route Pickup: Complete First Auction (20 CP)",
-                detail: "Entered your opening Auction Season in Loar to unlock B2-16 & begin 5× 1st-place Region Master progress.",
+                label: "Finish your first auction",
+                detail: "Finish the first auction in Camoa or Graszton to unlock Pearls in the Deep. Winning is optional.",
                 modes: ["100%"],
                 recovery: "recoverable",
                 recoveryNote: "Auction Season returns every 240 days.",
@@ -1199,9 +1177,9 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-flutegrass-ponr",
         afterMissionId: "D4-01",
         beforeMissionId: "D4-06",
-        title: "HARD CUTOFF: Clear ME-08 Inside Making Music Before Turn-In or Bazaar",
+        title: "Making Music Cutoff: Get Flutegrass (ME-08)",
         cutoffSummary:
-            "Point of No Return: Clear ME-08 (Flutegrass Battle) at Sant D'alsa Bluff inside Making Music — right after accepting D4-01 or straight after Aisenfield, BEFORE returning to turn in Strawood or crafting Hurdy's Request!",
+            "Go to Sant D'alsa Bluff as soon as you take Making Music, or go straight there after the battle in Aisenfield. Win the fight for Flutegrass before you return to Hurdy in Fluorgis or make his instrument.",
         items: [
             {
                 id: "mission:ME-08",
@@ -1217,7 +1195,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "retro:ra-trap-card",
                 kind: "retro",
                 progressKey: "retro:ra-trap-card",
-                label: "RA: I Activate My Trap Card! (D4-01)",
+                label: "RetroAchievements: I Activate My Trap Card! (D4-01)",
                 detail: "Clear D4-01 before the enemy Ranger places 2 traps.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
@@ -1227,8 +1205,8 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "pickup-d4-01-flutegrass-verified",
                 kind: "pickup",
                 progressKey: "pickup-d4-01-flutegrass-verified",
-                label: "Route Pickup: Verify Flutegrass & Decide Strawood Bazaar Craft",
-                detail: "Confirmed Flutegrass in inventory before spending the unique Strawood on Shining Lute (also D1-07) vs. Brilliant Theorbo (also E1-04 round-four clear / ME-44).",
+                label: "Get Flutegrass and choose an instrument",
+                detail: "Check that you have Flutegrass before spending your only Strawood. You can also win Shining Lute from D1-07 or Brilliant Theorbo from E1-04 (aim for round four) or ME-44 (Special Rank A).",
                 modes: ["100%"],
                 recovery: "permanent",
                 recoveryNote: "Strawood is 1 per save; Flutegrass cannot be recovered once ME-08 locks.",
@@ -1257,7 +1235,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "retro:ra-one-on-one",
                 kind: "retro",
                 progressKey: "retro:ra-one-on-one",
-                label: "RA: One on One (D4-11)",
+                label: "RetroAchievements: One on One (D4-11)",
                 detail: "During Wanted: Sky Pirate Vaan, never hit more than once in a single turn.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
@@ -1289,9 +1267,9 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-before-e5-16",
         afterMissionId: "E5-11",
         beforeMissionId: "E5-16",
-        title: "FIRST-CLEAR JUDGE WINDOW: Before Entering E5-16 (The Ritual)",
+        title: "The Ritual Cutoff: Get Ezel’s Card (D4-07)",
         cutoffSummary:
-            "PRE-RITUAL CHECK: D4-07 itself remains playable afterward, but entering E5-16 WITH Ezel's card (from D4-07) and upholding Harming Males is required on your first clear for My Judge!.",
+            "Clear D4-07 before entering The Ritual (E5-16) to keep the Judge. Don’t harm the Time Mage or Arcanist during the fight if you want My Judge! You can do D4-07 later, but you can’t repeat The Ritual.",
         items: [
             {
                 id: "mission:D4-07",
@@ -1317,7 +1295,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "retro:ra-fire-the-cannon",
                 kind: "retro",
                 progressKey: "retro:ra-fire-the-cannon",
-                label: "RA: Fire The Cannon! (D4-16)",
+                label: "RetroAchievements: Fire The Cannon! (D4-16)",
                 detail: "Triggered 4 magickal cannon firings (charging each randomized set of lit purple points) before defeating Neukhia Pod.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
@@ -1387,7 +1365,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "pickup-e5-16-finale-gear-check",
                 kind: "pickup",
                 progressKey: "pickup-e5-16-finale-gear-check",
-                label: "Route Pickup: Pre-Finale Gear Audit (Ninja Tabi & No-Reaction Plan)",
+                label: "Prepare gear for both finale battles",
                 detail: "Verified Ninja Tabi for EX-01 mobility, direct heals for No-Buffs, and plan to unequip Reactions for EX-02.",
                 modes: ["100%"],
                 recovery: "permanent",
@@ -1427,7 +1405,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 id: "retro:ra-my-judge",
                 kind: "retro",
                 progressKey: "retro:ra-my-judge",
-                label: "RA: My Judge! (E5-16)",
+                label: "RetroAchievements: My Judge! (E5-16)",
                 detail: "Cleared E5-16 with Ezel's card while upholding Harming Males.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
@@ -1438,20 +1416,20 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "pickup",
                 progressKey: "pickup-ex-01-chest-no-buffs",
                 label: "Route Pickup: EX-01 Chest + No-Buffs Setup Confirmed",
-                detail: "Ready to open the Zellea battlefield treasure chest and win without casting Buffs (RA 'The End?').",
+                detail: "Ready to open the Zellea battlefield treasure chest and win without casting Buffs (RetroAchievements 'The End?').",
                 modes: ["platinum", "100%"],
                 recovery: "recoverable",
-                recoveryNote: "First-attempt strongly recommended (Zellea finale is replayable, though RA replay trigger is unverified).",
+                recoveryNote: "Keep a save from before the Zellea finale and aim to earn the achievement on your first clear.",
             },
             {
                 id: "pickup-ex-02-unequip-reactions",
                 kind: "pickup",
                 progressKey: "pickup-ex-02-unequip-reactions",
                 label: "Route Pickup: EX-02 All Reaction Abilities Unequipped + Component Plan Set",
-                detail: "Removed every Counter/Reflex/MP Shield and planned destroying BOTH Wisp and Pod before Core (RA 'All or Nothing').",
+                detail: "Removed every Counter/Reflex/MP Shield and planned destroying BOTH Wisp and Pod before Core (RetroAchievements 'All or Nothing').",
                 modes: ["100%"],
                 recovery: "recoverable",
-                recoveryNote: "First-attempt strongly recommended (Zellea finale is replayable, though RA replay trigger is unverified).",
+                recoveryNote: "Keep a save from before the Zellea finale and aim to earn the achievement on your first clear.",
             },
         ],
     },
@@ -1544,9 +1522,9 @@ export function getNextMissableCutoff(
     if (checked["mission:ME-08"] !== true) {
         return {
             id: "cutoff-me-08",
-            shortLabel: "D4-01 → ME-08 Flutegrass (Permanent)",
+            shortLabel: "ME-08: Get Flutegrass during Making Music",
             detail:
-                "Clear ME-08 at Sant D'alsa Bluff inside Making Music (after accepting D4-01 or straight after Aisenfield) — BEFORE turning in Strawood or crafting Hurdy's Request!",
+                "Visit Sant D'alsa Bluff after taking Making Music (D4-01). If the fight isn’t there, win at Aisenfield and go straight to the bluff. Get Flutegrass before returning to Hurdy in Fluorgis or making his instrument.",
             targetMissionId: "D4-01",
             checkpointAnchorId: "checkpoint-flutegrass-ponr",
             recovery: "permanent",
@@ -1576,9 +1554,9 @@ export function getNextMissableCutoff(
     ) {
         return {
             id: "cutoff-d4-07-judge",
-            shortLabel: "Before E5-16 → D4-07 Ezel's Card",
+            shortLabel: "D4-07: Get Ezel’s card before The Ritual",
             detail:
-                "Opens after D4-16: clear D4-07 for Ezel's card BEFORE entering E5-16 (The Ritual), then uphold Harming Males for My Judge!.",
+                "After A Request (D4-16), clear I’ve Been Had, Kupo! (D4-07) before entering The Ritual (E5-16). To earn My Judge!, bring Ezel’s card and don’t harm the Time Mage or Arcanist.",
             targetMissionId:
                 checked["mission:D4-16"] === true &&
                 checked["mission:E5-11"] !== true
@@ -1614,9 +1592,9 @@ export function getNextMissableCutoff(
     if (checked["mission:D4-07"] !== true) {
         return {
             id: "cutoff-d4-07-passed",
-            shortLabel: "E5-16 Passed Without D4-07 Checked",
+            shortLabel: "The Ritual is checked off; D4-07 isn’t",
             detail:
-                "E5-16 is checked while D4-07 is still unchecked (the first-clear E5-16 My Judge! window passed unchecked). D4-07 remains playable for side chains like B4-03.",
+                "If you fought The Ritual without Ezel’s card, it’s too late to earn My Judge! on this save. You can still play D4-07 for other side quests, including B4-03.",
             targetMissionId: "E5-11",
             checkpointAnchorId: "checkpoint-judge-cutoff",
             recovery: "recoverable",
@@ -1644,7 +1622,7 @@ export function getCurrentRunLabel(checked: CheckedMap): string {
         checked["mission:D4-07"] !== true &&
         checked["mission:E5-16"] !== true
     ) {
-        return "CUTOFF · D4-07 Judge Pre-Req";
+        return "Cutoff: Get Ezel’s card (D4-07)";
     }
     const total = STORY_MAIN_MISSIONS.length;
     const nextIndex = STORY_MAIN_MISSIONS.findIndex(
@@ -1781,7 +1759,7 @@ export function computePlaystyleCompletion(
             ALL_RACE_ABILITY_KEYS.length +
             ALL_RECRUIT_ABILITY_KEYS.length +
             pickupsTotal;
-        breakdown = `Missions ${allMissionsCompleted}/${ALL_MISSION_KEYS.length} · RA ${retroCompleted}/${retroTotal} · Bazaar ${bazaarCompleted}/${ALL_BAZAAR_KEYS.length} · Pickups ${pickupsCompleted}/${pickupsTotal}`;
+        breakdown = `Missions ${allMissionsCompleted}/${ALL_MISSION_KEYS.length} · RetroAchievements ${retroCompleted}/${retroTotal} · Bazaar ${bazaarCompleted}/${ALL_BAZAAR_KEYS.length} · Pickups ${pickupsCompleted}/${pickupsTotal}`;
     }
 
     const percent =

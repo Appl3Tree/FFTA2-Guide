@@ -1,8 +1,8 @@
 /**
- * Structured player-facing reference encyclopedia dataset for
+ * Structured player-facing reference data for
  * Final Fantasy Tactics A2: Grimoire of the Rift.
  *
- * Covers bestiary family taxonomy, named story/postgame boss dossiers,
+ * Covers bestiary families, named story and postgame bosses,
  * all 13 Ivalice Scions, Auction House regions & records,
  * all 3 Brightmoon Tor towers, and Special Job reaction/passive abilities.
  */
@@ -695,7 +695,7 @@ export const AUCTION_RECORDS: readonly AuctionRecordEntry[] = [
         title: "Played",
         requirement: "Participate in 20 auction rounds",
         reward: "Unlocks the Token Emporium",
-        notes: "Lets you buy extra coins with CP before bidding: 1-Coin (5 CP), 2-Coin (10 CP), 3-Coin (20–30 CP; check the in-game Token Emporium prompt), and 5-Coin (70 CP). Purchased coins expire after that auction.",
+        notes: "Lets you buy extra coins with CP before bidding: 1-Coin (5 CP), 2-Coin (10 CP), 5-Coin (70 CP), plus 3-Coin tokens at the price shown in the Token Emporium. Purchased coins expire after that auction.",
     },
     {
         id: "bonuses",
@@ -945,7 +945,7 @@ export const DIFFICULTY_AND_LOOT_RULES: readonly DifficultyLootRule[] = [
             "Every enemy draws from four rank-tiered Loot pools (Lv. 1–4), four consumable item slots, and gil purse tiers.",
         details: [
             "Defeating an enemy drops a piece of loot from its encounter stock pool; Thief's Loot Lv. 1–4 skills steal directly from the corresponding rank tier.",
-            "Battle drops and hidden tile pickups roll dynamically from the encounter's tiered loot table rather than using fixed per-monster percentages.",
+            "Battle drops and hidden sparkle-tile pickups are chosen at random from each fight's loot pool instead of using fixed per-monster drop rates.",
             "Higher-rank story chapters, late-game marks, and Brightmoon Tor encounters populate higher-tier Loot Lv. 3–4 pools with endgame Bazaar materials such as High Arcana, Scarletite, Gemsteel, and Zodiac Ore.",
         ],
     },
@@ -965,7 +965,7 @@ export const DIFFICULTY_AND_LOOT_RULES: readonly DifficultyLootRule[] = [
         id: "tile-pickups-and-law-bonuses",
         title: "Sparkle Tile Pickups & Law Bonus Pools",
         summary:
-            "Battlefield treasure tiles and upheld Laws provide deterministic extra loot and non-shop consumables.",
+            "Battlefield treasure tiles and obeyed Laws give guaranteed extra loot and non-shop items.",
         details: [
             "Stepping on hidden sparkle tiles during battle awards bonus loot materials or consumables from that map's pickup pool.",
             "Upholding the active battle Law grants post-battle Law Bonus items selected from the mission's Law Bonus table (scaling across Law Bonus score thresholds).",

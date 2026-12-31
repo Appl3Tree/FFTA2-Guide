@@ -402,19 +402,24 @@ function LootSourceBody({ source }: { source: LootSourceEntry }) {
 
 const RewardItemRow = React.memo(function RewardItemRow({
     entry,
+    showBazaar = true,
 }: {
     entry: string;
+    showBazaar?: boolean;
 }) {
     const [isOpen, setIsOpen] = React.useState(false);
     const equipment = lookupEquipment(entry);
     const consumable = equipment ? undefined : lookupConsumable(entry);
-    const bazaarRecipes = lookupBazaarRecipesByLoot(entry);
+    const bazaarRecipes = showBazaar ? lookupBazaarRecipesByLoot(entry) : undefined;
+    const recipeCount = bazaarRecipes?.length ?? 0;
     const lootSource =
-        equipment || consumable ? undefined : lookupLootSource(entry);
+        equipment || consumable || !showBazaar
+            ? undefined
+            : lookupLootSource(entry);
     const hasDossier =
         !!equipment ||
         !!consumable ||
-        bazaarRecipes.length > 0 ||
+        recipeCount > 0 ||
         !!lootSource;
 
     if (!hasDossier) {
@@ -442,7 +447,7 @@ const RewardItemRow = React.memo(function RewardItemRow({
                                 {consumable.category}
                             </span>
                         ) : null}
-                        {lootSource && bazaarRecipes.length === 0 ? (
+                        {lootSource && recipeCount === 0 ? (
                             <span className="inline-flex items-center rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                 {lootSource.category}
                             </span>
@@ -452,9 +457,9 @@ const RewardItemRow = React.memo(function RewardItemRow({
                                 Missable
                             </span>
                         ) : null}
-                        {bazaarRecipes.length > 0 ? (
+                        {recipeCount > 0 ? (
                             <span className="inline-flex items-center rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
-                                {bazaarRecipes.length} Bazaar
+                                {recipeCount} Bazaar {recipeCount === 1 ? "recipe" : "recipes"}
                             </span>
                         ) : null}
                     </span>
@@ -471,7 +476,7 @@ const RewardItemRow = React.memo(function RewardItemRow({
                         {consumable ? (
                             <ConsumableDossierBody item={consumable} />
                         ) : null}
-                        {bazaarRecipes.length > 0 ? (
+                        {bazaarRecipes && recipeCount > 0 ? (
                             <BazaarLootBody
                                 lootLabel={entry}
                                 recipes={bazaarRecipes}
@@ -490,15 +495,21 @@ const RewardItemRow = React.memo(function RewardItemRow({
 export const InlineRewardItemDossiers = React.memo(
     function InlineRewardItemDossiers({
         entries,
+        showBazaar = true,
     }: {
         entries: readonly string[];
+        showBazaar?: boolean;
     }) {
         if (entries.length === 0) return null;
 
         return (
             <ul className="space-y-1.5">
                 {entries.map((entry, index) => (
-                    <RewardItemRow key={`${entry}:${index}`} entry={entry} />
+                    <RewardItemRow
+                        key={`${entry}:${index}`}
+                        entry={entry}
+                        showBazaar={showBazaar}
+                    />
                 ))}
             </ul>
         );
@@ -664,7 +675,13 @@ function BlueMagickSpellsSection({
 }
 
 export const InlineEnemyLoadoutDossier = React.memo(
-    function InlineEnemyLoadoutDossier({ enemy }: { enemy: Enemy }) {
+    function InlineEnemyLoadoutDossier({
+        enemy,
+        showBlueMagick = true,
+    }: {
+        enemy: Enemy;
+        showBlueMagick?: boolean;
+    }) {
         const [isOpen, setIsOpen] = React.useState(false);
 
         const loadout = React.useMemo(
@@ -675,7 +692,10 @@ export const InlineEnemyLoadoutDossier = React.memo(
             () => resolveEnemyEquipment(enemy.equipment),
             [enemy.equipment],
         );
-        const blueMagick = React.useMemo(() => lookupBlueMagickForEnemy(enemy), [enemy]);
+        const blueMagick = React.useMemo(
+            () => (showBlueMagick ? lookupBlueMagickForEnemy(enemy) : undefined),
+            [enemy, showBlueMagick],
+        );
         const specifiedLoadout = Boolean(
             enemy.abilities?.A1?.abilityIds || enemy.abilities?.A2?.abilityIds,
         );
@@ -685,13 +705,11 @@ export const InlineEnemyLoadoutDossier = React.memo(
             (loadout.A1 || loadout.A2 || loadout.R || loadout.P)
         );
         const hasEquipment = equipment.length > 0;
-        const hasBlueMagick = blueMagick.length > 0;
-
-        if (!hasLoadout && !hasEquipment && !hasBlueMagick) {
+        if (!hasLoadout && !hasEquipment && !blueMagick?.length) {
             return null;
         }
 
-        const hasControlSpell = blueMagick.some((s) => s.requiresControl);
+        const hasControlSpell = blueMagick?.some((s) => s.requiresControl);
 
         return (
             <details
@@ -700,7 +718,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
             >
                 <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[0.72rem] font-semibold text-stone-800 hover:bg-stone-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:bg-zinc-800/70 [&::-webkit-details-marker]:hidden">
                     <span className="flex flex-wrap items-center gap-1.5">
-                        <span>Loadout &amp; Intel</span>
+                        <span>Enemy Details</span>
                         {hasLoadout ? (
                             <span className="inline-flex items-center gap-1 rounded-sm border border-stone-300/90 bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-300">
                                 <ShieldAlert
@@ -716,14 +734,14 @@ export const InlineEnemyLoadoutDossier = React.memo(
                                 {equipment.length} Gear
                             </span>
                         ) : null}
-                        {hasBlueMagick ? (
+                        {blueMagick?.length ? (
                             <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                 <Sparkles
                                     aria-hidden="true"
                                     className="h-3 w-3"
                                 />
                                 {specifiedLoadout ? "Blue Magick" : "Possible Blue Magick"} ({blueMagick.length}
-                                {hasControlSpell ? " · Control" : ""})
+                                {hasControlSpell ? " · Beastmaster" : ""})
                             </span>
                         ) : null}
                     </span>
@@ -735,19 +753,19 @@ export const InlineEnemyLoadoutDossier = React.memo(
 
                 {isOpen ? (
                     <div className="space-y-3 border-t border-stone-200/80 bg-white px-2.5 py-2.5 text-xs leading-relaxed text-stone-800 dark:border-zinc-800 dark:bg-[#191113] dark:text-stone-200">
-                        {hasBlueMagick ? (
+                        {blueMagick?.length ? (
                             <BlueMagickSpellsSection spells={blueMagick} specifiedLoadout={specifiedLoadout} />
                         ) : null}
 
                         {hasLoadout && loadout ? (
                             <div className="space-y-2">
                                 <div className="text-[0.68rem] font-semibold uppercase tracking-wide text-stone-600 dark:text-zinc-400">
-                                    Ability Loadout
+                                    Abilities
                                 </div>
                                 <div className="grid gap-2 sm:grid-cols-2">
                                     {[
-                                        { label: "A1", set: loadout.A1 },
-                                        { label: "A2", set: loadout.A2 },
+                                        { label: "Main actions", set: loadout.A1 },
+                                        { label: "Extra actions", set: loadout.A2 },
                                     ]
                                         .filter((entry) => entry.set)
                                         .map(({ label, set }) => (
@@ -804,7 +822,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                                             <div className="rounded border border-stone-200 bg-stone-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/70">
                                                 <div className="font-semibold text-stone-900 dark:text-zinc-50">
                                                     <span className="mr-1.5 font-mono text-[0.66rem] text-amber-800 dark:text-amber-300">
-                                                        R
+                                                        Reaction:
                                                     </span>
                                                     {loadout.R.name}
                                                 </div>
@@ -822,7 +840,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                                             <div className="rounded border border-stone-200 bg-stone-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/70">
                                                 <div className="font-semibold text-stone-900 dark:text-zinc-50">
                                                     <span className="mr-1.5 font-mono text-[0.66rem] text-emerald-800 dark:text-emerald-300">
-                                                        P
+                                                        Passive:
                                                     </span>
                                                     {loadout.P.name}
                                                 </div>

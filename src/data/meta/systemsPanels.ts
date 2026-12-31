@@ -32,7 +32,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         ],
         bullets: [
             "Auctions open after Now That's a Fire! and completing the introductory auction step.",
-            "Entering an auction costs CP, and bidding uses 1-, 2-, 3-, and 5-coin auction tokens rather than gil.",
+            "Your first auction is free. After that, entry costs 20 Clan Points (CP). To bid, use 1-, 2-, 3-, and 5-coin auction tokens instead of Gil.",
             "Winning territory can lead to rival clan battles, which are valuable for gil and Clan Points but can be rough if attempted too early.",
             "Auction records can add starting coins, unlock the Token Emporium, award CP, and unlock the Region Master title (5× 1st place), which enables sweeping a city's territories as Champions for Life."
         ]
@@ -44,7 +44,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         tone: "amber",
         paragraphs: [
             "Jylland is the region spanning two continents — Loar (Camoa, Graszton, Moorabella) and western Ordalia (Fluorgis, Goug). Winning 1st place 5 times unlocks the Region Master title, which enables sweeping every territory in a city during a post-intro auction to hold them as Champions for Life and open Treasure/Artifact Auctions the next year. Winning every lot in an artifact auction yields one of that city's eight Grand Prizes; saving before auction season opens lets you reload until the prize pool rolls the item you want.",
-            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding: 1-Coin 5 CP, 2-Coin 10 CP, 3-Coin 20–30 CP — check the in-game Token Emporium prompt, 5-Coin 70 CP), and the Region Master title (regional control provides 20% off shop purchases, +20% sell value, and a 50% pub fee adjustment)."
+            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding for extra tokens: 1-Coin for 5 CP, 2-Coin for 10 CP, 5-Coin for 70 CP, plus 3-Coin tokens at the price shown in-game), and the Region Master title (owning a region gives 20% off shop purchases, 20% more Gil when selling, and half-price pub fees)."
         ],
         bullets: [
             "Camoa Grand Prizes (Camoa, Targ Wood, Baptiste Hill): Black Hat, Ever Robe, Gleisburst, Judicer's Coat, Mjolnir, Ribbon, Veil of Wiyu, Zeus Mace.",
@@ -203,7 +203,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         tone: "red",
         paragraphs: [
             "FFTA2 lets you select Normal or Hard Mode when starting a new save (it cannot be changed mid-playthrough). Hard Mode raises enemy combat threat and increases Dispatch mission difficulty thresholds, so borderline dispatch setups that pass on Normal can fail on Hard. Quest unlocks, Bazaar recipes, Auction pools, and unique item availability do not change between modes.",
-            "In battle, enemies carry four rank-tiered Loot pools (matching Thief's Loot Lv. 1–4 skills), four consumable item slots, and gil purse tiers. Actual drop selection and hidden sparkle-tile pickups are handled by the game's internal battle calculation script, while upholding the active battle Law guarantees extra Law Bonus items from that mission's Law Bonus pool."
+            "In battle, enemies carry four rank-tiered Loot pools (matching Thief's Loot Lv. 1–4 skills), four consumable item slots, and Gil purses. Battle drops and hidden sparkle-tile pickups are chosen at random from that fight's loot pool, while obeying the active Law guarantees extra Law Bonus items after the battle."
         ],
         bullets: [
             "Hunter's Hunting passive grants an extra loot drop on a killing blow — huge for farming rare Bazaar ingredients.",

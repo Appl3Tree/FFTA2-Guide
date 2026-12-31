@@ -120,7 +120,7 @@ const SIGN_OUT_FLUSH_MS = 1500;
 const CHECKED_CAP_MESSAGE = `Cloud sync supports up to ${MAX_CHECKED_KEYS.toLocaleString("en-US")} checked items. Uncheck extra items to resume cloud sync.`;
 const CONFLICT_CAP_MESSAGE = `That option has more than ${MAX_CHECKED_KEYS.toLocaleString("en-US")} checked items, which exceeds the cloud sync limit. Choose Use Cloud or reduce checked items first.`;
 const INCOMPATIBLE_SCHEMA_MESSAGE =
-    "Your cloud save uses a newer or incompatible format. Cloud sync is paused so your cloud data is not overwritten.";
+    "This guide can’t open your cloud save right now. Progress in your account won’t be changed.";
 const OFFLINE_CLOUD_MESSAGE =
     "Could not reach the cloud. Check your connection and retry.";
 const LOAD_CLOUD_MESSAGE =

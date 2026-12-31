@@ -151,7 +151,7 @@ export const OPTIONAL_MISSIONS_EX: Mission[] = [
         canDispatch: false,
         canCancel: false,
         members: 6,
-        prerequisite: "Accept Making Music (D4-01); visit Sant D'alsa Bluff before turning in Strawood or crafting Hurdy's Request",
+        prerequisite: "Accept Making Music (D4-01); visit Sant D'alsa Bluff before returning to Hurdy or crafting his instrument",
         objective: "Defeat all foes!",
         law: "Forbidden: Items - Items are forbidden.",
         enemies: [
@@ -161,14 +161,14 @@ export const OPTIONAL_MISSIONS_EX: Mission[] = [
             { name: "Randomized Name", job: "Banshee", quantity: 1, notes: "Status threat with Petrifying Rattle." },
         ],
         strategy: [
-            "While Making Music is active, check Sant D'alsa Bluff for the Zegrots Stones. If the battle is not there yet, go straight there after the Aisenfield fight, before turning in Strawood in Fluorgis or crafting either instrument.",
-            "Items are forbidden. Prepare Esuna and Cura or protective gear. Prioritize the Banshee (Lv. ? Holy and Petrifying Rattle) and Lilith (Night and Twister). Use ranged skills or spells against the Sprite with Counter, then clear the Dreamhares.",
-            "Take the unique Flutegrass. Only the Shining Lute uses it; the Brilliant Theorbo uses Spiral Vine. Both recipes need the single Strawood, so you can make only one of them in the Bazaar.",
-            "The Rivalry of the Rupies (D1-07) awards another Shining Lute. For Brilliant Theorbo, aim for a round-four Mistleaf clear (E1-04) or try for Special Rank A at the Luck-Stick Trader (ME-44).",
+            "While Making Music is active, look for this fight at Sant D'alsa Bluff in the Zegrots Stones. If it hasn’t appeared, win the Aisenfield fight and come straight here. Don’t go back to Hurdy in Fluorgis or craft his instrument until you have Flutegrass.",
+            "The Law forbids items, so bring Esuna and Cura or gear that blocks status effects. Take out the Banshee (Lv. ? Holy and Petrifying Rattle) and Lilith (Night and Twister) first. Use ranged skills or spells on the Sprite with Counter, then defeat the Dreamhares.",
+            "Win the fight to get the unique Flutegrass. Shining Lute needs Flutegrass; Brilliant Theorbo uses Spiral Vine. Both need the same one-time Strawood, so you can only make one of them at the Bazaar.",
+            "You can also win Shining Lute from The Rivalry of the Rupies (D1-07). For Brilliant Theorbo, aim to finish Bonga Bugle - Mistleaf (E1-04) in round four, or draw Special Rank A at the Luck-Stick Trader (ME-44).",
         ],
         rewards: { gil: 3080, cp: 52, loot: "Rainbow Thread x3", other: "Flutegrass" },
         missable: true,
-        notes: "The map event is also titled Making Music. Keep a save from before the Aisenfield battle until you have Flutegrass; do not wait until the story quest is turned in.",
+        notes: "The map calls this fight Making Music too. Keep a save from before the Aisenfield battle until Flutegrass is in your inventory.",
         tags: ["optional", "map-event", "chain", "missable", "law-sensitive"],
     },
     {

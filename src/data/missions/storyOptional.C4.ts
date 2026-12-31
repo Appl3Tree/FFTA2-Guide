@@ -116,13 +116,13 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
             "Three-stage battle in the Aldanna Range (4 units max). Stage 1 (>50 Damage banned) protects a Yellow Chocobo from Werewolves, a Wolf, and a Zaghnal — use low-damage hits or Wind chip damage.",
             "Stage 2 (Actions by Moogles banned) protects two Green Chocobos against Ice Flans and Wendigos — prioritize the Wendigos and use Fire on the ice foes.",
             "Stage 3 (Actions by Humes banned) protects Popocho plus Black and White Chocobos against a Zahak, two Ice Drakes, and a Ghost — banish the Ghost tombstone before it revives, clear the Drakes with Fire, then finish the slower Zahak.",
-            "Unlocks the Chocobo Knight job (Moogle only; requires 2 mastered Animist A-abilities, and Hurdy/Montblanc cannot use it). Mount abilities are non-AP and come from the current mount: Beak/Cure/Barrier on all mounts; Esuna (Green), Flame (Black), Meteor (Red), Guard (Brown), Recharge (White).",
+            "Unlocks the Chocobo Knight job (Moogle only; requires 2 mastered Animist action abilities, and Hurdy/Montblanc cannot use it). Mount abilities are non-AP and come from the current mount: Beak/Cure/Barrier on all mounts; Esuna (Green), Flame (Black), Meteor (Red), Guard (Brown), Recharge (White).",
         ],
         rewards: {
             gil: 4360,
             cp: 54,
             loot: "Blood-Darkened Bone ×4, Adamantite ×3",
-            other: "Chocobo Knight job (requires 2 mastered Animist A-abilities)"
+            other: "Chocobo Knight job (requires 2 mastered Animist action abilities)"
         },
         notes: "",
         tags: ["optional"]
@@ -386,13 +386,13 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
     ],
         strategy: [
             "Fight from range where possible and avoid self-targeted actions under the law. The three Master Monks carry Blink Counter and Air Render and hit hard at low HP.",
-            "Unlocks the Master Monk job for Bangaa units who have mastered 2 Warrior A-abilities and 2 White Monk A-abilities (clearing the quest does not waive those mastery requirements).",
+            "Unlocks the Master Monk job for Bangaa units who have mastered 2 Warrior action abilities and 2 White Monk action abilities (clearing the quest does not waive those mastery requirements).",
         ],
         rewards: {
             gil: 5340,
             cp: 58,
             loot: "Body Ceffyl ×4",
-            other: "Master Monk job (requires 2 Warrior & 2 White Monk A-abilities)"
+            other: "Master Monk job (requires 2 Warrior & 2 White Monk action abilities)"
         },
         notes: "",
         tags: ["optional"]

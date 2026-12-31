@@ -404,7 +404,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-the-end",
             name: "The End?",
             description: "During \"The Two Grimoires\" Defeat \"Illua\" while Upholding the Law & Collecting the chest",
-            notes: "Aim to complete on your first attempt with a pre-finale save; Zellea's finale marker remains replayable on a completed save, though emulator replay eligibility is unverified.",
+            notes: "You can replay the finale after loading a completed save, but aim to earn this on your first clear. Keep a save from before Zellea so you can try again if you miss it.",
             missable: true,
         },
         // NEW
@@ -424,7 +424,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-all-or-nothing",
             name: "All or Nothing",
             description: "During \"From the Rift\" Kill all 3 Parts of \"Neukhia\"",
-            notes: "Destroy both auxiliary components before the central core on your first attempt (save before entering Zellea; replay trigger behavior is unverified).",
+            notes: "Destroy both side parts before the central core on your first clear, and keep a save from before entering Zellea.",
             missable: true,
         },
         // NEW

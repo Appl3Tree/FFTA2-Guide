@@ -43,7 +43,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Klesta",
                 job: "Crushatrice",
-                notes: "Boss target. Territorial Marking creates pressure while the smaller Cockatrices interfere.",
+                notes: "Territorial Marking can hit several allies at once. Spread out when you close in on Klesta.",
                 abilities: {
                     A1: {
                         setId: "territorialism",
@@ -60,7 +60,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Cockatrice",
                 quantity: 2,
-                notes: "Support birds. Clear them only when they threaten your healer or block safe attacks on Klesta.",
+                notes: "Fight these smaller birds only if they threaten your healer or block the way to Klesta.",
                 abilities: {
                     A1: {
                         setId: "territorialism",
@@ -72,7 +72,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 equipment: [],
             },
         ],
-        strategy: [      ],
+        strategy: [
+            "Follow the tutorial as your White Mage shows you how to move and your Black Mage shows you how to cast a spell. Cid is on your side, but chooses his own moves.",
+            "Use swords and spells, not ranged weapons such as bows. Spread out around Klesta and have the White Mage patch up anyone who gets hurt. Keep Cid standing to earn It Starts on RetroAchievements.",
+            "Focus on Klesta. The big bird flies away when its HP drops to about a third, ending the battle. Head east to Wood Village and visit the pub after the fight.",
+        ],
         rewards: {
             gil: 250,
             cp: 2,
@@ -96,7 +100,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Wolf",
                 quantity: 2,
-                notes: "Fast melee beasts with Fangs. Body-block them so they cannot dive onto your healer or mage.",
+                notes: "These Wolves move fast and attack with Fangs. Put a fighter between them and your mages.",
                 abilities: {
                     A1: {
                         setId: "maw",
@@ -113,7 +117,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Randomized Name",
                 job: "Baknamy",
-                notes: "Goblin attacker with Geomancy passive. Lower priority than the Wolves unless it blocks your formation.",
+                notes: "This goblin has Geomancy. Deal with the Wolves first unless the Baknamy blocks your way.",
                 abilities: {
                     A1: {
                         setId: "taktak",
@@ -130,7 +134,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 ]
             }
         ],
-        strategy: [      ],
+        strategy: [
+            "Return to the Wood Village pub, pay 100 Gil to accept A Paw Full of Feathers, and visit the shop before leaving. Trade the Gikhet Lead and Faren Pollen from the first battle at the Bazaar, then buy the Broadsword and equip it on Luso.",
+            "Follow the blue marker on the map and pick your Clan Privilege. Use normal attacks or spells like Blizzard if you have them; the Law forbids fire.",
+            "Take out the two Wolves one at a time, then finish the Baknamy. Heal allies with Cure or Potions if they get surrounded. After you win, go back to Wood Village and check the pub for The Yellow Wings.",
+        ],
         rewards: {
             gil: 1050,
             cp: 4,
@@ -183,7 +191,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "Animist",
-                notes: "Buffs with 100% Wool (Protect/Shell) when given free turns.",
+                notes: "Uses 100% Wool to apply Protect and Shell if you give it time to act.",
                 abilities: {
                     A1: {
                         setId: "calling",
@@ -203,7 +211,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "White Monk",
-                notes: "Priority melee threat with high physical damage. Remove early.",
+                notes: "Hits hard up close. Take the White Monk out early.",
                 abilities: {
                     A1: {
                         setId: "discipline",
@@ -223,7 +231,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             {
                 name: "Yellow Wings",
                 job: "Black Mage",
-                notes: "Area spell threat that forces your squad to spread out until defeated.",
+                notes: "Spread out so its spells don’t hit several allies at once.",
                 abilities: {
                     A1: {
                         setId: "black-magick",
@@ -264,9 +272,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Prioritize the White Monk and Black Mage first so the bandits cannot surround or nuke your casters.",
-            "Use non-ice offensive options; keep any ice mages on Fire, Thunder, or support duties.",
-            "Once the support bandits are thinned out, focus down Kidd and watch for Steal Gil."
+            "Take The Yellow Wings at the Wood Village pub and head to the quest marker. Defeat the White Monk and Black Mage early to protect your healers and other spellcasters.",
+            "Avoid ice weapons and spells. Cast Fire or Thunder, or have your mages help allies instead.",
+            "Once the other bandits are down, focus on Kidd and watch out for Steal Gil. After you win, follow the blue arrow sign out of Targ Wood and head to Camoa.",
         ],
         rewards: {
             gil: 1750,
@@ -308,15 +316,14 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Alraune",
                 quantity: 1,
-                notes: "Strongest enemy on the field. Hits harder and spreads status pressure; clean it up once the Deadly Nightshades fall.",
+                notes: "Hits harder than the Deadly Nightshades and can inflict Blind and Silence. Leave it for last.",
             },
         ],
         strategy: [
-            "Adelle joins as a guest Thief alongside Cid, giving your clan extra bodies to control the map.",
-            "Clear the four Deadly Nightshades ('tomatoes') first — three start on the right side and go down quickly.",
-            "Both the Deadly Nightshades and the Alraune can inflict Blind and Silence, so keep Esuna or curative items ready.",
-            "Grab the treasure chest on the lower right with a fast unit before ending the battle.",
-            "Finish the Alraune last and avoid all lightning-element weapons and abilities under the law."
+            "After talking to Ribs, take You Say Tomato at the Camoa pub. Adelle and Cid fight alongside you as guests.",
+            "Take out all four Deadly Nightshades first; three start on the right. Send a fast unit to open the chest in the lower right before the fight ends.",
+            "Use Esuna, Eye Drops, or Echo Herbs if the plants inflict Blind or Silence. Finish the Alraune last, avoiding all lightning weapons and abilities.",
+            "Go back to Camoa and talk to Ribs. Then look for Wanted: Ugohr at the pub.",
         ],
         rewards: {
             gil: 560,
@@ -352,26 +359,25 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Ugohr",
                 job: "Great Tortoise",
                 quantity: 1,
-                notes: "The mark — a giant Great Tortoise with high physical defense and Counter. Flank from behind or hit with magick.",
+                notes: "Ugohr has high physical Defense and can Counter melee attacks. Attack from behind or use spells.",
             },
             {
                 name: "Randomized Name",
                 job: "Wolf",
                 quantity: 2,
-                notes: "Fast melee beasts; intercept them from behind before they reach your healer.",
+                notes: "Intercept the Wolves before they reach your healer.",
             },
             {
                 name: "Randomized Name",
                 job: "Cockatrice",
                 quantity: 2,
-                notes: "Priority support foes — their Peck hits hard and they gain Quicken at critical HP, so finish them cleanly.",
+                notes: "Peck hits hard. Finish each Cockatrice before it reaches critical HP and gets a quick turn from Quicken.",
             },
         ],
         strategy: [
-            "You can defeat all enemies for extra loot and EXP, or focus straight on Ugohr to end the mission fast.",
-            "Prioritize the Cockatrices early — their Peck hurts and critical-HP Quicken can catch wounded units off guard.",
-            "Avoid MP-restoring actions entirely; budget spell casts upfront and lean on items or physical jobs for sustained damage.",
-            "Ugohr (the Great Tortoise) is the mark — pin it with melee from behind while ranged and magick units chip away from safety."
+            "Go to Baptiste Hill after accepting the hunt. Defeat the Wolves and Cockatrices first for extra Loot and EXP, or defeat Ugohr right away to end the fight quickly.",
+            "Finish the Cockatrices with strong hits so Quicken doesn’t give them an extra turn at critical HP. Save MP for the spells you need most. The Law forbids restoring MP, so don’t use Ethers.",
+            "Surround Ugohr with fighters, then attack from behind or use ranged attacks and spells from safety. Return to Camoa after the fight, then follow the new road through the Bisga Greenlands to Graszton.",
         ],
         rewards: {
             gil: 1650,
@@ -407,13 +413,13 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Gilmunto",
                 job: "Asp",
                 quantity: 1,
-                notes: "The mark — a durable, high-damage serpent with multi-target attacks. Bring steady healing and save it for last unless rushing.",
+                notes: "Gilmunto can hurt several units at once. Keep the clan spread out and heal wounded allies before it acts.",
             },
             {
                 name: "Randomized Name",
                 job: "Worgen",
                 quantity: 2,
-                notes: "Fast wolf-type harassers. Defeat first to protect your backline.",
+                notes: "These fast enemies can reach your mages early. Defeat them first.",
             },
             {
                 name: "Randomized Name",
@@ -429,12 +435,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Gilmunto is the real threat — an Asp with high attack power and dangerous area pressure.",
-            "Worgens act as wolf-type harassers; clear them early to protect your backline.",
-            "Both the Yellow Jelly and Thunder Drake absorb lightning, so avoid thunder attacks on them.",
-            "Keep your squad spread out and healed before the Thunder Drake or Gilmunto acts.",
-            "Fire is banned — rely on ice, water, or physical damage while saving Gilmunto for focused burst.",
-            "Bring Protect/Shell to weather the early turns while you pick off the Worgens."
+            "Accept Wanted: Gilmunto at the Graszton pub and travel through the Galerria Deep to the Aldanna Range. Take out the Worgens first so they can’t reach your mages.",
+            "The Yellow Jelly and Thunder Drake absorb lightning, and the Law forbids fire. Use ice, water, or physical attacks instead.",
+            "Spread out and use Protect, Shell, and healing to survive the Thunder Drake’s and Gilmunto’s wide attacks. When the other enemies are gone, focus on Gilmunto to end the fight. Visit Cid in Graszton afterward.",
         ],
         rewards: {
             gil: 1330,
@@ -470,14 +473,14 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Bomb",
                 quantity: 3,
-                notes: "Fire-elemental Bombs weak to Ice; one carries Critical: Quicken before Self-Destruct, so finish Bombs from above critical HP.",
+                notes: "Bombs are weak to ice. One has Critical: Quicken, which can give it an immediate turn to use Self-Destruct when low on HP.",
             },
             {
                 name: "Randomized Name",
                 job: "Red Marshmallow",
                 quantity: 1,
                 abilities: { A1: { setId: "metamorphosis", abilityIds: ["unction"] } },
-                notes: "Fire-absorbing Flan (not a Bomb). Unction applies Oil (optional Blue Magick if Learn is equipped); hit with Ice or Water spells.",
+                notes: "This Flan absorbs fire and can inflict Oil with Unction. Use ice or water spells instead.",
             },
             {
                 name: "Randomized Name",
@@ -487,10 +490,10 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Focus down enemies cleanly from above critical HP — one Bomb has Critical: Quicken before Self-Destruct, so keep units spread and burst with Blizzard/Blizzara.",
-            "The Red Marshmallow is a fire-absorbing Flan whose Unction applies Oil (and can heal Bombs with Fire). Hit it with Ice or Water — or let it apply Oil to a Hume with Learn if picking up Unction early.",
-            "Floating Eyes can Poison with Gnaw (use ranged burst or status protection if aiming for Sleeping Death) and use Death Dive at critical HP.",
-            "MP restoration is forbidden — budget spell casts carefully and lean on physical jobs for sustained output. Afterward, complete the tutorial auction at Camoa or Graszton (20 CP)."
+            "Take Now That’s a Fire! at the Graszton pub and go to Zedlei Forest. Spread out and finish the Bombs with Blizzard or Blizzara before they get low enough to use Self-Destruct.",
+            "Hit the Red Marshmallow with ice or water; fire heals it and the Bombs. If you want to learn Unction, let the Red Marshmallow inflict Oil on a Hume with Learn set.",
+            "Use ranged attacks or Poison protection to stop the Floating Eyes from poisoning any clan members for Sleeping Death. Finish them quickly when low on HP so they can’t use Death Dive.",
+            "Don’t use Ethers or other ways to restore MP. Use physical attacks between spells. When you win, head to the Auction House in Camoa or Graszton and finish your first auction.",
         ],
         rewards: {
             gil: 2870,
@@ -536,11 +539,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Actions by Nu Mou are forbidden, so bench Nu Mou units (or leave them waiting) and bring non-Nu Mou healers and casters.",
-            "The mark, Lord of the Flowsand, uses Draw In to pull units into the pit and drain HP — positioning matters enormously.",
-            "You start with the high ground advantage — hold the ledge to punish advancing Antlions and use ranged attacks safely.",
-            "Bring a Bishop with Aero or ranged attackers from other races to chip down the Flowsand Lord without relying on Nu Mou.",
-            "Once the Antlion pressure is under control, commit everything to the Lord of the Flowsand to end the battle."
+            "After your first auction, take Pearls in the Deep from the pub and head into the Galerria Deep. Leave Nu Mou out of your team (or have them wait), since the Law forbids them from acting.",
+            "Use the starting ledge to take out advancing Antlions and attack from safety. Bring a Bishop with Aero or another ranged attacker who isn’t Nu Mou.",
+            "The Lord of the Flowsand uses Draw In to pull allies into the pit, drain their HP, and heal itself. Once you have room to attack safely, focus on the Lord to end the fight.",
         ],
         rewards: {
             gil: 3490,
@@ -592,7 +593,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Haste/Slow support. Remove if it starts controlling the turn economy.",
             },
         ],
-        strategy: [  ],
+        strategy: [
+            "Visit Cid in Graszton, then take Mountain Watch at the pub and go to the Rupie Mountains. Get your healing ready before the fight: Ewen sends the Judge away, so you can’t revive fallen allies in this battle.",
+            "Stop the Assassin from reaching your healers and take out the Time Mage before it can cast Haste. Watch out for Throw from Ewen or the Ninja and stay out of the Sniper’s range.",
+            "Defeat Ewen to win the fight. Return to Graszton, speak with Cid, then head to Moorabella to have the jewelry appraised.",
+        ],
         rewards: {
             gil: 2450,
             cp: 40,
@@ -643,7 +648,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Healer. Defeat early so Genius Ed and the frontline cannot recover.",
             },
         ],
-        strategy: [  ],
+        strategy: [
+            "Accept Grounded! at the Moorabella pub and head to the Aerodrome. Vaan fights on your side as a guest.",
+            "Check the targets’ levels before you attack. To obey Harming the Weak, your attacker has to be the same level as or lower than anyone they damage.",
+            "Defeat the White Mage early to stop enemy healing and the Time Mage to stop Slow and Haste. Then go after Genius Ed, the only enemy you have to defeat. You can take the airship to Fluorgis after the fight.",
+        ],
         rewards: {
             gil: 4780,
             cp: 42,
@@ -688,7 +697,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Undead support. Can drain HP to heal itself; finish with Phoenix Down or Exorcise to stop it from returning.",
             },
         ],
-        strategy: [   ],
+        strategy: [
+            "Take Rumors Abound at the Fluorgis pub and head into Tramdine Fens. Under Copycat, don’t use the same command as the unit that just acted. Moving or waiting doesn’t reset the last command.",
+            "Take out the Wraith with a strong hit before Critical: Vanish lets it hide and summon more undead. Keep your allies spread out and go after the Floating Eyes before they can cause Confuse.",
+            "Finish off the Ghosts and Zombie with healing magick or Holy attacks. Use Exorcise on tombstones to stop the undead from getting back up. Skip Phoenix Downs if you’re going for Evil Dead.",
+        ],
         rewards: {
             gil: 2770,
             cp: 44,
@@ -733,7 +746,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Undead support. Use Cure damage and Phoenix Down or Exorcise to keep it down.",
             },
         ],
-        strategy: [    ],
+        strategy: [
+            "Take Sleepless Nights at the pub and go to Nazan Mines. Defeat the Bloody Orb first, then deal with the Wraiths and Zombie if they block your way to the Oversoul.",
+            "Use Holy, healing magick, or Exorcise against the undead. The Law forbids debuffs, so don’t use attacks that inflict harmful status effects. Use items and abilities that cost no MP if you want the Nightmares achievement.",
+            "Defeat the Oversoul to finish the mission. Head back to Fluorgis to look for Making Music.",
+        ],
         rewards: {
             gil: 3780,
             cp: 48,
@@ -779,16 +796,16 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "PERMANENT MISSABLE DETOUR (ME-08): Inside Making Music, check Sant D'alsa Bluff (The Zegrots Stones) right after accepting the bill — if the encounter is not there yet, clear the Aisenfield fight and go STRAIGHT to Sant D'alsa Bluff before returning to Fluorgis to turn in Strawood or before crafting Hurdy's Request in the Bazaar.",
-            "In Aisenfield, the Alchemist is the only required target. Avoid hitting the protected female Gria Raptor (including splash damage) under Harming Females, watch for the Ranger's traps and Mirror Items (which reverses item effects), and burst the Alchemist early if attempting I Activate My Trap Card!.",
-            "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save, making the two recipes mutually exclusive. Flutegrass is ONLY for Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; another Shining Lute is winnable in D1-07 The Rivalry of the Rupies). Brilliant Theorbo uses Spiral Vine + Strawood (also obtainable by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf or drawing Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis)."
+            "Save before you start Making Music. After accepting it, check Sant D'alsa Bluff in the Zegrots Stones for the Flutegrass battle (ME-08). If it isn’t there yet, win the Aisenfield fight and go straight to Sant D'alsa Bluff. Get Flutegrass before returning to Hurdy in Fluorgis or before crafting his instrument.",
+            "In Aisenfield, you only need to defeat the Alchemist. Don’t damage the Gria Raptor, even with attacks aimed at nearby enemies: that breaks Harming Females. Watch for the Ranger’s traps and Mirror Items, which reverses item effects. Finish the Alchemist before the Ranger sets two traps to earn I Activate My Trap Card!",
+            "Hurdy’s Request has two recipes, but you only get one Strawood. Shining Lute uses Flutegrass and teaches Magick Ballad; Brilliant Theorbo uses Spiral Vine. You can also win Shining Lute from The Rivalry of the Rupies (D1-07), or Brilliant Theorbo by aiming to clear Bonga Bugle - Mistleaf (E1-04) in round four or drawing Special Rank A at the Luck-Stick Trader (ME-44) in Fluorgis.",
         ],
         rewards: {
             gil: 4730,
             cp: 54,
             loot: "Emperor Scale ×2, Star Fragments ×3"
         },
-        notes: "Permanent missable warning: keep a save before entering Aisenfield, and clear ME-08 at Sant D'alsa Bluff before returning to turn in Strawood or crafting Hurdy's Request in the Bazaar.",
+        notes: "Keep your save from before Aisenfield until you have Flutegrass. The ME-08 battle is your only chance to get it.",
         tags: ["story", "law-gimmick"]
     },
     {
@@ -840,7 +857,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Gria Hunter with Vitals Shot — can deal disproportionate burst damage."
             },
         ],
-        strategy: [   ],
+        strategy: [
+            "Take Seeking the Stone at the pub, then head to Narph’s laboratory in the Bisga Greenlands. Bring abilities that hit one target or a small area; the Law only forbids attacks that target every unit at once.",
+            "Separate Narph from the Paladin so Cover can’t block your attacks. Watch for Silence Gas from the Ranger and Rend MP and Vitals Shot from the Hunters.",
+            "Defeat the entire group. Afterward, visit any town, then head back to Fluorgis to see Hurdy again.",
+        ],
         rewards: {
             gil: 5480,
             cp: 58,
@@ -961,9 +982,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Phase 1 (Delgantua): Prepare for both fights before leaving town. Illua banishes the Judge on Turn 0 (no Phoenix Down/Raise revival, though pre-applied Reraise still works). Bypass Illua's Reflex with skills or magick, spread healers against Dimensional Rift (75% HP cut), and watch Ewen's Dual Wield.",
-            "Phase 2 (Zellea — Judge returns): Avoid Opportunity Commands under the law (the purple Charge command is legal). Charge ALL currently lit purple points so the magickal cannon fires automatically, then move to the newly randomized lit points and repeat. Trigger FOUR cannon firings (explosions) before defeating Neukhia Pod for the Fire The Cannon! challenge; on a normal clear you can simply defeat the Pod.",
-            "After Phase 2, take the east gate crystal → Lezaford's cottage → any town/pub. D4-07 (I've Been Had, Kupo! — grants Ezel's card) and B5-03 (Hunted) open now."
+            "Phase 1 (Delgantua): Prepare for both fights before leaving town. Illua banishes the Judge before anyone acts. Phoenix Down and Raise won’t work, but Reraise will. Use skills or spells to get around Reflex, and spread out your healers so Dimensional Rift doesn’t cut all their HP by 75% at once. Watch for Ewen’s Dual Wield.",
+            "Phase 2 (Zellea): The Judge returns and the Law bans Opportunity Commands, but you can still use Charge. Charge every lit purple spot to fire the cannon. When new spots light up, charge those too. Fire the cannon four times before defeating Neukhia Pod for Fire The Cannon! Otherwise, you can defeat the Pod right away to win.",
+            "After the second fight, use the east gate crystal to return to Lezaford’s cottage. Visit any town and check the pub for I’ve Been Had, Kupo! (D4-07), which gives you Ezel’s card, and Hunted (B5-03).",
         ],
         rewards: {
             gil: 6550,
@@ -1106,7 +1127,11 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 notes: "Impostor companion; can be ignored if rushing the mark."
             },
         ],
-        strategy: [      ],
+        strategy: [
+            "Take Pirate Problems at the Camoa pub. Don’t hit the Bangaa Cannoneer, even with an area attack or a counter, if you want to obey Harming Bangaa.",
+            "Go straight for Van if you can. Defeat the Sniper if you need more time, since it can break weapons. Defeat Van in three hits or fewer for Imposter Domination.",
+            "Before taking on The Ritual (E5-16), clear I’ve Been Had, Kupo! (D4-07) to get Ezel’s card. During The Ritual, leave the male Time Mage and Arcanist unharmed to earn My Judge!",
+        ],
         rewards: {
             gil: 10470,
             cp: 92,
@@ -1158,9 +1183,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "FIRST-CLEAR WINDOW (My Judge!): Clear D4-07 (I've Been Had, Kupo!) before entering E5-16 so Ezel's card triggers automatically and stops Illua from banishing the Judge on Turn 0, then uphold Harming Males through the fight. (D4-07 itself remains playable afterward for side quests, but E5-16 is a one-shot story quest.)",
-            "Advance up the left side to focus Illua directly while leaving the male Time Mage and Arcanist unharmed (the female Red Mage and Summoner are legal targets). Spread against Dimensional Rift and use skills/magick against her high evasion.",
-            "After E5-16, Illua warps the clan to Zellea and returns you to the area map — save in your progress slot now! You can still use the west gate crystal to Lezaford's cottage for shops and side quests before entering the Zellea finale marker."
+            "Before entering The Ritual, clear I’ve Been Had, Kupo! (D4-07) to get Ezel’s card. It automatically keeps Illua from banishing the Judge at the start. To earn My Judge!, also obey Harming Males until you win; you can still play D4-07 later, but you can’t repeat The Ritual.",
+            "Take the left side toward Illua and don’t damage the male Time Mage or Arcanist. You can attack the Red Mage and Summoner. Spread out against Dimensional Rift and use accurate skills or spells against Illua’s high Evasion.",
+            "Save when you reach the Zellea map after the fight. If you need to shop or finish side quests, leave by the west gate crystal to Lezaford’s cottage before entering the finale marker.",
         ],
         rewards: {
             gil: 9870,
@@ -1194,9 +1219,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "Prepare gear for BOTH EX-01 and EX-02 before entering the Zellea marker — there is no shop or area-map break between them (keep a pre-finale save, and aim to complete The End? on your first attempt; while the Zellea finale remains replayable on a completed save, RetroAchievements replay eligibility is unverified).",
-            "Buffs are forbidden (avoid casting Haste, Protect, Shell, or Reraise) — rely on direct healing and status-immunity gear (Ribbon / Orb of Minwu). Ninja Tabi boosts Move, while Jump 5, flight (Gria), or teleport (Faerie Shoes) lets units take the high-ground shortcut to Illua.",
-            "For The End?, open the battlefield treasure chest and uphold Forbidden: Buffs BEFORE defeating Illua. Crystal spawns are finite rather than infinite, but focusing Illua ends the fight immediately."
+            "Prepare for both fights and keep a separate save before entering the Zellea marker. There’s no shop or map break between EX-01 and EX-02.",
+            "Use direct healing and status protection from Ribbon or Orb of Minwu. Don’t cast Haste, Protect, Shell, or Reraise under Forbidden: Buffs. Ninja Tabi boosts Move; Jump 5, Gria flight, or Faerie Shoes lets you take the shortcut across the high ground.",
+            "Open the treasure chest and obey Forbidden: Buffs before defeating Illua for The End? on your first clear. The crystals can spawn only a limited number of monsters, and defeating Illua ends the fight immediately.",
         ],
         rewards: {
             gil: 0,
@@ -1209,7 +1234,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "EX-02",
         arc: "EX",
         name: "From the Rift",
-        description: "Clan Gully faces the Neukhia across three concurrent components: a teleporting Wisp, an offensive Pod, and the central Core.",
+        description: "Clan Gully faces all three parts of Neukhia at once: the teleporting Wisp, the attacking Pod, and the central Core.",
         rank: 49,
         region: "Zellea, the Forbidden Land (The Rift)",
         questType: "Finale Battle",
@@ -1258,9 +1283,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "All three parts (Wisp, Pod, and Core) are active concurrently. Unequip all reaction abilities before entering to uphold Forbidden: Reaction Abilities, and bring status immunity and direct healing.",
-            "Split mobile attackers across the left, center, and right stone rings to chase the teleporting Wisp — the Core stays protected until the Wisp falls. You may destroy the Pod first or in parallel (removing it stops Syphonja/Telega and opens easier right-side access). To earn All or Nothing on your first attempt, destroy BOTH Wisp and Pod before finishing the Core.",
-            "Once the Wisp falls, the Core goes offensive and uses Rewind to light battlefield stones (dark crystals) — move adjacent units to interact and reclaim their energy before Grand Cross punishes allies near lit stones. Finish the Core with physical, Holy, or non-elemental burst; after the credits, save GAME COMPLETE onto your up-to-date post-Ritual slot and reload for postgame unlocks."
+            "Unequip Reaction Abilities before entering to follow the Law. Bring direct healing and gear that blocks harmful status effects.",
+            "Spread your attackers across the left, center, and right stone rings to chase the teleporting Wisp. The Wisp protects the Core until it falls. You can destroy the Pod first or attack both at once: taking out the Pod stops Syphonja and Telega and opens the right path. For All or Nothing, destroy both before the Core.",
+            "When Rewind lights the dark crystals, move next to them and take their energy before Grand Cross hits allies near lit stones. Use physical, Holy, or non-elemental attacks to finish the Core. After the credits, save GAME COMPLETE on your current slot and reload to open postgame quests.",
         ],
         rewards: {
             gil: 0,

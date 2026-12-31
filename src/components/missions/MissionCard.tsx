@@ -34,16 +34,16 @@ const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
 const FINALE_SPOILER_PREP: Readonly<Record<string, readonly string[]>> = {
     "EX-01": [
-        "First-attempt challenge warning: open the battlefield treasure chest and uphold Forbidden: Buffs before defeating the primary target. Keep a pre-finale save (the finale marker remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
-        "Prepare for BOTH finale battles before entering the Zellea marker — there is no shop or area-map break between them (you can leave via the west gate crystal before entering).",
-        "Equip status-immunity gear (Ribbon / Orb of Minwu) and build around direct damage and direct HP healing — do not cast Haste, Protect, Shell, or Reraise under Forbidden: Buffs.",
-        "Ninja Tabi extends Move, while Jump 5, flight (Gria), or teleport (Faerie Shoes) opens the high-ground shortcut; field crystal spawns are finite, not infinite.",
+        "Challenge warning: open the battlefield treasure chest and obey Forbidden: Buffs before defeating the main target. Keep a save before entering Zellea so you can earn this on your first clear.",
+        "Prepare for BOTH finale battles before entering the Zellea marker — there is no shop or map break between them (you can still leave through the west gate crystal beforehand).",
+        "Equip status-blocking gear (Ribbon or Orb of Minwu) and rely on direct damage and direct HP healing. Do not cast Haste, Protect, Shell, or Reraise under Forbidden: Buffs.",
+        "Ninja Tabi boosts Move, while Jump 5, flight (Gria), or teleporting (Faerie Shoes) opens the high-ground shortcut. Monster spawns from field crystals are limited, not endless.",
     ],
     "EX-02": [
-        "First-attempt challenge warning: destroy BOTH auxiliary components before defeating the central core (keep a pre-finale save; RetroAchievements replay eligibility is unverified).",
-        "Unequip every Reaction ability before entering so automatic counters never violate Forbidden: Reaction Abilities.",
-        "All three components act concurrently — bring mobile units to cover left, center, and right positions for the teleporting shield target, and optionally destroy the side component first or in parallel to open right-side access.",
-        "Pack steady direct healing and send adjacent units to reclaim energy from lit battlefield stones before the core's follow-up attack; save GAME COMPLETE to your up-to-date clear slot after the credits.",
+        "Challenge warning: destroy BOTH side parts before defeating the main core. Keep a save before entering Zellea so you can earn this on your first clear.",
+        "Unequip every Reaction ability before entering so automatic counters never break Forbidden: Reaction Abilities.",
+        "All three parts fight at the same time — bring mobile units to cover the left, center, and right rings for the teleporting target, and destroy the side part first or alongside it to open the right side.",
+        "Bring steady direct healing, and send nearby units to interact with lit battlefield stones before the core's big attack. After the credits, save GAME COMPLETE onto your current slot.",
     ],
 };
 
@@ -198,7 +198,7 @@ function getLawGuidance(law?: string): string | null {
     }
 
     if (normalized.includes("swimming")) {
-        return "Law reminder: do not end a turn in water tiles (traversing water without stopping in it is distinct).";
+        return "Law reminder: do not end a turn on a water tile (walking across water without stopping on it is fine).";
     }
 
     if (normalized.includes("height")) {
@@ -212,10 +212,12 @@ export const MissionCard = React.memo(function MissionCard({
     mission,
     mode = "accordion",
     forceOpen = false,
+    storyRoute = false,
 }: {
     mission: Mission;
     mode?: "accordion" | "detail";
     forceOpen?: boolean;
+    storyRoute?: boolean;
 }) {
     const [accordionOpen, setAccordionOpen] = React.useState(forceOpen);
     const open = mode === "detail" || accordionOpen;
@@ -352,6 +354,7 @@ export const MissionCard = React.memo(function MissionCard({
                     mode={mode}
                     contentId={contentId}
                     isFinaleSpoilerGated={isFinaleSpoilerGated}
+                    storyRoute={storyRoute}
                 />
             ) : null}
         </article>
@@ -363,11 +366,13 @@ const MissionCardBody = React.memo(function MissionCardBody({
     mode,
     contentId,
     isFinaleSpoilerGated,
+    storyRoute,
 }: {
     mission: Mission;
     mode: "accordion" | "detail";
     contentId: string;
     isFinaleSpoilerGated: boolean;
+    storyRoute: boolean;
 }) {
     const [spoilerOpenForId, setSpoilerOpenForId] = React.useState<
         string | null
@@ -407,8 +412,15 @@ const MissionCardBody = React.memo(function MissionCardBody({
         "mission-linked",
     );
 
+    const isOpeningBattle = storyRoute && id === "A1-01";
+    const beforeCamoa = isOpeningBattle ||
+        (storyRoute && (id === "A1-06" || id === "A1-11"));
+    const visibleLaw = isOpeningBattle ? undefined : law;
+    const hasObjectiveAndLaw = Boolean(objective && visibleLaw);
     const clanPoints = rewards?.cp ?? rewards?.clanPoints;
-    const talentChanges = getClanTalentChangeEntries(rewards?.talentChanges);
+    const talentChanges = beforeCamoa
+        ? undefined
+        : getClanTalentChangeEntries(rewards?.talentChanges);
 
     const explicitTags = (tags ?? []) as string[];
     const overlayTags = (MISSION_TAGS[id] ?? []) as MissionTag[];
@@ -428,7 +440,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
     const hasEnemies = enemies && enemies.length > 0;
     const hasStrategy = strategy && strategy.length > 0;
     const hasNotes = notes && notes.trim().length > 0;
-    const lawGuidance = getLawGuidance(law);
+    const lawGuidance = getLawGuidance(visibleLaw);
     const phaseSummary = getMissionPhaseSummary(mission);
     const enemyRows = phaseSummary
         ? phaseSummary.phases.flatMap((phase) => [
@@ -580,7 +592,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         </dd>
                     </div>
                 )}
-                {rewards?.abilityPoints != null && (
+                {!isOpeningBattle && rewards?.abilityPoints != null && (
                     <div className="flex flex-col gap-0.5">
                         <div className="flex justify-between gap-2">
                             <dt className="text-stone-600 dark:text-zinc-400">
@@ -617,7 +629,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         <dd className="font-mono font-medium tabular-nums">{clanPoints}</dd>
                     </div>
                 )}
-                {talentChanges.length > 0 && (
+                {talentChanges && talentChanges.length > 0 && (
                     <div className="flex flex-col gap-0.5 pt-1">
                         <dt className="text-stone-600 dark:text-zinc-400">
                             Clan talent gains
@@ -645,7 +657,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                             Loot
                         </dt>
                         <dd className="font-medium">
-                            <InlineRewardItemDossiers entries={lootEntries} />
+                            <InlineRewardItemDossiers
+                                entries={lootEntries}
+                                showBazaar={!isOpeningBattle}
+                            />
                         </dd>
                     </div>
                 )}
@@ -655,7 +670,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                             Items
                         </dt>
                         <dd className="font-medium">
-                            <InlineRewardItemDossiers entries={itemEntries} />
+                            <InlineRewardItemDossiers
+                                entries={itemEntries}
+                                showBazaar={!isOpeningBattle}
+                            />
                         </dd>
                     </div>
                 )}
@@ -665,7 +683,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                             Other
                         </dt>
                         <dd className="font-medium">
-                            <InlineRewardItemDossiers entries={otherEntries} />
+                            <InlineRewardItemDossiers
+                                entries={otherEntries}
+                                showBazaar={!isOpeningBattle}
+                            />
                         </dd>
                     </div>
                 )}
@@ -939,7 +960,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 </div>
                             )}
 
-                            <InlineEnemyLoadoutDossier enemy={enemy} />
+                            <InlineEnemyLoadoutDossier
+                                enemy={enemy}
+                                showBlueMagick={!beforeCamoa}
+                            />
                         </li>
                     );
                 })}
@@ -999,7 +1023,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                         key={tip}
                                         className={
                                             tip.startsWith(
-                                                "Missable challenge cutoff:",
+                                                "Challenge warning:",
                                             )
                                                 ? "font-semibold text-rose-900 dark:text-rose-200"
                                                 : undefined
@@ -1083,8 +1107,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                     {/* Compact Mid-Combat Boss / Scion Quick-Card */}
                     <BossQuickCardSection missionId={id} />
 
-                    {/* Inline Story-Arc Bazaar / Town Shop / Regional Auction Unlocks */}
-                    <InlineStoryShopSection missionId={id} />
+                    {/* Inline shop suggestions */}
+                    {!isOpeningBattle ? (
+                        <InlineStoryShopSection missionId={id} />
+                    ) : null}
 
                     {/* Request text */}
                     {description && (
@@ -1098,10 +1124,18 @@ const MissionCardBody = React.memo(function MissionCardBody({
                         </section>
                     )}
 
-                    {(objective || law) && (
-                        <div className="grid divide-y divide-stone-200 border-y border-stone-200 text-xs text-stone-900 dark:divide-zinc-800 dark:border-zinc-800 dark:text-zinc-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:text-sm">
+                    {(objective || visibleLaw) && (
+                        <div
+                            className={`grid divide-y divide-stone-200 border-y border-stone-200 text-xs text-stone-900 dark:divide-zinc-800 dark:border-zinc-800 dark:text-zinc-100 sm:text-sm ${
+                                hasObjectiveAndLaw
+                                    ? "sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+                                    : ""
+                            }`}
+                        >
                             {objective && (
-                                <div className="py-3 sm:pr-4">
+                                <div
+                                    className={`py-3 ${hasObjectiveAndLaw ? "sm:pr-4" : ""}`}
+                                >
                                     <div className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                         Objective
                                     </div>
@@ -1111,13 +1145,13 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 </div>
                             )}
 
-                            {law && (
-                                <div className="py-3 sm:pl-4">
+                            {visibleLaw && (
+                                <div className={`py-3 ${hasObjectiveAndLaw ? "sm:pl-4" : ""}`}>
                                     <div className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                         Law
                                     </div>
                                     <div className="mt-1 font-medium leading-relaxed">
-                                        {law}
+                                        {visibleLaw}
                                     </div>
                                 </div>
                             )}

@@ -601,7 +601,7 @@ function BestiaryTabContent() {
                         Showing {visibleMonsters.length} monster
                         {visibleMonsters.length === 1 ? "" : "s"}
                         {visibleBosses.length > 0
-                            ? ` & ${visibleBosses.length} boss dossier${visibleBosses.length === 1 ? "" : "s"}`
+                            ? ` & ${visibleBosses.length} boss${visibleBosses.length === 1 ? "" : "es"}`
                             : ""}
                     </span>
                 </div>
@@ -609,9 +609,7 @@ function BestiaryTabContent() {
 
             {!showFinaleSpoilers ? (
                 <p className="rounded-md border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-950/30 dark:text-indigo-200">
-                    {hiddenSpoilerBossCount} story finale boss dossiers and
-                    Rift finale bestiary entries are hidden to keep the ending
-                    spoiler-free. Enable{" "}
+                    The guide hides {hiddenSpoilerBossCount} bosses and other enemies from the finale. Turn on{" "}
                     <span className="font-semibold">
                         Show finale bosses (Spoiler)
                     </span>{" "}
@@ -619,14 +617,14 @@ function BestiaryTabContent() {
                 </p>
             ) : null}
 
-            {/* Named Boss Dossiers */}
+            {/* Named bosses */}
             {visibleBosses.length > 0 ? (
                 <section aria-labelledby="codex-named-bosses-heading">
                     <h3
                         id="codex-named-bosses-heading"
                         className="mb-2.5 text-sm font-bold uppercase tracking-wide text-stone-700 dark:text-zinc-300"
                     >
-                        Named Boss &amp; Endgame Dossiers ({visibleBosses.length})
+                        Named &amp; Late-Game Bosses ({visibleBosses.length})
                     </h3>
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         {visibleBosses.map((boss) => (
@@ -642,7 +640,7 @@ function BestiaryTabContent() {
                     id="codex-monsters-heading"
                     className="mb-2.5 text-sm font-bold uppercase tracking-wide text-stone-700 dark:text-zinc-300"
                 >
-                    Bestiary Compendium ({visibleMonsters.length}
+                    Monsters ({visibleMonsters.length}
                     {showFinaleSpoilers
                         ? ` / ${ALL_BESTIARY_ENTRIES.length}`
                         : ""}
@@ -1390,7 +1388,7 @@ function ConsumablesAndLootTabContent() {
                                 type="search"
                                 value={lootQuery}
                                 onChange={(e) => setLootQuery(e.target.value)}
-                                placeholder="Search loot, mission ID, or source notes (e.g. Flutegrass, Scarletite)..."
+                                placeholder="Search loot, mission, or location (e.g. Flutegrass, Scarletite)..."
                                 className="min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-1.5 text-base text-stone-900 placeholder:text-stone-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400"
                             />
                         </label>
@@ -1546,8 +1544,8 @@ export function BestiaryReferencePanel(): JSX.Element {
 
     return (
         <Panel
-            title="Bestiary & Jylland Codex"
-            subtitle="Search all 97 monsters, named boss dossiers, 13 Scions, Auction House Grand Prizes, Brightmoon Tor, Consumables & Loot Sources, and Difficulty Rules."
+            title="Bestiary & Game Reference"
+            subtitle="Look up all 97 monsters, named bosses, and 13 Scions. Find auction prizes, Brightmoon Tor maps, items and loot, and what changes on Hard Mode."
             tone="indigo"
             defaultOpen={true}
             preferenceKey="reference.bestiaryCodex"
@@ -1556,7 +1554,7 @@ export function BestiaryReferencePanel(): JSX.Element {
                 {/* WAI-ARIA Tablist */}
                 <div
                     role="tablist"
-                    aria-label="Bestiary and Jylland Codex sections"
+                    aria-label="Bestiary and reference sections"
                     className="flex flex-wrap gap-1.5 border-b border-stone-200 pb-2.5 dark:border-zinc-800"
                 >
                     {CODEX_TABS.map((tab, index) => {

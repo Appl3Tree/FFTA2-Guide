@@ -126,7 +126,7 @@ const APP_VIEWS: Array<{
         label: "Start Here",
         title: "Plan your playthrough",
         description:
-            "Core systems, early decisions, Auctions, Brightmoon Tor, and practical answers for a new or returning run.",
+            "Find tips for your first battles and answers to common questions. Go to Missions to follow the story in order.",
         icon: WingedGrimoireIcon,
     },
     {
@@ -139,10 +139,10 @@ const APP_VIEWS: Array<{
     },
     {
         id: "codex",
-        label: "Bestiary & Codex",
+        label: "Bestiary & More",
         title: "Bestiary, Scions, Auctions & Brightmoon Tor",
         description:
-            "Look up all 97 monsters and named bosses, all 13 Scions, 6 Auction House regions + 11 records, and the 3 Brightmoon Tor towers.",
+            "Look up all 97 monsters and named bosses, 13 Scions, 6 auction regions, 11 Auction Records, and all 3 Brightmoon Tor towers.",
         icon: JyllandCompassIcon,
     },
     {
@@ -150,7 +150,7 @@ const APP_VIEWS: Array<{
         label: "Clan Trials",
         title: "Clan development",
         description:
-            "Plan Trial title clears, privilege upgrades, and non-stacking discount tradeoffs.",
+            "See how to earn Clan Titles, unlock battle bonuses, and get discounts.",
         icon: ClanPrivilegeCrownIcon,
     },
     {
@@ -158,7 +158,7 @@ const APP_VIEWS: Array<{
         label: "Gear & Bazaar",
         title: "Collection and crafting",
         description:
-            "Connect all 355 Bazaar recipes to the 404 equipment pieces, exact immunities, stats, and abilities they unlock.",
+            "Look up all 355 Bazaar recipes and 404 pieces of gear, including their stats, abilities, and which status effects they block.",
         icon: BazaarAnvilPouchIcon,
     },
     {
@@ -399,7 +399,7 @@ function AppInner() {
                                         className="grimoire-banner-control inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                                         aria-haspopup="dialog"
                                         aria-expanded={backupOpen}
-                                        aria-label="Open progress backup and restore"
+                                        aria-label="Open progress backup"
                                     >
                                         <Database className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                                         <span>Backup</span>
@@ -760,20 +760,20 @@ function AuthSyncControl() {
 
     const syncLabel = user
         ? syncConflict
-            ? "Choose progress source"
+            ? "Choose which progress to keep"
             : syncStatus === "loading"
-              ? "Loading cloud data"
+              ? "Loading progress from your account"
               : syncStatus === "syncing"
-                ? "Syncing to cloud"
+                ? "Saving progress to your account"
                 : syncStatus === "saved"
-                  ? "Cloud data saved"
+                  ? "Saved to your cloud account"
                   : syncStatus === "error"
-                    ? "Cloud sync issue"
-                    : "Cloud sync ready"
-        : "Guide data saved locally";
+                    ? "Couldn’t sync progress"
+                    : "Ready to sync progress"
+        : "Saved on this device";
     const storageHelpText = user
-        ? "Your checked progress, filters, checklist choices, and display preferences sync to the cloud under your account. Access is restricted so only your signed-in account can read or update your guide data."
-        : "Checked progress, filters, checklist choices, and display preferences are saved in this browser. Sign in to sync them across devices.";
+        ? "Your checklists, notes, filters, and settings follow you when you use the same account on another device."
+        : "Your checklists, notes, filters, and settings are saved in this browser. Sign in to use them on another device.";
 
     const statusIcon =
         syncStatus === "error" ? (
@@ -797,7 +797,7 @@ function AuthSyncControl() {
         return (
             <div className="grimoire-banner-control relative inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs text-amber-50">
                 <Cloud className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
-                <span>Guide data saved locally</span>
+                <span>Saved on this device</span>
                 <StorageHelpTooltip text={storageHelpText} />
             </div>
         );
@@ -809,7 +809,7 @@ function AuthSyncControl() {
                 <span className="inline-flex min-w-0 items-center gap-2">
                     {statusIcon}
                     <span className="truncate">
-                        {user?.email ?? "Guide data saved locally"}
+                        {user ? (user.email ?? "Cloud account") : "Saved on this device"}
                     </span>
                     <StorageHelpTooltip text={storageHelpText} />
                 </span>
@@ -1013,7 +1013,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
             >
                 <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
                     <p className="text-xs font-semibold uppercase tracking-wide text-[#8e181d] dark:text-amber-300">
-                        Cloud sync
+                        Cloud account
                     </p>
                     <h2 id="auth-dialog-title" className="mt-1 text-lg font-semibold">
                         {title}
@@ -1022,8 +1022,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                         id="auth-dialog-description"
                         className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
                     >
-                        Use an account to sync checked progress, filters, and
-                        display preferences across browsers and devices.
+                        Sign in to use your checklists, notes, and settings on any device.
                     </p>
                 </div>
 
@@ -1242,7 +1241,7 @@ function SyncConflictDialog({
                 : "Use only the progress saved in this browser.",
             disabled: localOverCap,
             icon: <HardDrive className="h-4 w-4" aria-hidden="true" />,
-            label: "Use Local",
+            label: "Use This Device",
             total: conflict.localCount,
         },
         {
@@ -1257,7 +1256,7 @@ function SyncConflictDialog({
             choice: "merge",
             description: mergeOverCap
                 ? `Merged total exceeds the ${MAX_CHECKED_KEYS} cloud item limit.`
-                : "Keep anything checked in either place (respecting unchecks).",
+                : "Combine both copies and keep changes you made since they last matched.",
             disabled: mergeOverCap,
             icon: <GitMerge className="h-4 w-4" aria-hidden="true" />,
             label: "Merge Both",
@@ -1290,7 +1289,7 @@ function SyncConflictDialog({
                         className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
                     >
                         This browser and your cloud account have different guide
-                        progress. Pick the source you want to keep going forward,
+                        progress. Choose which progress to keep,
                         or sign out to leave both untouched.
                     </p>
                 </div>
@@ -1301,9 +1300,7 @@ function SyncConflictDialog({
                             role="alert"
                             className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2.5 text-xs font-medium leading-relaxed text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
                         >
-                            Local progress on this browser belongs to another
-                            account or signed-out edits — Keep Cloud is selected
-                            by default so accounts stay separate.
+                            The progress on this device may come from a different account or from when you were signed out. Use Cloud is selected so you don’t mix them by accident.
                         </p>
                     ) : null}
 
@@ -1379,16 +1376,16 @@ function SyncConflictDialog({
                         </summary>
                         <div className="grid gap-3 border-t border-stone-200 p-3 sm:grid-cols-2 dark:border-zinc-800">
                             <DifferenceList
-                                emptyText="No checked items exist only locally."
+                                emptyText="No items are checked only on this device."
                                 items={conflict.localOnly}
                                 nameMaps={nameMaps}
-                                title={`Only local (${conflict.localOnly.length})`}
+                                title={`Only on this device (${conflict.localOnly.length})`}
                             />
                             <DifferenceList
-                                emptyText="No checked items exist only in cloud."
+                                emptyText="No items are checked only in your account."
                                 items={conflict.cloudOnly}
                                 nameMaps={nameMaps}
-                                title={`Only cloud (${conflict.cloudOnly.length})`}
+                                title={`Only in your account (${conflict.cloudOnly.length})`}
                             />
                         </div>
                     </details>
@@ -1417,7 +1414,7 @@ function SyncConflictDialog({
                             {choice === "merge"
                                 ? "Merge"
                                 : choice === "local"
-                                  ? "Local"
+                                  ? "This Device"
                                   : "Cloud"}
                         </button>
                     </div>
@@ -1550,7 +1547,7 @@ function StorageHelpTooltip({ text }: { text: string }) {
                 onClick={() => setOpen((prev) => !prev)}
                 aria-expanded={open}
                 aria-describedby={open ? tooltipId : undefined}
-                aria-label="How progress storage works"
+                aria-label="Where your progress is saved"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full text-amber-100/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
                 <Info className="h-4 w-4" aria-hidden="true" />

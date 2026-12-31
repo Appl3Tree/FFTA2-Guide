@@ -3,7 +3,7 @@ import {
     AlertTriangle,
     CheckCircle2,
     Download,
-    FileJson,
+    FileText,
     GitMerge,
     RefreshCw,
     Upload,
@@ -26,6 +26,20 @@ interface PendingBackupImport {
 }
 
 const BACKUP_FILENAME = "ffta2_progress_backup.json";
+
+function backupFileError(error: unknown, defaultMessage: string): string {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "The backup is larger than 1 MiB.") {
+        return "The backup file is too large. The limit is 1 MB.";
+    }
+    if (message.startsWith("The backup can contain at most ")) {
+        return message.replace("checked entries", "checked items");
+    }
+    if (message === "This backup is for a different game or uses an unsupported format.") {
+        return "This backup doesn’t work with this guide. Choose a backup saved by this guide.";
+    }
+    return defaultMessage;
+}
 
 function countCheckedItems(map: Record<string, boolean>): number {
     let total = 0;
@@ -143,7 +157,7 @@ export function BackupDialog({
         if (pendingImport.session === progressSession) return;
         setPendingImport(null);
         setErrorMessage(
-            "Your account session changed. Choose the backup file again before importing.",
+            "Your sign-in changed. Choose the backup file again.",
         );
     }, [open, pendingImport, progressSession]);
 
@@ -212,14 +226,10 @@ export function BackupDialog({
 
             const exportedCount = countCheckedItems(backup.checked);
             setStatusMessage(
-                `Exported ${BACKUP_FILENAME} (${exportedCount} checked ${exportedCount === 1 ? "item" : "items"}).`,
+                `Backup downloaded with ${exportedCount} checked ${exportedCount === 1 ? "item" : "items"}.`,
             );
         } catch (error) {
-            setErrorMessage(
-                error instanceof Error
-                    ? error.message
-                    : "Unable to export Clan Ledger backup.",
-            );
+            setErrorMessage(backupFileError(error, "Couldn’t save a backup file. Try again."));
         }
     };
 
@@ -240,7 +250,7 @@ export function BackupDialog({
 
         if (file.size > MAX_BACKUP_BYTES) {
             setErrorMessage(
-                "Backup file exceeds the 1 MiB size limit. Choose a smaller FFTA2 backup file.",
+                "The backup file is too large. Choose one that’s 1 MB or smaller.",
             );
             return;
         }
@@ -257,7 +267,7 @@ export function BackupDialog({
 
             if (getProgressSession() !== sessionAtSelect) {
                 setErrorMessage(
-                    "Your account session changed while reading the backup file. Choose the file again to import.",
+                    "Your sign-in changed while opening the file. Choose the backup file again.",
                 );
                 return;
             }
@@ -284,11 +294,7 @@ export function BackupDialog({
             ) {
                 return;
             }
-            setErrorMessage(
-                error instanceof Error
-                    ? error.message
-                    : "Unable to read this backup file.",
-            );
+            setErrorMessage(backupFileError(error, "Couldn’t open this backup. Choose a backup saved by this guide."));
         } finally {
             if (
                 openEpochRef.current === openEpoch &&
@@ -308,7 +314,7 @@ export function BackupDialog({
         ) {
             setPendingImport(null);
             setErrorMessage(
-                "Your account session changed before confirming. Choose the backup file again to import.",
+                "Your sign-in changed. Choose the backup file again.",
             );
             return;
         }
@@ -379,20 +385,19 @@ export function BackupDialog({
                             id="backup-dialog-title"
                             className="text-lg font-semibold text-stone-950 dark:text-zinc-50"
                         >
-                            Clan Ledger Backup
+                            Progress Backup
                         </h2>
                         <p
                             id="backup-dialog-description"
                             className="mt-1 text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
                         >
-                            Export your checklist progress and guide preferences
-                            as a JSON file, or restore from a saved backup.
+                            Save a copy of your checklists, notes, and settings, or load a backup you saved earlier.
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close Clan Ledger backup"
+                        aria-label="Close progress backup"
                         className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-200/80 hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-sky-300"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
@@ -402,7 +407,7 @@ export function BackupDialog({
                 <div className="space-y-5 overflow-y-auto px-4 py-4 sm:px-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-[#f6f1e7] px-3.5 py-2.5 text-xs text-stone-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
                         <span>
-                            Current ledger:{" "}
+                            Your progress:{" "}
                             <strong className="font-semibold tabular-nums text-stone-950 dark:text-zinc-50">
                                 {currentCheckedCount.toLocaleString("en-US")}
                             </strong>{" "}
@@ -410,8 +415,8 @@ export function BackupDialog({
                         </span>
                         <span className="text-stone-600 dark:text-zinc-400">
                             {user
-                                ? `Cloud sync active${user.email ? ` (${user.email})` : ""}`
-                                : "Stored locally on this device"}
+                                ? `Signed in${user.email ? ` as ${user.email}` : " to your cloud account"}`
+                                : "Saved on this device"}
                         </span>
                     </div>
 
@@ -449,15 +454,10 @@ export function BackupDialog({
                             id="backup-export-heading"
                             className="text-sm font-semibold text-stone-950 dark:text-zinc-50"
                         >
-                            Export Backup
+                            Save a copy
                         </h3>
                         <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
-                            Saves a portable{" "}
-                            <span className="font-mono text-stone-800 dark:text-zinc-200">
-                                {BACKUP_FILENAME}
-                            </span>{" "}
-                            snapshot with all completed entries and saved panel
-                            settings.
+                            Download a backup file to keep or use on another device.
                         </p>
                         <div className="mt-3">
                             <button
@@ -469,7 +469,7 @@ export function BackupDialog({
                                     aria-hidden="true"
                                     className="h-4 w-4"
                                 />
-                                <span>Export Backup</span>
+                                <span>Save Backup File</span>
                             </button>
                         </div>
                     </section>
@@ -482,12 +482,10 @@ export function BackupDialog({
                             id="backup-import-heading"
                             className="text-sm font-semibold text-stone-950 dark:text-zinc-50"
                         >
-                            Import Backup
+                            Restore a backup
                         </h3>
                         <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
-                            Select a previously exported FFTA2 backup JSON file
-                            (up to 1 MiB) to preview counts before replacing or
-                            merging your progress.
+                            Choose a backup you saved from this guide (up to 1 MB). See how many items are checked before you decide whether to combine or replace your progress.
                         </p>
 
                         <input
@@ -496,7 +494,7 @@ export function BackupDialog({
                             accept="application/json,.json"
                             onChange={handleFileSelected}
                             className="hidden"
-                            aria-label="Choose FFTA2 progress backup JSON file"
+                            aria-label="Choose a progress backup file"
                         />
 
                         <div className="mt-3">
@@ -514,8 +512,8 @@ export function BackupDialog({
                                     {readingFile
                                         ? "Reading backup..."
                                         : pendingImport
-                                          ? "Choose Different Backup"
-                                          : "Import Backup"}
+                                          ? "Choose Another Backup File"
+                                          : "Load Backup File"}
                                 </span>
                             </button>
                         </div>
@@ -523,7 +521,7 @@ export function BackupDialog({
                         {pendingImport ? (
                             <div className="mt-4 space-y-3 rounded-lg border border-amber-400/80 bg-amber-50/70 p-3.5 dark:border-amber-600/60 dark:bg-amber-950/30">
                                 <div className="flex items-start gap-2">
-                                    <FileJson
+                                    <FileText
                                         aria-hidden="true"
                                         className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
                                     />
@@ -533,7 +531,7 @@ export function BackupDialog({
                                         </p>
                                         {exportedAtLabel ? (
                                             <p className="mt-0.5 text-stone-600 dark:text-zinc-400">
-                                                Exported {exportedAtLabel}
+                                                Saved {exportedAtLabel}
                                             </p>
                                         ) : null}
                                     </div>
@@ -579,9 +577,7 @@ export function BackupDialog({
                                             className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
                                         />
                                         <span>
-                                            You are signed in. Confirming this
-                                            import will sync the updated
-                                            progress to your cloud save.
+                                            You’re signed in. This change will also update the progress in your cloud account.
                                         </span>
                                     </p>
                                 ) : null}

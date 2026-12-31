@@ -73,9 +73,9 @@ export const OPTIONAL_MISSIONS_D4: Mission[] = [
             { name: "Randomized Name", job: "White Monk", quantity: 1, notes: "Has Roundhouse and Air Render." },
         ],
         strategy: [
-            "Opens right after D4-16 (A Request) — clear BEFORE entering E5-16 (The Ritual) if you want Ezel's card to keep the Judge on the field for the My Judge! first-clear challenge (D4-07 itself remains playable afterward for side chains like B4-03).",
-            "Luso is required (Cid is not). Under Forbidden: Height >= 10, inspect tile elevation and end every turn below height 10 (crossing a high tile en route is fine).",
-            "You only need to defeat Nezzel to win. Rush or control Nezzel before Flare/Toad land, while watching the Time Mage (Slow/Stop), Green Mage (Blind/Sleep/Silence), and distant Black Mage (-ra/Blizzaga).",
+            "Once you finish A Request (D4-16), visit a town and take this quest at the pub. Clear it before starting The Ritual (E5-16) so Ezel’s card keeps the Judge in that fight. Then obey Harming Males throughout The Ritual to earn My Judge!",
+            "Bring Luso; Cid is optional. End each turn on a tile below height 10. You can cross taller tiles, but you can’t stop on them.",
+            "You only need to defeat Nezzel. Reach him before he can cast Flare or Toad, and watch for Slow and Stop from the Time Mage, Blind, Sleep, and Silence from the Green Mage, and the Black Mage’s area spells.",
         ],
         rewards: {
             gil: 1960,
@@ -83,7 +83,7 @@ export const OPTIONAL_MISSIONS_D4: Mission[] = [
             loot: "Kalos ×3",
             other: "Ezel's card (prevents Judge banishment in E5-16: The Ritual)"
         },
-        notes: "Grants Ezel's protection card in the post-battle scene. Clear before E5-16 to prevent Illua's Turn-0 Judge banishment; also unlocks later side chains such as B4-03 (I Want to Forget).",
+        notes: "You get Ezel’s card in the scene after the fight. You can still do this quest after The Ritual to open side quests like I Want to Forget (B4-03), but it will be too late to save the Judge.",
         tags: ["optional"]
     },
     {

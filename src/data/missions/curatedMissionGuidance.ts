@@ -209,11 +209,6 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Use ranged and magick damage against the Rocktitan and Pit Beasts so the party is not forced into a single crowded melee.",
         "Bladed weapons are forbidden; equip legal weapons or use commands that do not invoke the equipped blade.",
     ],
-    "D4-01": [
-        "PERMANENT MISSABLE DETOUR (ME-08): Inside Making Music, check Sant D'alsa Bluff (The Zegrots Stones) right after accepting the bill — if the encounter is not there yet, clear the Aisenfield fight and go STRAIGHT to Sant D'alsa Bluff before returning to Fluorgis to turn in Strawood or before crafting Hurdy's Request in the Bazaar.",
-        "In Aisenfield, the Alchemist is the only required target. Avoid hitting the protected female Gria Raptor (including splash damage) under Harming Females, watch for the Ranger's traps and Mirror Items (which reverses item effects), and burst the Alchemist early if attempting I Activate My Trap Card!.",
-        "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save, making the two recipes mutually exclusive. Flutegrass is ONLY for Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; another Shining Lute is winnable in D1-07 The Rivalry of the Rupies). Brilliant Theorbo uses Spiral Vine + Strawood (also obtainable by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf or drawing Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
-    ],
     "D4-09": [
         "Thieves can break the Being Robbed law by stealing from adjacent units. Use ranged attacks and magick to keep them from reaching the party.",
         "The hijackers are low-level for this point in the game, so focus them one at a time instead of risking close-range positioning.",
@@ -297,12 +292,6 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Al-Cid is the only legal and required target. Attacking any Viera in his escort (including splash) breaks Harming Viera.",
         "Bring focused single-target damage and burst Al-Cid down while enduring or repositioning around the Sniper and Green Mage.",
         "Clearing this duel does NOT recruit Al-Cid immediately — finish the finale, save and reload GAME COMPLETE, read An Elegant Letter, and visit Targ Wood (ME-06).",
-    ],
-    "ME-08": [
-        "While Making Music is active, check Sant D'alsa Bluff for the Zegrots Stones. If the battle is not there yet, go straight there after the Aisenfield fight, before turning in Strawood in Fluorgis or crafting either instrument.",
-        "Items are forbidden. Prepare Esuna and Cura or protective gear. Prioritize the Banshee (Lv. ? Holy and Petrifying Rattle) and Lilith (Night and Twister). Use ranged skills or spells against the Sprite with Counter, then clear the Dreamhares.",
-        "Take the unique Flutegrass. Only the Shining Lute uses it; the Brilliant Theorbo uses Spiral Vine. Both recipes need the single Strawood, so you can make only one of them in the Bazaar.",
-        "The Rivalry of the Rupies (D1-07) awards another Shining Lute. For Brilliant Theorbo, aim for a round-four Mistleaf clear (E1-04) or try for Special Rank A at the Luck-Stick Trader (ME-44).",
     ],
     "ME-09": [
         "Only three clan members may deploy, but House Bowen joins the hunt and turns the battle into seven allies against Klesta.",

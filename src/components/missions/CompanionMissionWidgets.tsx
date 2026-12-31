@@ -54,7 +54,7 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
 
     return (
         <section
-            aria-label={`Boss Quick-Card for ${headingName}`}
+            aria-label={`Boss tips for ${headingName}`}
             className="grimoire-quickcard rounded-sm p-3"
         >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rift-gold-soft)] pb-2">
@@ -68,7 +68,7 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
                                 className="h-3 w-3 shrink-0"
                             />
                         )}
-                        <span>Boss Quick-Card</span>
+                        <span>Boss Tips</span>
                     </span>
                     <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         {card.roleLabel}
@@ -109,7 +109,7 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
                         />
-                        <span>Key Loot · Reward · Challenge</span>
+                        <span>Rewards &amp; Challenges</span>
                     </dt>
                     <dd className="mt-0.5 font-semibold leading-snug text-stone-950 dark:text-amber-50">
                         {card.mustStealOrLoot}
@@ -131,7 +131,7 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
                         />
-                        <span>Kill-Move &amp; Law Warning</span>
+                        <span>Watch Out For</span>
                     </dt>
                     <dd className="mt-0.5 font-medium leading-snug text-[color:var(--rift-ink)]">
                         {card.killMoveAndLawWarning}
@@ -186,7 +186,10 @@ export const InlineStoryShopSection = React.memo(
                     <span className="flex min-w-0 flex-wrap items-center gap-2">
                         <BazaarAnvilPouchIcon className="h-4 w-4 shrink-0 text-[#9a1b20] dark:text-[#f7cd74]" />
                         <span className="font-display text-xs font-bold tracking-wide text-[#241612] sm:text-sm dark:text-amber-50">
-                            Bazaar · Shop · Auction Window: {shopWindow.title}
+                            {shopWindow.auctionNote
+                                ? "Bazaar · Shop · Auction: "
+                                : "Bazaar & Shop: "}
+                            {shopWindow.title}
                         </span>
                         <span className="rounded-sm border border-stone-300/90 bg-[var(--rift-paper)] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-stone-700 dark:border-zinc-700 dark:text-stone-300">
                             {shopWindow.townOrRegion}
@@ -227,8 +230,7 @@ export const InlineStoryShopSection = React.memo(
                                     className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300"
                                 />
                                 <span>
-                                    Recommended Town Shop Consumables (10%
-                                    Starter Discount)
+                                    Helpful Shop Items (With Starter 10% Discount)
                                 </span>
                             </h5>
                             <ul className="grid gap-1.5 sm:grid-cols-3">
@@ -260,7 +262,7 @@ export const InlineStoryShopSection = React.memo(
                     {recipeRows.length > 0 ? (
                         <div>
                             <h5 className="mb-1.5 font-mono text-[0.65rem] font-bold uppercase tracking-wider text-stone-700 dark:text-amber-200">
-                                Inline Bazaar Unlocks &amp; Recommended Buys
+                                Recommended Bazaar Unlocks
                             </h5>
                             <ul className="space-y-2">
                                 {recipeRows.map(
@@ -507,11 +509,6 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                         <span className="text-xs font-semibold text-stone-950 dark:text-amber-50">
                                             {item.label}
                                         </span>
-                                        {item.kind === "pickup" ? (
-                                            <span className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
-                                                Route Pickup
-                                            </span>
-                                        ) : null}
                                         <RecoveryStatusBadge
                                             status={item.recovery}
                                             title={item.recoveryNote}
@@ -533,8 +530,7 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                         className="h-4 w-4 shrink-0"
                     />
                     <span>
-                        0 unchecked items remaining before {gate.beforeMissionId}
-                        . Safe to advance!
+                        You’ve checked everything before {gate.beforeMissionId}.
                     </span>
                 </p>
             )}
@@ -548,8 +544,7 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                 className="h-3.5 w-3.5 shrink-0"
                             />
                             <span>
-                                Completed gate checks ({completed.length}) —
-                                expand to undo
+                                Checked items ({completed.length})
                             </span>
                         </span>
                         <ChevronDown
@@ -575,11 +570,6 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                     <span className="line-through opacity-80">
                                         {item.label}
                                     </span>
-                                    {item.kind === "pickup" ? (
-                                        <span className="ml-auto font-mono text-[11px] uppercase text-stone-500 dark:text-stone-400">
-                                            Route Pickup
-                                        </span>
-                                    ) : null}
                                 </label>
                             </li>
                         ))}
