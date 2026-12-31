@@ -504,9 +504,9 @@ function AppInner() {
                     {/* Crimson-Seal Hanging Bookmark Ribbon Tab Rail */}
                     <nav
                         aria-label="Primary guide sections"
-                        className="grimoire-index sticky top-0 z-30 flex"
+                        className="grimoire-index sticky top-0 z-30 flex items-stretch"
                     >
-                        <div className="flex min-w-0 flex-1 divide-x divide-amber-800/15 overflow-x-auto lg:overflow-visible dark:divide-amber-400/15">
+                        <div className="flex min-w-0 flex-1 flex-wrap lg:flex-nowrap lg:divide-x lg:divide-amber-800/15 dark:lg:divide-amber-400/15">
                             {APP_VIEWS.map((view) => {
                                 const Icon = view.icon;
                                 const selected = activeView === view.id;
@@ -520,7 +520,7 @@ function AppInner() {
                                             navPointerScrollRef.current = window.scrollY;
                                         }}
                                         onClick={() => selectView(view.id)}
-                                        className={`flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 lg:flex-1 lg:basis-auto lg:gap-1 lg:px-2 xl:gap-1.5 xl:px-2.5 xl:text-[0.8125rem] dark:focus-visible:ring-amber-300 ${
+                                        className={`flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 lg:flex-1 lg:basis-auto lg:gap-1 lg:px-2 xl:gap-1.5 xl:px-2.5 xl:text-[0.8125rem] dark:focus-visible:ring-amber-300 ${
                                             selected
                                                 ? "grimoire-ribbon-tab-active"
                                                 : "grimoire-ribbon-tab"
@@ -1534,9 +1534,11 @@ function StorageHelpTooltip({ text }: { text: string }) {
         };
         window.addEventListener("keydown", onKeyDown);
         window.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("click", onPointerDown);
         return () => {
             window.removeEventListener("keydown", onKeyDown);
             window.removeEventListener("pointerdown", onPointerDown);
+            window.removeEventListener("click", onPointerDown);
         };
     }, [open, tooltipId]);
 
@@ -1555,8 +1557,9 @@ function StorageHelpTooltip({ text }: { text: string }) {
             {open ? (
                 <span
                     id={tooltipId}
-                    role="tooltip"
-                    className="fixed left-1/2 top-24 z-40 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--rift-gold)] bg-[#fffcf5] px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-stone-800 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:translate-x-0 dark:border-amber-400/45 dark:bg-[#1a1113] dark:text-stone-200"
+                    role="dialog"
+                    aria-label="Progress storage details"
+                    className="fixed left-1/2 top-24 z-50 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--rift-gold)] bg-[#fffcf5] px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-stone-800 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:translate-x-0 dark:border-amber-400/45 dark:bg-[#1a1113] dark:text-stone-200"
                 >
                     {text}
                 </span>
