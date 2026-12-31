@@ -574,7 +574,7 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
     "magick-pot": {
         id: 'magick-pot',
         job: 'Magick Pot',
-        description: "A whimsical pot spirit that rewards Elixirs with huge AP/loot rather than fighting normally.",
+        description: "Absorbs elemental attacks and can retaliate with Punish. It KOs itself if given its requested Elixir, but leave it alone in Drawn Bridge, where Items are forbidden.",
         absorb: ["All elements"],
         immune: null,
         half: null,
@@ -645,8 +645,8 @@ export const ENEMIES: Record<EnemyId, EnemyMeta> = {
     },
     neukhia: {
         id: 'neukhia',
-        job: 'Neukhia',
-        description: "The demon hand from the rift, accompanied by its pod, core, and wisp manifestations.",
+        job: 'Neukhia Core',
+        description: "The heart of the Neukhia. The Wisp protects it until destroyed; clear energy from the stones lit by Rewind before Grand Cross.",
         absorb: ["Dark"],
         immune: null,
         half: ["Air", "Earth", "Fire", "Ice", "Lightning", "Water"],
@@ -905,6 +905,9 @@ export function getEnemyMetaForJob(job: string | undefined | null): EnemyMeta | 
     }
 
     const key = job.trim().toLowerCase();
+    if (key === "yellow chocobo") return ENEMIES.chocobo;
+    if (key === "giant tortoise") return ENEMIES["great-tortoise"];
+    if (key === "neukhia-core") return ENEMIES.neukhia;
 
     // 1) Direct id match (e.g. "crushatrice")
     if (ENEMIES[key]) {

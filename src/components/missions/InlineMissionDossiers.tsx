@@ -11,14 +11,17 @@ import {
 } from "lucide-react";
 import type { Enemy, BazaarRecipe } from "../../types/ffta2";
 import type { EquipmentMeta } from "../../data/equipment/equipment";
-import { isRepeatCraftResult } from "../../data/bazaarRepeatCraft";
+import {
+    getRepeatCraftCaveat,
+    isRepeatCraftRecipe,
+} from "../../data/bazaarRepeatCraft";
 import { getAbilityTeachingLabel } from "../../utils/abilityPresentation";
 import { resolveEnemyLoadout } from "../../utils/resolveAbilities";
 import { resolveEnemyEquipment } from "../../utils/resolveEquipment";
 import {
     buildEquipmentStatEntries,
     lookupBazaarRecipesByLoot,
-    lookupBlueMagickByMonster,
+    lookupBlueMagickForEnemy,
     lookupConsumable,
     lookupEquipment,
     lookupJobDetail,
@@ -221,7 +224,8 @@ function BazaarLootBody({
             </div>
             <ul className="space-y-1.5">
                 {recipes.map((recipe) => {
-                    const repeatCraft = isRepeatCraftResult(recipe.result);
+                    const repeatCraft = isRepeatCraftRecipe(recipe);
+                    const caveat = getRepeatCraftCaveat(recipe.id);
                     return (
                         <li
                             key={recipe.id}
@@ -235,8 +239,11 @@ function BazaarLootBody({
                                     {recipe.rank}
                                 </span>
                                 {repeatCraft ? (
-                                    <span className="rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
-                                        Repeat craft
+                                    <span
+                                        title={caveat ?? "One copy stocked per submission; buy it, then submit again to restock."}
+                                        className="rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200"
+                                    >
+                                        {caveat ? "1 stock · Unique Strawood" : "Repeat craft"}
                                     </span>
                                 ) : null}
                                 <span className="text-[0.66rem] text-stone-600 dark:text-zinc-400">
@@ -588,15 +595,20 @@ export const InlineJobRequirementDossiers = React.memo(
 
 function BlueMagickSpellsSection({
     spells,
+    specifiedLoadout,
 }: {
     spells: readonly BlueMagickMonsterSpell[];
+    specifiedLoadout: boolean;
 }) {
     return (
         <div className="space-y-1.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/65 p-2.5 dark:bg-[#23181a]">
             <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#784c10] dark:text-amber-200">
                 <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                <span>Learnable Blue Magick</span>
+                <span>{specifiedLoadout ? "Learnable Blue Magick" : "Possible Blue Magick"}</span>
             </div>
+            {!specifiedLoadout ? (
+                <p>Check this enemy’s commands; not every member of its species knows each spell.</p>
+            ) : null}
             <ul className="space-y-2">
                 {spells.map((spell) => (
                     <li
@@ -611,15 +623,16 @@ function BlueMagickSpellsSection({
                                 <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                     Beastmaster Control
                                 </span>
-                            ) : spell.requiresReraise ? (
-                                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
-                                    Bring Reraise
-                                </span>
                             ) : (
                                 <span className="inline-flex items-center gap-1 rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                     Natural cast
                                 </span>
                             )}
+                            {spell.requiresReraise ? (
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
+                                    Bring Reraise
+                                </span>
+                            ) : null}
                             {spell.mp != null ? (
                                 <span className="font-mono text-[11px] text-stone-600 dark:text-stone-400">
                                     {spell.mp} MP
@@ -662,17 +675,10 @@ export const InlineEnemyLoadoutDossier = React.memo(
             () => resolveEnemyEquipment(enemy.equipment),
             [enemy.equipment],
         );
-        const blueMagick = React.useMemo(() => {
-            const byJob = lookupBlueMagickByMonster(enemy.job);
-            if (byJob.length > 0) return byJob;
-            if (
-                enemy.name &&
-                enemy.name.trim().toLowerCase() !== "randomized name"
-            ) {
-                return lookupBlueMagickByMonster(enemy.name);
-            }
-            return byJob;
-        }, [enemy.job, enemy.name]);
+        const blueMagick = React.useMemo(() => lookupBlueMagickForEnemy(enemy), [enemy]);
+        const specifiedLoadout = Boolean(
+            enemy.abilities?.A1?.abilityIds || enemy.abilities?.A2?.abilityIds,
+        );
 
         const hasLoadout = !!(
             loadout &&
@@ -716,7 +722,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                                     aria-hidden="true"
                                     className="h-3 w-3"
                                 />
-                                Blue Magick ({blueMagick.length}
+                                {specifiedLoadout ? "Blue Magick" : "Possible Blue Magick"} ({blueMagick.length}
                                 {hasControlSpell ? " · Control" : ""})
                             </span>
                         ) : null}
@@ -730,7 +736,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                 {isOpen ? (
                     <div className="space-y-3 border-t border-stone-200/80 bg-white px-2.5 py-2.5 text-xs leading-relaxed text-stone-800 dark:border-zinc-800 dark:bg-[#191113] dark:text-stone-200">
                         {hasBlueMagick ? (
-                            <BlueMagickSpellsSection spells={blueMagick} />
+                            <BlueMagickSpellsSection spells={blueMagick} specifiedLoadout={specifiedLoadout} />
                         ) : null}
 
                         {hasLoadout && loadout ? (

@@ -265,11 +265,11 @@ const CURATED_LOOT_METADATA: Readonly<Record<string, CuratedLootMeta>> = {
     flutegrass: {
         missable: true,
         sourceNotes:
-            "PERMANENTLY MISSABLE & UNIQUE (1 per playthrough): Obtained exclusively from ME-08 (Making Music — Flutegrass Battle) in Sant D'alsa Bluff. Recommended to visit right after accepting D4-01 or clearing its Aisenfield fight; the hard permanent lock happens when crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar. Used with Strawood to craft Shining Lute.",
+            "PERMANENTLY MISSABLE & UNIQUE (1 per playthrough): Obtained exclusively from ME-08 (Making Music — Flutegrass Battle) in Sant D'alsa Bluff. Clear it inside D4-01 (after accepting the bill or straight after Aisenfield) BEFORE turning in Strawood in Fluorgis or crafting Hurdy's Request. Used ONLY with Strawood to craft Shining Lute.",
     },
     strawood: {
         sourceNotes:
-            "UNIQUE (1 per playthrough): Obtained from D4-01 (Making Music) in Aisenfield. Forces a one-time Bazaar choice in Hurdy's Request between Shining Lute (Strawood + Flutegrass; also winnable from D1-07) and Brilliant Theorbo (Strawood + Spiral Vine; otherwise obtainable by clearing E1-04 in 4–5 rounds — 1–3 rounds awards Nirvana instead — or winning Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
+            "UNIQUE (1 per playthrough): Obtained from D4-01 (Making Music) in Aisenfield. Forces a one-time Bazaar choice in Hurdy's Request between Shining Lute (Strawood + Flutegrass; also winnable from D1-07) and Brilliant Theorbo (Strawood + Spiral Vine; also obtainable by aiming for a round-four clear in E1-04 — very fast clears award Nirvana instead — or Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
     },
     "high arcana": {
         sourceNotes:

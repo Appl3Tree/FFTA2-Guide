@@ -44,7 +44,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         tone: "amber",
         paragraphs: [
             "Jylland is the region spanning two continents — Loar (Camoa, Graszton, Moorabella) and western Ordalia (Fluorgis, Goug). Winning 1st place 5 times unlocks the Region Master title, which enables sweeping every territory in a city during a post-intro auction to hold them as Champions for Life and open Treasure/Artifact Auctions the next year. Winning every lot in an artifact auction yields one of that city's eight Grand Prizes; saving before auction season opens lets you reload until the prize pool rolls the item you want.",
-            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding: 1-Coin 5 CP, 2-Coin 10 CP, 3-Coin 20–30 CP — check the in-game Token Emporium prompt, 5-Coin 70 CP), and Region Master's 50% local shop and pub discount."
+            "Across all five Auction Houses, eleven Auction Records permanently improve your bidding power or award rare bonuses such as a Ribbon, the Token Emporium (spend CP before bidding: 1-Coin 5 CP, 2-Coin 10 CP, 3-Coin 20–30 CP — check the in-game Token Emporium prompt, 5-Coin 70 CP), and the Region Master title (regional control provides 20% off shop purchases, +20% sell value, and a 50% pub fee adjustment)."
         ],
         bullets: [
             "Camoa Grand Prizes (Camoa, Targ Wood, Baptiste Hill): Black Hat, Ever Robe, Gleisburst, Judicer's Coat, Mjolnir, Ribbon, Veil of Wiyu, Zeus Mace.",
@@ -52,7 +52,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
             "Moorabella Grand Prizes (Moorabella, Galerria Deep, Rupie Mountains, Ruins of Delgantua): Diabolique, Estrella, Gaius Caligae, Red Robe, Sage's Robe, Seventh Heaven, Soulsaber, The Fallen Angel.",
             "Fluorgis Grand Prizes (Fluorgis, Tramdine Fens, Sant D'alsa Bluff, Nazan Mines): Galmia Frock, Galmia Shoes, Golden Skullcap, Kotetsu, Lordly Robe, Shield of the Four, Staff of the Magi, Tournesol.",
             "Goug Grand Prizes (Goug, Aisenfield, Kthili Sands, Neslowe Passage): Angel Ring, Bomb Arm, Dragon Whisker, Ensanguined Shield, Joker, Malbow, Rocket Punch, Tonberrian.",
-            "11 Auction Records: Hold Region Master & sweep all areas in a city → Champions for Life (Treasure/Artifact Auctions next year); Played (20 rounds) → Token Emporium opens; Bonuses (20 earned) → Ribbon; 1st Place (5) → Region Master title (enables Champions for Life + 50% local discount); 2nd Place (5) → Ether; 3rd Place (5) → 10,000 Gil; 1-/2-/3-/5-Coin Tokens (10 played each) → +1 starting token of that denomination; Passes (20) → 200 CP."
+            "11 Auction Records: Hold Region Master & sweep all areas in a city → Champions for Life (Treasure/Artifact Auctions next year); Played (20 lots) → Token Emporium opens; Bonuses (20 earned) → Ribbon; 1st Place (5) → Region Master title (enables Champions for Life); 2nd Place (5) → Ether; 3rd Place (5) → 10,000 Gil; 1-/2-/3-/5-Coin Tokens (10 played each) → +1 starting token of that denomination; Passes (20) → 200 CP."
         ]
     },
     {
@@ -190,7 +190,7 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
             "Each tower hides one unique, one-time Tear accessory behind a gap that requires a Gria or a unit equipped with Faerie Shoes. If you miss a Tear, you can re-enter the tower to claim it; after clearing a tower once, a Floor 2 shortcut crystal lets repeat runs warp straight to that tower's Watch."
         ],
         bullets: [
-            "Tower 1 — Graszton (Melby Point): Unlocks after The Star Seal (A1-15), The Sun Seal (A2-02), The Moon Seal (A2-03), Bonga Bugle - Silversun (E1-02), and reading the Rumor 'The Mysterious Tower'. Lv. 35–50 climb ending in a Watch with Fury, Mirror Mail Humbaba, and two Lv. 90 Nemeshis. Take Floor 2's right crystal, clear Floor 3, and send a Gria or Faerie Shoes unit across the gap to inspect the urn for the Crimson Tear (+20 Attack).",
+            "Tower 1 — Graszton (Melby Point): Unlocks after The Star Seal (A1-15), The Moon Seal (A2-03), Bonga Bugle - Silversun (E1-02), The Sun Seal (A2-02), and reading the Rumor 'The Mysterious Tower' (re-enter Graszton if not visible). Bring a Thief with Steal Accessory (Jambiya) to steal Orb of Minwu from Blackwinds on Floors 1–3! Take Floor 2's right crystal, clear Floor 3, and send a Gria or Faerie Shoes unit across the gap to inspect the urn for the Crimson Tear (+20 Attack).",
             "Tower 2 — Aisenfield (Gaol's March): Unlocks after clearing Tower 1, completing Seeking the Stone (D4-06), and reading the Rumor 'The Mysterious Tower, Part 2' (Lv. 59–60 climb; Watch holds four Lv. 99 Evil Eyes and Lv. 99 Orthros). Take the post-clear crystal on Floor 1, clear Floor 3 to reveal the gap-isolated crystal, and send your Gria/Faerie Shoes unit through it last to reach the Floor 4 urn containing the Snowy Tear (+20 Magick).",
             "Tower 3 — Zellea, the Forbidden Land (Footfalls of Despair): Unlocks postgame (Game Complete) after clearing Tower 2 and reading the Rumor 'The Mysterious Tower, Part 3' (Lv. 69–76 climb; back-to-back Lv. 99 Third Watch and Final Watch with Cerayn). Use Floor 1's post-clear crystal and Floor 3's gap-isolated crystal (last unit) to reach the Floor 5 Azure Tear (+20 Evasion, +10 Speed).",
             "Repeatable Moon Maiden & Blackwind Orb of Minwu steals: Clearing Tower 3's Final Watch awards a repeatable Moon Maiden (+5 to Attack, Defense, Magick, Resistance, Evasion, and Speed) with no limit on copies. Inside Brightmoon Tor, Blackwind Cockatrices carry Orb of Minwu, making them a repeatable farming source via Thief's Steal Accessory."
@@ -207,9 +207,9 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
         ],
         bullets: [
             "Hunter's Hunting passive grants an extra loot drop on a killing blow — huge for farming rare Bazaar ingredients.",
-            "Thief's Steal Accessory farms repeatable Orbs of Minwu (Brightmoon Tor Blackwinds) and Armlet of Whispers (postgame Lv. 99 Redhawk in ME-23), whereas Ribbons are indestructible and unstealable.",
+            "Thief's Steal Accessory farms repeatable Orbs of Minwu from Brightmoon Tor Blackwinds (starting on Tower 1 Floors 1–3), whereas Ribbons are indestructible and unstealable; in ME-23, defeating or mounting named Lv. 99 Redhawk awards Armlet of Whispers on clear.",
             "Breaking the Law forfeits the mission's Law Bonus items, disables your active Clan Privilege, and removes Judge revival.",
-            "Unique & missable loot: Strawood (1 per save from D4-01 Making Music) and Flutegrass (permanently missable — must visit Sant D'alsa Bluff for ME-08 right after D4-01 before returning to Fluorgis or crafting Hurdy's instrument)."
+            "Unique & missable loot: Strawood (1 per save from D4-01 Making Music) and Flutegrass (permanently missable — visit Sant D'alsa Bluff for ME-08 inside Making Music before turning in Strawood in Fluorgis or crafting Hurdy's Request)."
         ]
     },
     {

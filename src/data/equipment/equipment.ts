@@ -13,6 +13,7 @@ export interface EquipRule {
     allowedJobs?: JobName[];
     disallowedJobs?: JobName[];
     requiresPassives?: string[];
+    alternativePassives?: string[];
     incompatiblePassives?: string[];
     notes?: string;
     handsRequired?: 1 | 2;
@@ -43,9 +44,9 @@ export const HELMET_RULES: Record<HelmetType, EquipRule> = {
 
     "Hair Adornment": {
         genderRestriction: "femaleOnly",
-        requiresPassives: ["Ribbon-bearer"],
+        alternativePassives: ["Ribbon-bearer"],
         notes:
-            "Hair adornments are equippable by female units by default. Any unit with Ribbon-bearer can also equip them regardless of gender.",
+            "Hair adornments are equippable by female units by default, OR any unit with the Ribbon-bearer passive.",
     },
 
     Hat: {
@@ -72,9 +73,9 @@ export const ARMOR_RULES: Record<ArmorType, EquipRule> = {
             "Raptor",
             "Ravager",
         ],
-        requiresPassives: ["Tank"],
+        alternativePassives: ["Tank"],
         notes:
-            "Heavy armor is for tanky melee jobs; other jobs may equip it if they have the Tank passive ability.",
+            "Equippable by the listed native heavy-armor jobs OR any other job with the Tank passive ability.",
     },
 
     "Light Armor": {
@@ -121,11 +122,11 @@ export const SHIELD_RULE: EquipRule = {
         "Viking",
         "Raptor",
     ],
-    requiresPassives: ["Shieldbearer"],
+    alternativePassives: ["Shieldbearer"],
     handsRequired: 1,
     canDualWield: true,
     notes:
-        "Shields can be equipped by listed jobs or anyone with Shieldbearer. Unit must have at least one free hand; if both hands are free, they can equip two shields.",
+        "Equippable by the listed native shield jobs OR any other job with the Shieldbearer passive. Unit must have at least one free hand; if both hands are free, they can equip two shields.",
 };
 
 /**

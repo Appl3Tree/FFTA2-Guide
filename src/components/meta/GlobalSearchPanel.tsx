@@ -14,11 +14,6 @@ import type { GlobalRetroAchievement, Mission } from "../../types/ffta2";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
 import {
     EQUIPMENT,
-    WEAPON_RULES,
-    HELMET_RULES,
-    ARMOR_RULES,
-    SHIELD_RULE,
-    type EquipRule,
     type EquipmentMeta,
 } from "../../data/equipment/equipment";
 import {
@@ -36,7 +31,7 @@ import {
     BAZAAR_RECIPE_NOTES,
     BAZAAR_SECTION_NOTES,
 } from "../../data/bazaarRecipes";
-import { isRepeatCraftResult } from "../../data/bazaarRepeatCraft";
+import { isRepeatCraftRecipe } from "../../data/bazaarRepeatCraft";
 import { CONSUMABLES, type ConsumableItem } from "../../data/consumables";
 import { LOOT_CATALOG, type LootSourceEntry } from "../../data/lootCatalog";
 import { resolveEnemyLoadout } from "../../utils/resolveAbilities";
@@ -59,7 +54,10 @@ import {
     missionScopeId,
     scopeSlug,
 } from "../../data/checklistScopeIds";
-import { buildEquipmentStatEntries } from "../../utils/equipmentStats";
+import {
+    buildEquipmentRuleEntries,
+    buildEquipmentStatEntries,
+} from "../../utils/equipmentStats";
 import {
     getClanTalentChangeEntries,
     splitRewardEntries,
@@ -418,7 +416,7 @@ function bazaarBlob(r: BazaarRecipe): string {
     if (Array.isArray(r.loot)) {
         parts.push(...r.loot);
     }
-    if (isRepeatCraftResult(r.result)) {
+    if (isRepeatCraftRecipe(r)) {
         parts.push("repeat craft", "multi craft", "one stock");
     }
     const sectionNote = BAZAAR_SECTION_NOTES[r.section];
@@ -456,15 +454,6 @@ function clanTrialBlob(trial: (typeof CLAN_TRIALS)[number]): string {
         .toLowerCase();
 }
 
-type RuleDetails = {
-    jobs?: string;
-    requiresPassives?: string;
-    hands?: string;
-    dualWield?: string;
-    incompatible?: string;
-    gender?: string;
-};
-
 function buildSubtypeLabel(item: EquipmentMeta): string | null {
     const cat = item.category;
 
@@ -491,70 +480,6 @@ function buildSubtypeLabel(item: EquipmentMeta): string | null {
     return null;
 }
 
-function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
-    const cat = item.category;
-    let rule: EquipRule | undefined;
-
-    if (cat === "Weapon" && item.weaponType) {
-        rule = WEAPON_RULES[item.weaponType];
-    } else if (cat === "Helmet" && item.helmetType) {
-        rule = HELMET_RULES[item.helmetType];
-    } else if (cat === "Armor" && item.armorType) {
-        rule = ARMOR_RULES[item.armorType];
-    } else if (cat === "Shield") {
-        rule = SHIELD_RULE;
-    }
-
-    if (!rule) {
-        return null;
-    }
-
-    const details: RuleDetails = {};
-
-    if (rule.allowedJobs && rule.allowedJobs.length > 0) {
-        details.jobs = rule.allowedJobs.join(", ");
-    } else if (rule.disallowedJobs && rule.disallowedJobs.length > 0) {
-        details.jobs = `Everyone except ${rule.disallowedJobs.join(", ")}`;
-    }
-
-    if (
-        cat !== "Shield" &&
-        rule.requiresPassives &&
-        rule.requiresPassives.length > 0
-    ) {
-        details.requiresPassives = rule.requiresPassives.join(", ");
-    }
-
-    if (rule.handsRequired) {
-        details.hands =
-            rule.handsRequired === 1 ? "1 (one-handed)" : "2 (two-handed)";
-    }
-
-    if (typeof rule.canDualWield === "boolean") {
-        details.dualWield = rule.canDualWield ? "Yes" : "No";
-    }
-
-    if (rule.incompatiblePassives && rule.incompatiblePassives.length > 0) {
-        details.incompatible = rule.incompatiblePassives.join(", ");
-    }
-
-    if (rule.genderRestriction === "femaleOnly") {
-        details.gender = "Female only (unless a passive allows)";
-    }
-
-    if (
-        !details.jobs &&
-        !details.requiresPassives &&
-        !details.hands &&
-        !details.dualWield &&
-        !details.incompatible &&
-        !details.gender
-    ) {
-        return null;
-    }
-
-    return details;
-}
 
 const EQUIPMENT_BY_NAME: Record<string, EquipmentMeta> = (() => {
     const map: Record<string, EquipmentMeta> = {};
@@ -3063,11 +2988,10 @@ export function GlobalSearchPanel({
                                             Boolean(teaches) &&
                                             Object.keys(teaches!).length > 0;
 
-                                        const ruleDetails =
-                                            buildRuleDetails(item);
+                                        const ruleEntries =
+                                            buildEquipmentRuleEntries(item);
                                         const hasRules =
-                                            !!ruleDetails &&
-                                            Object.keys(ruleDetails).length > 0;
+                                            ruleEntries.length > 0;
 
                                         const hasRangeMovement =
                                             item.rangeMin != null ||
@@ -3285,7 +3209,7 @@ export function GlobalSearchPanel({
                                             });
                                         }
 
-                                        if (hasRules && ruleDetails) {
+                                        if (hasRules) {
                                             modules.push({
                                                 key: "rules",
                                                 content: (
@@ -3294,79 +3218,26 @@ export function GlobalSearchPanel({
                                                             EQUIP RULES
                                                         </h4>
                                                         <div className="space-y-1 text-[0.7rem] text-stone-800 sm:text-xs dark:text-zinc-200">
-                                                            {ruleDetails.jobs && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Jobs:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.jobs
+                                                            {ruleEntries.map(
+                                                                (entry) => (
+                                                                    <div
+                                                                        key={
+                                                                            entry.label
                                                                         }
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                            {ruleDetails.requiresPassives && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Requires:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.requiresPassives
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                            {ruleDetails.hands && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Hands:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.hands
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                            {ruleDetails.dualWield && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Dual
-                                                                        Wield:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.dualWield
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                            {ruleDetails.incompatible && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Incompatible
-                                                                        with:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.incompatible
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                            {ruleDetails.gender && (
-                                                                <div>
-                                                                    <span className="text-stone-600 dark:text-zinc-400">
-                                                                        Gender:
-                                                                    </span>{" "}
-                                                                    <span className="font-medium">
-                                                                        {
-                                                                            ruleDetails.gender
-                                                                        }
-                                                                    </span>
-                                                                </div>
+                                                                    >
+                                                                        <span className="text-stone-600 dark:text-zinc-400">
+                                                                            {
+                                                                                entry.label
+                                                                            }
+                                                                            :
+                                                                        </span>{" "}
+                                                                        <span className="font-medium">
+                                                                            {
+                                                                                entry.value
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+                                                                ),
                                                             )}
                                                         </div>
                                                     </>
@@ -4325,11 +4196,12 @@ export function GlobalSearchPanel({
                                                                         buildSubtypeLabel(
                                                                             equip,
                                                                         );
-                                                                    const ruleDetails =
-                                                                        equip &&
-                                                                        buildRuleDetails(
-                                                                            equip,
-                                                                        );
+                                                                    const ruleEntries =
+                                                                        equip
+                                                                            ? buildEquipmentRuleEntries(
+                                                                                  equip,
+                                                                              )
+                                                                            : [];
                                                                     const statEntries =
                                                                         equip &&
                                                                         buildEquipmentStatEntries(
@@ -4380,13 +4252,8 @@ export function GlobalSearchPanel({
                                                                                 equip.additionalEffect,
                                                                             ));
                                                                     const hasRules =
-                                                                        !!ruleDetails &&
-                                                                        (ruleDetails.jobs ||
-                                                                            ruleDetails.requiresPassives ||
-                                                                            ruleDetails.hands ||
-                                                                            ruleDetails.dualWield ||
-                                                                            ruleDetails.incompatible ||
-                                                                            ruleDetails.gender);
+                                                                        ruleEntries.length >
+                                                                        0;
                                                                     const hasTeaches =
                                                                         !!equip?.teaches &&
                                                                         Object.keys(
@@ -4394,72 +4261,6 @@ export function GlobalSearchPanel({
                                                                         )
                                                                             .length >
                                                                             0;
-
-                                                                    const ruleEntries: {
-                                                                        label: string;
-                                                                        value: string;
-                                                                    }[] = [];
-
-                                                                    if (
-                                                                        ruleDetails?.jobs
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Jobs",
-                                                                                value: ruleDetails.jobs,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                    if (
-                                                                        ruleDetails?.hands
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Hands",
-                                                                                value: ruleDetails.hands,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                    if (
-                                                                        ruleDetails?.dualWield
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Dual-wield",
-                                                                                value: ruleDetails.dualWield,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                    if (
-                                                                        ruleDetails?.requiresPassives
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Requires passive",
-                                                                                value: ruleDetails.requiresPassives,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                    if (
-                                                                        ruleDetails?.incompatible
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Incompatible",
-                                                                                value: ruleDetails.incompatible,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                    if (
-                                                                        ruleDetails?.gender
-                                                                    ) {
-                                                                        ruleEntries.push(
-                                                                            {
-                                                                                label: "Gender",
-                                                                                value: ruleDetails.gender,
-                                                                            },
-                                                                        );
-                                                                    }
 
                                                                     const modules: {
                                                                         key: string;
@@ -4858,10 +4659,17 @@ export function GlobalSearchPanel({
                                                                                             }
                                                                                         </span>
                                                                                     )}
-                                                                                    {isRepeatCraftResult(
-                                                                                        recipe.result,
+                                                                                    {isRepeatCraftRecipe(
+                                                                                        recipe,
                                                                                     ) ? (
-                                                                                        <RepeatCraftBadge />
+                                                                                        <RepeatCraftBadge
+                                                                                            recipeId={
+                                                                                                recipe.id
+                                                                                            }
+                                                                                            result={
+                                                                                                recipe.result
+                                                                                            }
+                                                                                        />
                                                                                     ) : null}
                                                                                 </div>
                                                                                 {recipeNote ? (

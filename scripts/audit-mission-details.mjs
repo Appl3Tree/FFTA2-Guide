@@ -321,7 +321,7 @@ expectPatterns("C1-06", "strategy", byId.get("C1-06")?.strategy, [
 ]);
 expectPatterns("E2-08", "strategy", byId.get("E2-08")?.strategy, [
     /six.*marker/i,
-    /mage cannon/i,
+    /mag(?:e|ick) cannon/i,
     /replaced/i,
 ]);
 
@@ -370,8 +370,8 @@ expectPatterns("E5-01", "strategy", byId.get("E5-01")?.strategy, [
 expectPatterns("E5-06", "strategy", byId.get("E5-06")?.strategy, [
     /Luso/i,
     /Talk/i,
-    /three times/i,
-    /defeating her does not/i,
+    /three (?:times|turns)/i,
+    /(?:KO|defeat(?:ing)?)\s+Adelle/i,
 ]);
 expectPatterns("EX-02", "strategy", byId.get("EX-02")?.strategy, [
     /Wisp/i,

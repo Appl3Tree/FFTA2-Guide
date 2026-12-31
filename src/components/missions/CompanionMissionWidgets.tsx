@@ -109,7 +109,7 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
                         />
-                        <span>Must-Steal · Loot · Challenge</span>
+                        <span>Key Loot · Reward · Challenge</span>
                     </dt>
                     <dd className="mt-0.5 font-semibold leading-snug text-stone-950 dark:text-amber-50">
                         {card.mustStealOrLoot}

@@ -34,16 +34,16 @@ const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
 const FINALE_SPOILER_PREP: Readonly<Record<string, readonly string[]>> = {
     "EX-01": [
-        "Missable challenge cutoff: open the single battlefield treasure chest and uphold Forbidden: Buffs before defeating the primary target.",
-        "Equip high-mobility footwear such as Ninja Tabi so your frontline can chase a fast-moving target.",
-        "Build around direct damage and direct HP healing; do not rely on stat or status buffs because the Law forbids them.",
-        "Keep a ranged attacker and dedicated healer ready, and focus down the primary target instead of grinding reinforcements.",
+        "First-attempt challenge warning: open the battlefield treasure chest and uphold Forbidden: Buffs before defeating the primary target. Keep a pre-finale save (the finale marker remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
+        "Prepare for BOTH finale battles before entering the Zellea marker — there is no shop or area-map break between them (you can leave via the west gate crystal before entering).",
+        "Equip status-immunity gear (Ribbon / Orb of Minwu) and build around direct damage and direct HP healing — do not cast Haste, Protect, Shell, or Reraise under Forbidden: Buffs.",
+        "Ninja Tabi extends Move, while Jump 5, flight (Gria), or teleport (Faerie Shoes) opens the high-ground shortcut; field crystal spawns are finite, not infinite.",
     ],
     "EX-02": [
-        "Missable challenge cutoff: destroy both auxiliary boss targets before defeating the central core.",
-        "Unequip every Reaction ability before entering so automatic counters never violate the Law.",
-        "Bring mobile units that can split across multiple zones to track a teleporting phase-one target.",
-        "Pack steady healing for continuous chip damage and bursts capable of clearing summoned battlefield hazards before the next boss turn.",
+        "First-attempt challenge warning: destroy BOTH auxiliary components before defeating the central core (keep a pre-finale save; RetroAchievements replay eligibility is unverified).",
+        "Unequip every Reaction ability before entering so automatic counters never violate Forbidden: Reaction Abilities.",
+        "All three components act concurrently — bring mobile units to cover left, center, and right positions for the teleporting shield target, and optionally destroy the side component first or in parallel to open right-side access.",
+        "Pack steady direct healing and send adjacent units to reclaim energy from lit battlefield stones before the core's follow-up attack; save GAME COMPLETE to your up-to-date clear slot after the credits.",
     ],
 };
 
@@ -129,12 +129,12 @@ function getLawGuidance(law?: string): string | null {
         return "Law reminder: item use is forbidden. Bring ability-based recovery and utility instead.";
     }
 
-    if (normalized.includes("buffs and debuffs")) {
-        return "Law reminder: avoid both stat/status buffs and debuffs. Passive gear protection is safer than applying status effects.";
+    if (normalized.includes("receiving buffs and debuffs")) {
+        return "Law reminder: do not let your units receive buffs or debuffs (including enemy-cast statuses). Status immunity and prevention matter more than cleanup.";
     }
 
-    if (normalized.includes("receiving buffs and debuffs")) {
-        return "Law reminder: do not let your units receive buffs or debuffs. Status immunity and prevention matter more than cleanup.";
+    if (normalized.includes("buffs and debuffs")) {
+        return "Law reminder: avoid both stat/status buffs and debuffs. Passive gear protection is safer than applying status effects.";
     }
 
     if (normalized.includes("buffs")) {
@@ -154,7 +154,7 @@ function getLawGuidance(law?: string): string | null {
     }
 
     if (normalized.includes("copycat")) {
-        return "Law reminder: vary actions from turn to turn; repeating the previous unit's action breaks the law.";
+        return "Law reminder: vary actual commands from turn to turn (moving, waiting, and Opportunity Commands do not reset Copycat).";
     }
 
     if (normalized.includes("knockback")) {
@@ -190,15 +190,15 @@ function getLawGuidance(law?: string): string | null {
     }
 
     if (normalized.includes("grouping")) {
-        return "Law reminder: avoid ending turns clustered with too many adjacent units.";
+        return "Law reminder: do not end a unit's turn adjacent to ANY unit (ally or enemy).";
     }
 
     if (normalized.includes("solitude")) {
-        return "Law reminder: end turns next to an ally whenever possible.";
+        return "Law reminder: end every turn adjacent to an ally.";
     }
 
     if (normalized.includes("swimming")) {
-        return "Law reminder: avoid entering water tiles.";
+        return "Law reminder: do not end a turn in water tiles (traversing water without stopping in it is distinct).";
     }
 
     if (normalized.includes("height")) {

@@ -1014,6 +1014,149 @@ const missionLootIndexModule = await loadTypeScriptModule(
 const lootCatalogModule = await loadTypeScriptModule(
     "src/data/lootCatalog.ts",
 );
+const dossierLookupModule = await loadTypeScriptModule(
+    "src/utils/missionDossierLookup.ts",
+);
+const resolveAbilitiesModule = await loadTypeScriptModule(
+    "src/utils/resolveAbilities.ts",
+);
+
+const finalMissionsById = new Map(
+    allMissionsModule.ALL_MISSIONS.map((m) => [m.id, m]),
+);
+
+for (const mission of allMissionsModule.ALL_MISSIONS) {
+    for (const enemy of mission.enemies ?? []) {
+        const loadout = enemy.abilities;
+        if (!loadout) continue;
+        for (const slot of ["A1", "A2"]) {
+            const ref = loadout[slot];
+            if (!ref) continue;
+            if (!abilities.sets.has(ref.setId)) {
+                add(findings, {
+                    type: "mission-enemy-ability-set-missing",
+                    missionId: mission.id,
+                    enemyName: enemy.name,
+                    enemyJob: enemy.job,
+                    slot,
+                    setId: ref.setId,
+                });
+            }
+            for (const abilityId of ref.abilityIds ?? []) {
+                if (!abilities.abilities.has(abilityId)) {
+                    add(findings, {
+                        type: "mission-enemy-ability-missing",
+                        missionId: mission.id,
+                        enemyName: enemy.name,
+                        enemyJob: enemy.job,
+                        slot,
+                        abilityId,
+                    });
+                }
+            }
+        }
+        for (const slot of ["R", "P"]) {
+            const abilityId = loadout[slot];
+            if (abilityId && !abilities.abilities.has(abilityId)) {
+                add(findings, {
+                    type: "mission-enemy-ability-missing",
+                    missionId: mission.id,
+                    enemyName: enemy.name,
+                    enemyJob: enemy.job,
+                    slot,
+                    abilityId,
+                });
+            }
+        }
+    }
+}
+
+function assertEnemyBlueMagick(missionId, predicate, expectedIds, checkFlags) {
+    const mission = finalMissionsById.get(missionId);
+    const enemy = mission?.enemies?.find(predicate);
+    if (!enemy) {
+        add(findings, { type: "blue-magick-join-enemy-missing", missionId });
+        return null;
+    }
+    const resolved = dossierLookupModule.lookupBlueMagickForEnemy(enemy);
+    const actualIds = resolved.map((spell) => spell.abilityId);
+    const sameIds =
+        actualIds.length === expectedIds.length &&
+        expectedIds.every((id) => actualIds.includes(id));
+    if (!sameIds) {
+        add(findings, {
+            type: "blue-magick-join-mismatch",
+            missionId,
+            enemyName: enemy.name,
+            enemyJob: enemy.job,
+            expectedIds,
+            actualIds,
+        });
+    }
+    if (checkFlags) {
+        for (const [id, expected] of Object.entries(checkFlags)) {
+            const spell = resolved.find((s) => s.abilityId === id);
+            if (!spell) continue;
+            if (
+                spell.requiresControl !== expected.requiresControl ||
+                spell.requiresReraise !== expected.requiresReraise
+            ) {
+                add(findings, {
+                    type: "blue-magick-flag-mismatch",
+                    missionId,
+                    abilityId: id,
+                    expected,
+                    actual: {
+                        requiresControl: spell.requiresControl,
+                        requiresReraise: spell.requiresReraise,
+                    },
+                });
+            }
+        }
+    }
+    return enemy;
+}
+
+assertEnemyBlueMagick("ME-10", (e) => e.job === "Ice Drake", []);
+assertEnemyBlueMagick("ME-11", (e) => e.job === "Great Tortoise", ["cornered"], {
+    cornered: { requiresControl: false, requiresReraise: true },
+});
+assertEnemyBlueMagick("ME-11", (e) => e.job === "Adamantitan", ["matra-magic"]);
+assertEnemyBlueMagick("ME-12", (e) => e.job === "Bomb", ["self-destruct"], {
+    "self-destruct": { requiresControl: false, requiresReraise: true },
+});
+assertEnemyBlueMagick("ME-14", (e) => e.name === "Sprite (White Wind)", ["white-wind"], {
+    "white-wind": { requiresControl: true, requiresReraise: false },
+});
+assertEnemyBlueMagick("ME-14", (e) => e.name === "Sprite (Angel Whisper)", ["angel-whisper"], {
+    "angel-whisper": { requiresControl: true, requiresReraise: false },
+});
+assertEnemyBlueMagick("ME-14", (e) => e.job === "Dreamhare", ["war-dance"]);
+const me14Baknamy = assertEnemyBlueMagick("ME-14", (e) => e.job === "Baknamy", ["magick-hammer"]);
+if (me14Baknamy) {
+    const resolvedBaknamy = resolveAbilitiesModule.resolveEnemyLoadout(me14Baknamy.abilities);
+    if (resolvedBaknamy?.A1?.setName !== "Taktak") {
+        add(findings, {
+            type: "mission-enemy-set-display-mismatch",
+            missionId: "ME-14",
+            enemyJob: "Baknamy",
+            expectedSetName: "Taktak",
+            actualSetName: resolvedBaknamy?.A1?.setName ?? null,
+        });
+    }
+}
+assertEnemyBlueMagick("ME-15", (e) => e.name === "Headless (Quake)", ["quake"]);
+assertEnemyBlueMagick("ME-15", (e) => e.name === "Headless (no Quake)", []);
+assertEnemyBlueMagick("ME-16", (e) => e.job === "Red Marshmallow", ["unction"]);
+assertEnemyBlueMagick("ME-17", (e) => e.job === "Ahriman", ["roulette"], {
+    roulette: { requiresControl: false, requiresReraise: true },
+});
+assertEnemyBlueMagick("ME-18", (e) => e.name === "Green Malboro", ["bad-breath", "eerie-sound-wave"]);
+assertEnemyBlueMagick("ME-21", (e) => e.job === "Werewolf", ["roar"]);
+assertEnemyBlueMagick("ME-21", (e) => e.job === "Worgen", ["screech"]);
+assertEnemyBlueMagick("ME-21", (e) => e.job === "Hellhound", ["screech"]);
+assertEnemyBlueMagick("C2-12", (e) => e.job === "Golem", ["quake"]);
+assertEnemyBlueMagick("E1-04", (e) => e.job === "Nidhogg", ["dragon-force"]);
 
 const expectedLootIndex = [];
 for (const m of allMissionsModule.ALL_MISSIONS) {

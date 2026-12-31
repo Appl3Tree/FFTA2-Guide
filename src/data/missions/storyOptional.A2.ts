@@ -37,12 +37,12 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Camoa Braves", job: "Warrior", quantity: 1, notes: "Final bout leader." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
-            "This is a three-bout tournament with no rest or party swap between fights.",
+            "Play manually (do NOT dispatch) to claim Gigas Pendant (Belias) on this run — dispatching forfeits that run's Scion accessory, though the Cup repeats yearly in Silversun if you still need to win it manually.",
+            "This is a three-bout tournament with no rest or party swap between fights. Plan MP-free damage and sustain before each bout's last KO.",
             "Entry: Black Mage, White Monk, Animist/Archer, then Thief. Elimination: Black Mages first, then Time/Green Mage. Final: White Monk and disabling Thieves first.",
         ],
         rewards: { gil: 2400, cp: 38, loot: "Gigas Pendant ×1" },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim Gigas Pendant on this run; Cups repeat annually in Silversun if dispatched earlier.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -65,14 +65,16 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
         enemies: [
             { name: "Randomized Name", job: "Baknamy", quantity: 1, notes: "Phase 1 enemy near the stone." },
             { name: "Randomized Name", job: "Lilith", quantity: 1, notes: "Phase 1 priority; status threat." },
-            { name: "Randomized Name", job: "Wraith", quantity: 1, notes: "Phase 1 undead; finish tombstone with Exorcise/Raise-style effects." },
-            { name: "Randomized Name", job: "Ghost", quantity: 1, notes: "Phase 1 undead; finish the tombstone with Phoenix Down, Raise-style effects, or Exorcise." },
-            { name: "Randomized Name", job: "Thunder Drake", quantity: 2, notes: "Phase 2; thunder breath and self-healing make them dangerous." },
+            { name: "Randomized Name", job: "Wraith", quantity: 1, notes: "Phase 1 undead; optional kill — use ability-based Exorcise/Raise/Burial rather than items (Items are forbidden)." },
+            { name: "Randomized Name", job: "Ghost", quantity: 1, notes: "Phase 1 undead; optional kill — do NOT use Phoenix Down under Forbidden: Items (use Exorcise, Raise, or Burial if defeating it)." },
+            { name: "Randomized Name", job: "Thunder Drake", quantity: 2, notes: "Phase 2; absorbs Lightning and punishes clustered targets with Thunder Breath." },
             { name: "Randomized Name", job: "Headless", quantity: 2, notes: "Phase 2; dangerous if they reach the front line." },
             { name: "Randomized Name", job: "Zaghnal", quantity: 1, notes: "Phase 2 heavy hitter." },
             { name: "Randomized Name", job: "Baknamy", quantity: 1, notes: "Phase 2 support enemy." },
         ],
-        strategy: [           "Phase 2: let enemies approach and defeat them from range. Elementalist Fire Whip can help disable the tougher enemies.",
+        strategy: [
+            "Phase 1 (Forbidden: Items): Do NOT use Phoenix Downs or healing items. Either bypass the optional undead and rush a mobile unit to Examine the Stone with No Name, or banish tombstones with ability-based Exorcise, Burial, or Raise.",
+            "Phase 2 (Forbidden: Targeting Adjacent Units): Keep distance and defeat the Thunder Drakes, Headless, Zaghnal, and Baknamy from range (Elementalist Fire Whip helps disable threats); avoid Lightning attacks on the Thunder Drakes.",
         ],
         rewards: { gil: 3590, cp: 56, loot: "Dragon Bone ×2, Onion ×2" },
         notes: "",
@@ -165,13 +167,13 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Veluga Pirates", job: "Thief", quantity: 1, notes: "Final bout; thief skills and Cuisine." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
-            "This is a three-bout tournament with no healing break between rounds.",
+            "Play manually (do NOT dispatch) to claim Corsage of Corruption (Mateus) on this run — dispatching forfeits that run's Scion accessory, though the Cup repeats yearly in Ashleaf.",
+            "This is a three-bout tournament with no healing break between rounds (Opportunity Commands banned).",
             "Entry: defeat the White Mage first, then the Black Mage, before cleaning up the Soldier and Blue Mage.",
             "Elimination: Gria Hunter, Hume Hunter, then Archers. Final: Juggler first, then Lord Grayrl.",
         ],
         rewards: { gil: 4030, cp: 58, loot: "Ice Sigil ×2, Corsage of Corruption ×1" },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim Corsage of Corruption on this run; repeats annually in Ashleaf.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -273,13 +275,13 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Arbiters of Death", job: "Mixed elite group", quantity: 6, notes: "Final bout: Sniper, Illusionist, Berserker, Sage, Dragoon, Hunter." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
-            "No items across the three-bout tournament; bring non-item healing.",
+            "Play manually (do NOT dispatch) to claim Raging Brooch (Adrammelech) on this run — dispatching forfeits that run's Scion accessory, though the Cup repeats yearly in Mistleaf.",
+            "No items across the three-bout tournament; bring non-item HP and status recovery.",
             "Entry: prioritize Gladiator, Warrior, and Templar. Elimination: White Mage first, then focus down one Nu Mou at a time.",
             "Final: Illusionist and Sage are the biggest magick threats; Sniper/Hunter are also dangerous from range.",
         ],
         rewards: { gil: 7760, cp: 82, loot: "Raging Brooch ×1" },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim Raging Brooch on this run; repeats annually in Mistleaf.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {
@@ -393,11 +395,11 @@ export const OPTIONAL_MISSIONS_A2: Mission[] = [
             { name: "Bedeviled", job: "Master Monk", quantity: 1, notes: "Final bout; Dark Fist, Withering Strike, Cross-Counter, Magick Counter, Destroyer." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
-            "Final bout is hardest. Keep HP high and avoid relying on reaction abilities against the Master Monk.",
+            "Play manually (do NOT dispatch) to claim Pin of Order (Hashmal; required for E5-12 Montblanc) on this run — dispatching forfeits that run's Scion accessory, though the Cup repeats yearly in Emberleaf.",
+            "Remove reaction abilities before entering (banned in the final bout), wear status protection (Ribbon / Orb of Minwu), bring non-trifecta damage for the middle bout, and recover HP before facing the Master Monk.",
         ],
         rewards: { gil: 2730, cp: 48, loot: "Pin of Order ×1" },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim Pin of Order on this run; repeats annually in Emberleaf.",
         tags: ["optional", "multi-battle", "elite", "treasure"]
     },
     {

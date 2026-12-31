@@ -480,15 +480,17 @@ export const OPTIONAL_MISSIONS_E4: Mission[] = [
         objective: "Find the Dow Bridge key!",
         law: "Forbidden: Items – Items are forbidden.",
         enemies: [
-            { name: "Randomized Name", job: "Mimic", quantity: 3, notes: "Respawns when defeated, so fighting them is usually wasted effort." },
-            { name: "Randomized Name", job: "Magick Pot", quantity: 1, notes: "Occupies the corner while you search the six key spots." },
+            { name: "Randomized Name", job: "Mimic", quantity: 3, notes: "Respawns when defeated, so bypass them unless blocking a sparkle." },
+            { name: "Randomized Name", job: "Magick Pot", quantity: 1, notes: "Absorbs all elements and counters attackers with Punish; do NOT try to feed it an Elixir here because Items are forbidden." },
         ],
         battlefield: [
             "The key is hidden in one of six sparkling spots.",
             "Opening Dow Bridge unlocks direct Goug to Kthili Sands travel.",
         ],
         strategy: [
-            "Search sparkling spots until you find the Dow Bridge key.",       ],
+            "Bypass the Magick Pot and respawning Mimics — split mobile units to Examine the six sparkling spots until you find the Dow Bridge key.",
+            "Items are forbidden here, so do NOT throw an Elixir at the Magick Pot under this mission's law, and avoid attacking it (it absorbs all elements and retaliates with Punish).",
+        ],
         rewards: {
             gil: 7180,
             cp: 96,

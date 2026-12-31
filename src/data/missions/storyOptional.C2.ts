@@ -105,7 +105,7 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         law: "Forbidden: Targeting all Units – Actions targeting all units are forbidden.",
     enemies: [
         { name: "Randomized Name", job: "Black Mage", quantity: 1, notes: "Moogle. Uses Blizzard, Blizzara, Geomancy — priority target." },
-        { name: "Randomized Name", job: "Illusionist", quantity: 1, notes: "Uses Freezeblink (hits all allies) — priority target. Law prevents player AoE too." },
+        { name: "Randomized Name", job: "Illusionist", quantity: 1, notes: "Uses full-field Freezeblink. The law bans full-field effects, not ordinary attacks with a limited area." },
         { name: "Randomized Name", job: "Archer", quantity: 1, notes: "Viera. Uses Charm and Blind — priority target." },
         { name: "Randomized Name", job: "Geomancer", quantity: 1, notes: "Multiple Geomancy skills." },
         { name: "Randomized Name", job: "Time Mage", quantity: 1, notes: "Uses Slow and Time. At the back — harder to reach." },
@@ -235,7 +235,7 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         canDispatch: true,
         canCancel: true,
         members: 1,
-        prerequisite: "Pearls in the Deep; visit Graszton",
+        prerequisite: "Pearls in the Deep; The Forests of Loar (C2-06); visit Graszton",
         requiredTalents: {
             negotiation: 0,
             aptitude: 0,
@@ -244,7 +244,7 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         },
     enemies: [],
         strategy: [
-            "Dispatch or travel mission — visit Baptiste Hill, The Bisga Greenlands, and The Aldanna Range within 5 days.",
+            "After clearing The Forests of Loar, dispatch the bill or go to the marked stamp stops in order: Baptiste Hill → Bisga Greenlands → Aldanna Range. Collect all three stamps within five days.",
         ],
         rewards: {
             gil: 1750,
@@ -262,7 +262,7 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         rank: 17,
         region: "Camoa, Graszton, Moorabella",
         fee: 300,
-        days: 20,
+        days: 7,
         questType: "Meet Objectives",
         canDispatch: true,
         canCancel: true,
@@ -276,7 +276,7 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         },
     enemies: [],
         strategy: [
-            "Dispatch or travel mission — visit Camoa, Graszton, and Moorabella within 7 days.",
+            "Dispatch or collect all three stamps within seven days. Travel from Graszton to Moorabella (or the reverse), with Camoa as the middle stop.",
         ],
         rewards: {
             gil: 1750,
@@ -421,10 +421,12 @@ export const OPTIONAL_MISSIONS_C2: Mission[] = [
         objective: "Speed Battle vs. Chita's Weaponers",
         law: "Forbidden: Bludgeoning Weapons – Attacks with rods, staves, poles, knuckles, hammers, and maces are forbidden.",
     enemies: [
-        { name: "Randomized Name", job: "Golem", quantity: 1, notes: "Speed battle: you and Chita's Weaponers race to kill it. Weak to Wind — use Shining Air or Sidewinder. Heal it if the enemy team gets too close to stealing the kill." },
+        { name: "Randomized Name", job: "Golem", quantity: 1, abilities: { A1: { setId: "brute-force", abilityIds: ["quake"] }, R: "blink-counter" }, notes: "Quake source. Has Auto-Reflect and Blink Counter; prefer ranged physical skills over ordinary reflectable spells." },
     ],
         strategy: [
-            "Win by landing the killing blow on the Golem before Chita's Weaponers do.",       ],
+            "Play manually and bring a Hume with Learn if you need Quake. Keep Chita's team away from the Golem and let Quake hit the learner before either side lands the killing blow.",
+            "Use ranged physical skills to avoid Blink Counter and Auto-Reflect. Time the finishing blow; having dealt more total damage does not count if the Weaponers finish the Golem first.",
+        ],
         rewards: {
             gil: 5900,
             cp: 78,

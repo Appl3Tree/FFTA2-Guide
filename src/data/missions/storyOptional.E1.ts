@@ -28,8 +28,9 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
         law: "Forbidden: Attack – Attacking is Forbidden",
         enemies: [],
         strategy: [
-            "Use the Treasure Detector while moving around the field. When you stand on a treasure site, the detector option appears.",
-            "You may skip small finds and dig up larger treasures instead. The quest ends after you dig up three treasures.",
+            "Deploy Luso with good movement. If you want the hidden Editor tile, plan a knockback ability before entering; the law forbids ordinary Attack.",
+            "Move around the field and use the Treasure Detector command when it appears. For the optional hidden treasure, move the Head Editor off his starting square with knockback, then check that tile with Luso before the third dig ends the mission.",
+            "Skip small finds if you want to check more tiles first. The third successful dig completes the quest.",
         ],
         rewards: {
             gil: 1750,
@@ -142,17 +143,18 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
             { name: "Randomized Name", job: "Werewolf", quantity: 1, notes: "Has Roar, Slug, Assault, and Blink Counter." },
             { name: "Randomized Name", job: "Deathscythe", quantity: 1, notes: "Has Doom, Shackle, Darkra, and Blood Price." },
             { name: "Randomized Name", job: "Malboro", quantity: 1, notes: "Has Bad Breath, Eerie Sound Wave, and Goo." },
-            { name: "Randomized Name", job: "Nidhogg", quantity: 1, notes: "Has Fireball, Fire Breath, Dragon Force, and Bonecrusher." },
+            { name: "Randomized Name", job: "Nidhogg", quantity: 1, abilities: { A1: { setId: "breath", abilityIds: ["fireball", "fire-breath"] }, A2: { setId: "wyrmcraft", abilityIds: ["dragon-force"] }, R: "bonecrusher" }, notes: "Verified Dragon Force source in this battle. Use Drake control before finishing it if learning the spell." },
         ],
         strategy: [
-            "Send melee attackers after the Nidhogg and Werewolf, and use ranged attacks against the status-heavy enemies.",
-            "Clear in 4–5 rounds to receive Brilliant Theorbo (1–3 rounds awards Nirvana instead); Brilliant Theorbo can also be won via Special Rank A in ME-44: The Luck-Stick Trader in Fluorgis.",
+            "Decide before deployment whether you want the weapon bonus or Blue Magick. For Dragon Force, bring Learn and a Beastmaster with Drake Beast Lore (Hurdy-gurdy), and keep the Nidhogg alive until it casts on the learner.",
+            "For the speed reward, check levels under Harming the Weak and remove the Malboro and Deathscythe early. A very fast clear can award Nirvana; aim to land the last KO in round four for Brilliant Theorbo. Skip the spell-learning detour on a timed attempt.",
+            "Brilliant Theorbo can also be drawn as Special Rank A in ME-44, The Luck-Stick Trader in Fluorgis.",
         ],
         rewards: {
             gil: 6970,
             cp: 68,
             loot: "Onion ×1",
-            other: "Variable fast-clear bonus weapon: Nirvana (1–3 rounds) or Brilliant Theorbo (4–5 rounds)."
+            other: "Speed bonus: Nirvana on a very fast clear or Brilliant Theorbo (aim for round four)."
         },
         notes: "",
         tags: ["optional"]
@@ -456,7 +458,9 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
         law: "Forbidden: Attack – Attacking is forbidden.",
         enemies: [],
         strategy: [
-            "Talk to the townsfolk and knock on doors in Moorabella to tally New Year's resolutions.",        ],
+            "Talk to the townsfolk and knock on doors in Moorabella to tally New Year's resolutions. Split the search so you reach as many people as possible.",
+            "Return to the Head Editor and report the category with the most answers. Use the tally from this run rather than picking a fixed answer.",
+        ],
         rewards: {
             gil: 8750,
             cp: 38,

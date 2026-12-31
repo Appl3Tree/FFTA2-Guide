@@ -145,7 +145,11 @@ export const OPTIONAL_MISSIONS_E2: Mission[] = [
             { name: "Randomized Name", job: "Plague", quantity: 1, notes: "Has Roulette and Binding Circle." },
             { name: "Randomized Name", job: "Malboro King", quantity: 1, notes: "Heavy debuffer." },
         ],
-        strategy: [     ],
+        strategy: [
+            "Requires a GAME COMPLETE reload after the finale. Survey all six sparkling markers with fast, split runners — defeated monsters are endlessly replaced, so skip full clears unless farming.",
+            "Optional Magick Cannon: purple Charge tiles appear separately from the six survey sparkles; charging them fires the Magick Cannon to soften blocking monsters (do not confuse them with survey points).",
+            "Use adjacent/point-blank actions when attacking because targeting distant units (2+ tiles away) breaks the law.",
+        ],
         rewards: {
             gil: 15250,
             cp: 99,

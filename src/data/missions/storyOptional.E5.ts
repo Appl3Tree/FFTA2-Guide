@@ -65,8 +65,8 @@ export const OPTIONAL_MISSIONS_E5: Mission[] = [
         },
         enemies: [],
         strategy: [
-            "Prerequisite checklist: (1) Clear the 4 regional Cups manually — A2-01 Camoa Cup → A2-05 Graszton Cup → A2-09 Moorabella Cup → A2-13 Fluorgis Cup (for Gigas Pendant & Pin of Order; do NOT dispatch); (2) Complete Mack's Tome chain — A1-03 → A1-04 → B1-01 → B1-02 The Last Step (for Earrings of the Dead); (3) Reach Postgame (Game Complete save); (4) Reach Teamwork 54 and Adaptability 54.",
-            "Non-combat recruitment event on Baptiste Hill — visit with 1 member once all prerequisites are met to recruit Montblanc.",
+            "Prerequisite checklist: (1) Carry the 3 required Scion accessories — Gigas Pendant (manual A2-01 Camoa Cup), Pin of Order (manual A2-13 Fluorgis Cup, unlocked via A2-05 Graszton & A2-09 Moorabella Cups), and Earrings of the Dead (Mack's Tome chain: A1-03 → A1-04 → B1-01 → B1-02 The Last Step); (2) Reload a GAME COMPLETE postgame save; (3) Reach Teamwork 54 and Adaptability 54.",
+            "Non-combat recruitment event on Baptiste Hill — visit with 1 member once prerequisites are met to recruit Montblanc (also unlocks E5-08: A Bride for Montblanc).",
         ],
         rewards: {
             gil: 7880,
@@ -111,9 +111,10 @@ export const OPTIONAL_MISSIONS_E5: Mission[] = [
         rewards: {
             gil: 8790,
             cp: 99,
-            loot: "Snowcat Crystal ×1"
+            loot: "Snowcat Crystal ×1",
+            other: "Prerequisite for ME-06 (Al-Cid joins postgame after reloading GAME COMPLETE & reading An Elegant Letter)"
         },
-        notes: "",
+        notes: "Defeating Al-Cid here does not recruit him yet — finish the finale, reload GAME COMPLETE, read An Elegant Letter, and visit Targ Wood (ME-06).",
         tags: ["optional", "story-cameo", "law-sensitive"]
     }
 ];

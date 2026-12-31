@@ -5,14 +5,9 @@ import {
     BAZAAR_RECIPE_NOTES,
     BAZAAR_SECTION_NOTES,
 } from "../../data/bazaarRecipes";
-import { isRepeatCraftResult } from "../../data/bazaarRepeatCraft";
+import { isRepeatCraftRecipe } from "../../data/bazaarRepeatCraft";
 import {
     EQUIPMENT,
-    WEAPON_RULES,
-    HELMET_RULES,
-    ARMOR_RULES,
-    SHIELD_RULE,
-    type EquipRule,
     type EquipmentMeta,
 } from "../../data/equipment/equipment";
 import {
@@ -27,7 +22,10 @@ import { RepeatCraftBadge } from "../ui/RepeatCraftBadge";
 import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
 import { getBazaarRecoveryMeta } from "../../data/companionData";
 import { getAbilityTeachingLabel } from "../../utils/abilityPresentation";
-import { buildEquipmentStatEntries } from "../../utils/equipmentStats";
+import {
+    buildEquipmentRuleEntries,
+    buildEquipmentStatEntries,
+} from "../../utils/equipmentStats";
 import { lookupLootSource } from "../../utils/missionDossierLookup";
 
 const DEFAULT_OPEN_BAZAAR_SECTIONS: Record<string, boolean> = {};
@@ -141,15 +139,6 @@ const RecipeIngredientSources = React.memo(function RecipeIngredientSources({
 });
 
 
-type RuleDetails = {
-    jobs?: string;
-    requiresPassives?: string;
-    hands?: string;
-    dualWield?: string;
-    incompatible?: string;
-    gender?: string;
-};
-
 function buildSubtypeLabel(item: EquipmentMeta): string | null {
     const cat = item.category;
 
@@ -176,66 +165,6 @@ function buildSubtypeLabel(item: EquipmentMeta): string | null {
     return null;
 }
 
-function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
-    const cat = item.category;
-    let rule: EquipRule | undefined;
-
-    if (cat === "Weapon" && item.weaponType) {
-        rule = WEAPON_RULES[item.weaponType];
-    } else if (cat === "Helmet" && item.helmetType) {
-        rule = HELMET_RULES[item.helmetType];
-    } else if (cat === "Armor" && item.armorType) {
-        rule = ARMOR_RULES[item.armorType];
-    } else if (cat === "Shield") {
-        rule = SHIELD_RULE;
-    }
-
-    if (!rule) {
-        return null;
-    }
-
-    const details: RuleDetails = {};
-
-    if (rule.allowedJobs && rule.allowedJobs.length > 0) {
-        details.jobs = rule.allowedJobs.join(", ");
-    } else if (rule.disallowedJobs && rule.disallowedJobs.length > 0) {
-        details.jobs = `Everyone except ${rule.disallowedJobs.join(", ")}`;
-    }
-
-    if (rule.requiresPassives && rule.requiresPassives.length > 0) {
-        details.requiresPassives = rule.requiresPassives.join(", ");
-    }
-
-    if (rule.handsRequired) {
-        details.hands =
-            rule.handsRequired === 1 ? "1 (one-handed)" : "2 (two-handed)";
-    }
-
-    if (typeof rule.canDualWield === "boolean") {
-        details.dualWield = rule.canDualWield ? "Yes" : "No";
-    }
-
-    if (rule.incompatiblePassives && rule.incompatiblePassives.length > 0) {
-        details.incompatible = rule.incompatiblePassives.join(", ");
-    }
-
-    if (rule.genderRestriction === "femaleOnly") {
-        details.gender = "Female only (unless a passive allows)";
-    }
-
-    if (
-        !details.jobs &&
-        !details.requiresPassives &&
-        !details.hands &&
-        !details.dualWield &&
-        !details.incompatible &&
-        !details.gender
-    ) {
-        return null;
-    }
-
-    return details;
-}
 
 const EQUIPMENT_BY_NAME: Record<string, EquipmentMeta> = (() => {
     const map: Record<string, EquipmentMeta> = {};
@@ -324,7 +253,7 @@ export default function BazaarPanel() {
                 parts.push(r.rank);
                 parts.push(r.result);
                 parts.push(r.loot.join(" "));
-                const repeatCraft = isRepeatCraftResult(r.result);
+                const repeatCraft = isRepeatCraftRecipe(r);
                 if (repeatCraft) parts.push("repeat craft multi craft one stock");
 
                 const searchBlob = parts.join(" ").toLowerCase();
@@ -534,9 +463,11 @@ export default function BazaarPanel() {
                                                 const subtypeLabel =
                                                     equip &&
                                                     buildSubtypeLabel(equip);
-                                                const ruleDetails =
-                                                    equip &&
-                                                    buildRuleDetails(equip);
+                                                const ruleEntries = equip
+                                                    ? buildEquipmentRuleEntries(
+                                                          equip,
+                                                      )
+                                                    : [];
                                                 const statEntries =
                                                     equip &&
                                                     buildEquipmentStatEntries(
@@ -570,62 +501,12 @@ export default function BazaarPanel() {
                                                         !!equip.gender ||
                                                         !!equip.additionalEffect);
                                                 const hasRules =
-                                                    !!ruleDetails &&
-                                                    (ruleDetails.jobs ||
-                                                        ruleDetails.requiresPassives ||
-                                                        ruleDetails.hands ||
-                                                        ruleDetails.dualWield ||
-                                                        ruleDetails.incompatible ||
-                                                        ruleDetails.gender);
+                                                    ruleEntries.length > 0;
                                                 const hasTeaches =
                                                     !!equip &&
                                                     !!equip.teaches &&
                                                     Object.keys(equip.teaches)
                                                         .length > 0;
-
-                                                const ruleEntries: {
-                                                    label: string;
-                                                    value: string;
-                                                }[] = [];
-
-                                                if (ruleDetails?.jobs) {
-                                                    ruleEntries.push({
-                                                        label: "Jobs",
-                                                        value: ruleDetails.jobs,
-                                                    });
-                                                }
-                                                if (ruleDetails?.hands) {
-                                                    ruleEntries.push({
-                                                        label: "Hands",
-                                                        value: ruleDetails.hands,
-                                                    });
-                                                }
-                                                if (ruleDetails?.dualWield) {
-                                                    ruleEntries.push({
-                                                        label: "Dual-wield",
-                                                        value: ruleDetails.dualWield,
-                                                    });
-                                                }
-                                                if (
-                                                    ruleDetails?.requiresPassives
-                                                ) {
-                                                    ruleEntries.push({
-                                                        label: "Also via passive",
-                                                        value: ruleDetails.requiresPassives,
-                                                    });
-                                                }
-                                                if (ruleDetails?.incompatible) {
-                                                    ruleEntries.push({
-                                                        label: "Incompatible",
-                                                        value: ruleDetails.incompatible,
-                                                    });
-                                                }
-                                                if (ruleDetails?.gender) {
-                                                    ruleEntries.push({
-                                                        label: "Gender",
-                                                        value: ruleDetails.gender,
-                                                    });
-                                                }
 
                                                 const hasAnyModules =
                                                     equip &&
@@ -1036,7 +917,14 @@ export default function BazaarPanel() {
                                                                             }
                                                                         </span>
                                                                         {recipe.repeatCraft ? (
-                                                                            <RepeatCraftBadge />
+                                                                            <RepeatCraftBadge
+                                                                                recipeId={
+                                                                                    recipe.id
+                                                                                }
+                                                                                result={
+                                                                                    recipe.result
+                                                                                }
+                                                                            />
                                                                         ) : null}
                                                                         {(() => {
                                                                             const recovery =

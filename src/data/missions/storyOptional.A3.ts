@@ -46,7 +46,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             { name: "Prima Donna", job: "Raptor", quantity: 1, notes: "Final bout; Disable-capable physical pressure." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "Play manually (do NOT dispatch) to claim the Scion accessory on this run — dispatching forfeits that run's accessory, though Cups repeat annually in their scheduled month.",
             "In the entry bout, defeat the Red Chocobo first, then the Black Chocobo, while exploiting the chocobos' lightning weakness.",
             "In the elimination bout, remove the White Mage, Spellblade, Elementalist, and Sniper before cleaning up the remaining Viera.",
             "In the final bout, defeat the Spellblade first, then the Raptor or Hunter, and stabilize before finishing Prima Donna.",
@@ -56,7 +56,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             cp: 52,
             loot: "Ewer of Darkness",
         },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim the Scion accessory on this run; repeatable annually if dispatched earlier.",
         tags: ["optional"],
     },
     {
@@ -145,7 +145,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             { name: "House Bowen", job: "Ravager", quantity: 1, notes: "Final bout frontline pressure." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "Play manually (do NOT dispatch) to claim the Scion accessory on this run — dispatching forfeits that run's accessory, though Cups repeat annually in their scheduled month.",
             "Entry: take down the Black Mage and White Monk first while MP use is banned.",
             "Second: do not rely on Viera action abilities; eliminate the Juggler before Smile Toss or Dagger Toss swings the tempo.",
             "Third: items are banned, so bring non-item recovery and defeat the Sage, then Illusionist.",
@@ -156,7 +156,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             cp: 68,
             loot: "Ring of the Wheel",
         },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim the Scion accessory on this run; repeatable annually if dispatched earlier.",
         tags: ["optional"],
     },
     {
@@ -289,7 +289,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             { name: "Eastwatch", job: "Assassin", quantity: 1, notes: "Final bout status and assassination pressure." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "Play manually (do NOT dispatch) to claim the Scion accessory on this run — dispatching forfeits that run's accessory, though Cups repeat annually in their scheduled month.",
             "Treat this as a five-bout endurance tournament and heal before ending each round.",
             "Entry: defeat the Summoner and Red Chocobo Knight before the rest of Fyrebird.",
             "Second: do not buff; keep the healer protected and focus the Dual Wield Fighter.",
@@ -301,7 +301,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             cp: 74,
             loot: "Tainted Cufflink",
         },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim the Scion accessory on this run; repeatable annually if dispatched earlier.",
         tags: ["optional"],
     },
     {
@@ -471,7 +471,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             { name: "Hopcroft", job: "Raptor", quantity: 1, notes: "Final bout frontline." },
         ],
         strategy: [
-            "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+            "Play manually (do NOT dispatch) to claim the Scion accessory on this run — dispatching forfeits that run's accessory, though Cups repeat annually in their scheduled month.",
             "Second: do not use ranged weapons; collapse onto the Seer and Parivir, then stop the Green Mage's debuffs.",
             "Fourth: avoid all-unit targeting and cut down the Dual Wield Ninja and Parivirs before they snowball.",
             "Fifth: avoid back attacks; defeat the White Mage with physical attacks because Delite Delta reflects magick.",
@@ -483,7 +483,7 @@ export const OPTIONAL_MISSIONS_A3: Mission[] = [
             cp: 82,
             loot: "Gift of the Judge-Sal",
         },
-        notes: "Play manually (do NOT dispatch) if you still need the Scion accessory reward, as dispatching forfeits the one-time accessory.",
+        notes: "Play manually (do NOT dispatch) to claim the Scion accessory on this run; repeatable annually if dispatched earlier.",
         tags: ["optional"],
     },
     {

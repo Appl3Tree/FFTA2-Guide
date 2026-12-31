@@ -1,7 +1,11 @@
+import { BAZAAR_RECIPES } from "./bazaarRecipes";
+import type { BazaarRecipe } from "../types/ffta2";
+
 /**
  * Bazaar results that stock one copy per recipe submission.
  *
- * The Bazaar audit verifies that every entry maps to one canonical recipe.
+ * Note: shop stock policy (1 copy stocked per submission) is distinct from
+ * whether ingredients are repeatable (Hurdy's Request shares the single Strawood).
  */
 export const REPEAT_CRAFT_RESULTS = [
     "Shining Lute",
@@ -118,8 +122,58 @@ export const REPEAT_CRAFT_RESULTS = [
     "Marduk",
 ] as const;
 
-const REPEAT_CRAFT_RESULT_SET = new Set<string>(REPEAT_CRAFT_RESULTS);
+export function normalizeRepeatCraftKey(value: string): string {
+    return value
+        .normalize("NFKD")
+        .toLowerCase()
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+}
 
-export function isRepeatCraftResult(result: string): boolean {
-    return REPEAT_CRAFT_RESULT_SET.has(result);
+const REPEAT_CRAFT_RESULT_KEY_SET = new Set<string>(
+    REPEAT_CRAFT_RESULTS.map(normalizeRepeatCraftKey),
+);
+
+export const REPEAT_CRAFT_RECIPE_IDS: readonly string[] = BAZAAR_RECIPES.filter(
+    (recipe) => REPEAT_CRAFT_RESULT_KEY_SET.has(normalizeRepeatCraftKey(recipe.result)),
+).map((recipe) => recipe.id);
+
+const REPEAT_CRAFT_RECIPE_ID_SET = new Set<string>(REPEAT_CRAFT_RECIPE_IDS);
+
+const UNIQUE_MATERIAL_CAVEATS: Readonly<Record<string, string>> = {
+    "hurdys-request-rank-a-shining-lute":
+        "Stocks one copy per submission, but only 1 Strawood exists per save — Shining Lute and Brilliant Theorbo are mutually exclusive in the Bazaar (another Shining Lute can be won in D1-07).",
+    "hurdys-request-rank-b-brilliant-theorbo":
+        "Stocks one copy per submission, but only 1 Strawood exists per save — Brilliant Theorbo and Shining Lute are mutually exclusive in the Bazaar (recover Brilliant Theorbo via E1-04 round-four clear or ME-44 Special Rank A).",
+};
+
+export function isRepeatCraftResult(resultOrId: string): boolean {
+    if (!resultOrId) return false;
+    if (REPEAT_CRAFT_RECIPE_ID_SET.has(resultOrId)) return true;
+    return REPEAT_CRAFT_RESULT_KEY_SET.has(normalizeRepeatCraftKey(resultOrId));
+}
+
+export function isRepeatCraftRecipe(
+    recipe: Pick<BazaarRecipe, "id" | "result">,
+): boolean {
+    return (
+        REPEAT_CRAFT_RECIPE_ID_SET.has(recipe.id) ||
+        REPEAT_CRAFT_RESULT_KEY_SET.has(normalizeRepeatCraftKey(recipe.result))
+    );
+}
+
+export function getRepeatCraftCaveat(recipeIdOrResult: string): string | null {
+    if (Object.hasOwn(UNIQUE_MATERIAL_CAVEATS, recipeIdOrResult)) {
+        return UNIQUE_MATERIAL_CAVEATS[recipeIdOrResult]!;
+    }
+    const normalized = normalizeRepeatCraftKey(recipeIdOrResult);
+    if (normalized === "shining lute") {
+        return UNIQUE_MATERIAL_CAVEATS["hurdys-request-rank-a-shining-lute"]!;
+    }
+    if (normalized === "brilliant theorbo") {
+        return UNIQUE_MATERIAL_CAVEATS["hurdys-request-rank-b-brilliant-theorbo"]!;
+    }
+    return null;
 }

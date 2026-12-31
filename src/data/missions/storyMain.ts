@@ -470,27 +470,27 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Bomb",
                 quantity: 3,
-                notes: "Fire-elemental Bombs. Weak to Ice, but they gain Quicken and Self-Destruct at critical HP — finish them cleanly.",
+                notes: "Fire-elemental Bombs weak to Ice; one carries Critical: Quicken before Self-Destruct, so finish Bombs from above critical HP.",
             },
             {
                 name: "Randomized Name",
                 job: "Red Marshmallow",
-                quantity: 2,
-                notes: "Fire-elemental Flan (not a Bomb). Absorbs Fire and resists physical chip damage; hit it with Ice or Water spells.",
+                quantity: 1,
+                abilities: { A1: { setId: "metamorphosis", abilityIds: ["unction"] } },
+                notes: "Fire-absorbing Flan (not a Bomb). Unction applies Oil (optional Blue Magick if Learn is equipped); hit with Ice or Water spells.",
             },
             {
                 name: "Randomized Name",
                 job: "Floating Eye",
                 quantity: 2,
-                notes: "Lowest threat overall, though they can inflict Confuse/Blind and use Death Dive at critical HP.",
+                notes: "Gnaw can inflict Poison (watch out for the Sleeping Death challenge); Death Dive is dangerous at critical HP.",
             },
         ],
         strategy: [
-            "Focus down a few enemies quickly so the group cannot chain turns against wounded party members.",
-            "Bombs trigger Quicken and Self-Destruct at critical HP — keep units spread out and burst them down with Ice spells.",
-            "Red Marshmallows are fire-absorbing Flans (not Bombs) — avoid Fire and hit them with Ice or Water magick.",
-            "Floating Eyes can inflict Confuse and Blind and use Death Dive at critical HP, so keep Esuna or Remedy ready.",
-            "MP restoration is forbidden — budget spell casts carefully and lean on physical jobs for sustained output."
+            "Focus down enemies cleanly from above critical HP — one Bomb has Critical: Quicken before Self-Destruct, so keep units spread and burst with Blizzard/Blizzara.",
+            "The Red Marshmallow is a fire-absorbing Flan whose Unction applies Oil (and can heal Bombs with Fire). Hit it with Ice or Water — or let it apply Oil to a Hume with Learn if picking up Unction early.",
+            "Floating Eyes can Poison with Gnaw (use ranged burst or status protection if aiming for Sleeping Death) and use Death Dive at critical HP.",
+            "MP restoration is forbidden — budget spell casts carefully and lean on physical jobs for sustained output. Afterward, complete the tutorial auction at Camoa or Graszton (20 CP)."
         ],
         rewards: {
             gil: 2870,
@@ -769,28 +769,26 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Randomized Name",
                 job: "Ranger",
                 quantity: 1,
-                notes: "Uses Sten Needle, Leech (drains HP and MP), and Mirror Items — can reflect item effects back at users."
+                notes: "Uses Sten Needle, Leech (drains HP and MP), and Mirror Items (reverses an item's effect, e.g. turning healing items into damage)."
             },
             {
                 name: "Randomized Name",
                 job: "Headless",
                 quantity: 2,
-                notes: "Golem-type enemies that the Alchemist can control via Beastmaster."
+                notes: "Golem-type enemies (Mark 8/9) that the Alchemist can control via Beastmaster; weak to Wind."
             },
         ],
         strategy: [
-            "The Alchemist is the only required target. Remove the two Headless and Ranger if they block the route, but do not harm the protected female Raptor under the law.",
-            "Unequip Counter/Bonecrusher so retaliations do not accidentally strike the Gria Raptor (Harming Females law), and watch for the Ranger's Mirror Items and the Alchemist's Beastmaster control over the Headless golems.",
-            "PERMANENT MISSABLE CUTOFF: Visit Sant D'alsa Bluff right after accepting D4-01 or clearing the Aisenfield fight — before crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar, which triggers the hard permanent lock on ME-08 (Flutegrass Battle).",
-            "Flutegrass can make the Shining Lute, but that lute has another acquisition route; the Brilliant Theorbo from the standard request is the harder instrument to replace.",
-            "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save — Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; also winnable in D1-07 The Rivalry of the Rupies) vs. Brilliant Theorbo (Strawood + Spiral Vine; otherwise obtainable by clearing E1-04 Bonga Bugle - Mistleaf in 4–5 rounds — 1–3 rounds awards Nirvana instead — or winning Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis)."
+            "PERMANENT MISSABLE DETOUR (ME-08): Inside Making Music, check Sant D'alsa Bluff (The Zegrots Stones) right after accepting the bill — if the encounter is not there yet, clear the Aisenfield fight and go STRAIGHT to Sant D'alsa Bluff before returning to Fluorgis to turn in Strawood or before crafting Hurdy's Request in the Bazaar.",
+            "In Aisenfield, the Alchemist is the only required target. Avoid hitting the protected female Gria Raptor (including splash damage) under Harming Females, watch for the Ranger's traps and Mirror Items (which reverses item effects), and burst the Alchemist early if attempting I Activate My Trap Card!.",
+            "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save, making the two recipes mutually exclusive. Flutegrass is ONLY for Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; another Shining Lute is winnable in D1-07 The Rivalry of the Rupies). Brilliant Theorbo uses Spiral Vine + Strawood (also obtainable by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf or drawing Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis)."
         ],
         rewards: {
             gil: 4730,
             cp: 54,
             loot: "Emperor Scale ×2, Star Fragments ×3"
         },
-        notes: "Permanent missable warning: after winning the Aisenfield battle for Strawood, visit Sant D'alsa Bluff before returning to Fluorgis / crafting Hurdy's instrument so you do not permanently miss ME-08 (Flutegrass).",
+        notes: "Permanent missable warning: keep a save before entering Aisenfield, and clear ME-08 at Sant D'alsa Bluff before returning to turn in Strawood or crafting Hurdy's Request in the Bazaar.",
         tags: ["story", "law-gimmick"]
     },
     {
@@ -953,18 +951,19 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Neukhia Pod",
                 job: "Neukhia Pod",
                 quantity: 1,
-                notes: "Phase 2 — Zellea / The Rift boss flanked by 4 purple magickal cannon Charge nodes."
+                notes: "Phase 2 — Zellea / The Rift boss. Uses Consumption, White Hole, Syphonja, Apocalypse, and Catastrophe."
             },
             {
                 name: "Randomized Name",
                 job: "Plague",
                 quantity: 2,
-                notes: "Phase 2 — Rift-spawned monsters flanking the Neukhia Pod and the 4 purple magickal cannon nodes."
+                notes: "Phase 2 — Initial Rift escorts; defeated monsters are replaced by Behemoths or Sprites, so contain/disable rather than grinding."
             },
         ],
         strategy: [
-            "Phase 1: Illua banishes the Judge on Turn 0 (no clan privilege or revival), so protect healers and bring Reraise. Watch for Dimensional Rift cutting HP by 75% and Illua's Reflex evading basic attacks — finish her with skills, magick, or guaranteed-hit abilities.",
-            "Phase 2: Avoid Opportunity Commands under the active law. Use the 4 purple magickal cannon Charge nodes (which are legal) to fire the cannon; firing it 4 times before defeating the Neukhia Pod unlocks the missable Fire The Cannon! RetroAchievement."
+            "Phase 1 (Delgantua): Prepare for both fights before leaving town. Illua banishes the Judge on Turn 0 (no Phoenix Down/Raise revival, though pre-applied Reraise still works). Bypass Illua's Reflex with skills or magick, spread healers against Dimensional Rift (75% HP cut), and watch Ewen's Dual Wield.",
+            "Phase 2 (Zellea — Judge returns): Avoid Opportunity Commands under the law (the purple Charge command is legal). Charge ALL currently lit purple points so the magickal cannon fires automatically, then move to the newly randomized lit points and repeat. Trigger FOUR cannon firings (explosions) before defeating Neukhia Pod for the Fire The Cannon! challenge; on a normal clear you can simply defeat the Pod.",
+            "After Phase 2, take the east gate crystal → Lezaford's cottage → any town/pub. D4-07 (I've Been Had, Kupo! — grants Ezel's card) and B5-03 (Hunted) open now."
         ],
         rewards: {
             gil: 6550,
@@ -1028,7 +1027,7 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Adelle",
                 job: "Heritor",
                 quantity: 1,
-                notes: "Unique class available only to Adelle. Luso must talk to her three times; do not kill her."
+                notes: "Unique class available only to Adelle. Move Luso adjacent and Talk on 3 turns, OR KO Adelle directly — both clear the battle with no permanent party loss."
             },
             {
                 name: "Randomized Name",
@@ -1159,8 +1158,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
             },
         ],
         strategy: [
-            "MISSABLE CUTOFF (My Judge!): Clear D4-07 (I've Been Had, Kupo!) before starting E5-16. Without clearing D4-07 first, Illua banishes the Judge on Turn 0, permanently locking out the missable My Judge! RetroAchievement; once D4-07 is cleared, Ezel's card triggers automatically and keeps Harming Males active for the fight.",
-            "Focus Illua directly to end the battle, and avoid harming the male Time Mage and Arcanist while Harming Males is active."
+            "FIRST-CLEAR WINDOW (My Judge!): Clear D4-07 (I've Been Had, Kupo!) before entering E5-16 so Ezel's card triggers automatically and stops Illua from banishing the Judge on Turn 0, then uphold Harming Males through the fight. (D4-07 itself remains playable afterward for side quests, but E5-16 is a one-shot story quest.)",
+            "Advance up the left side to focus Illua directly while leaving the male Time Mage and Arcanist unharmed (the female Red Mage and Summoner are legal targets). Spread against Dimensional Rift and use skills/magick against her high evasion.",
+            "After E5-16, Illua warps the clan to Zellea and returns you to the area map — save in your progress slot now! You can still use the west gate crystal to Lezaford's cottage for shops and side quests before entering the Zellea finale marker."
         ],
         rewards: {
             gil: 9870,
@@ -1173,9 +1173,9 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "EX-01",
         arc: "EX",
         name: "The Two Grimoires",
-        description: "The Grimoire of the Rift empowers Illua for a final confrontation while monsters continue to pour into the Inner Sanctum.",
+        description: "In Zellea, the Grimoire of the Rift empowers Illua for a final confrontation as monsters emerge from the field crystals.",
         rank: 48,
-        region: "The Ruins of Delgantua (Inner Sanctum)",
+        region: "Zellea, the Forbidden Land",
         questType: "Finale Battle",
         objective: "Defeat Illua!",
         law: "Buffs: abilities and actions that raise stats or apply positive status effects are forbidden.",
@@ -1184,24 +1184,24 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
                 name: "Illua",
                 job: "Nightshade",
                 quantity: 1,
-                notes: "Powered up by the Grimoire of the Rift. Very dangerous — she is even more formidable than the previous encounter."
+                notes: "Powered up by the Grimoire of the Rift. Uses Sheol (mass status swing); defeating her ends EX-01 and transitions straight into EX-02 with no town break."
             },
             {
                 name: "Randomized Name",
                 job: "Behemoth",
                 quantity: 2,
-                notes: "Initial Inner Sanctum spawns alongside Illua before additional Rift reinforcements arrive."
+                notes: "Initial Zellea spawns alongside Illua; additional monsters emerge from field crystals (finite, not infinite)."
             },
         ],
         strategy: [
-            "Ignore the continuing reinforcements and concentrate damage on Illua; defeating her is the only win condition.",
-            "Illua is a fast mover, so equip Ninja Tabi to keep up. Send the strongest attackers directly and keep a ranged attacker and healer ready.",
-            "Buffs are forbidden. Build around direct damage and healing while concentrating solely on Illua.",
+            "Prepare gear for BOTH EX-01 and EX-02 before entering the Zellea marker — there is no shop or area-map break between them (keep a pre-finale save, and aim to complete The End? on your first attempt; while the Zellea finale remains replayable on a completed save, RetroAchievements replay eligibility is unverified).",
+            "Buffs are forbidden (avoid casting Haste, Protect, Shell, or Reraise) — rely on direct healing and status-immunity gear (Ribbon / Orb of Minwu). Ninja Tabi boosts Move, while Jump 5, flight (Gria), or teleport (Faerie Shoes) lets units take the high-ground shortcut to Illua.",
+            "For The End?, open the battlefield treasure chest and uphold Forbidden: Buffs BEFORE defeating Illua. Crystal spawns are finite rather than infinite, but focusing Illua ends the fight immediately."
         ],
         rewards: {
             gil: 0,
             cp: 0,
-            loot: "Story progression; prepares the way for the battle with Neukhia.",
+            loot: "Story progression; transitions directly into EX-02 (From the Rift).",
         },
         tags: ["story", "finale", "boss", "ex-mission"],
     },
@@ -1209,36 +1209,58 @@ export const STORY_MAIN_MISSIONS: Mission[] = [
         id: "EX-02",
         arc: "EX",
         name: "From the Rift",
-        description: "Clan Gully faces the Neukhia across three connected components: a moving Wisp, a dangerous Pod, and the final Core.",
+        description: "Clan Gully faces the Neukhia across three concurrent components: a teleporting Wisp, an offensive Pod, and the central Core.",
         rank: 49,
-        region: "The Rift",
+        region: "Zellea, the Forbidden Land (The Rift)",
         questType: "Finale Battle",
         objective: "Defeat the Neukhia!",
         law: "Reaction Abilities: abilities that trigger as reactions are forbidden.",
         enemies: [
             {
-                name: "Neukhia (Wisp)",
-                job: "Neukhia",
+                name: "Neukhia Wisp",
+                job: "Neukhia Wisp",
                 quantity: 1,
-                notes: "First phase. Teleports away each time it is attacked, or disappears on its own. Must be destroyed to proceed."
+                abilities: {
+                    A1: {
+                        setId: "abyss",
+                        abilityIds: ["apocalypse", "catastrophe", "sanctify-abyss"],
+                    },
+                },
+                notes: "Concurrent component (also casts Dispelja and Punishing Ray). Teleports between left, center, and right stone rings when hit; protects the Core until destroyed."
             },
             {
-                name: "Neukhia (Pod)",
-                job: "Neukhia",
+                name: "Neukhia Pod",
+                job: "Neukhia Pod",
                 quantity: 1,
-                notes: "Second phase. Deals constant chip damage while alive. Destroy before engaging the Core."
+                abilities: {
+                    A1: {
+                        setId: "abyss",
+                        abilityIds: ["consumption", "white-hole", "syphonja", "apocalypse", "catastrophe"],
+                    },
+                    A2: {
+                        setId: "elimination",
+                        abilityIds: ["telega"],
+                    },
+                },
+                notes: "Concurrent component. Drains MP with Syphonja and pulls targets with Telega; can be destroyed first or in parallel with the Wisp to open easier access up the right side."
             },
             {
-                name: "Neukhia (Core)",
-                job: "Neukhia",
+                name: "Neukhia Core",
+                job: "Neukhia Core",
                 quantity: 1,
-                notes: "Final phase. Can summon crystals — destroying the crystals damages the Core and prevents them from punishing the party."
+                abilities: {
+                    A1: {
+                        setId: "abyss",
+                        abilityIds: ["rewind"],
+                    },
+                },
+                notes: "Concurrent component (also casts Restoration Ray / Charge Ray while Wisp lives, then Gigadust / Punishing Ray / Grand Cross). Vulnerable once the Wisp falls; when Rewind lights stones, send nearby units to interact and drain their energy before Grand Cross."
             },
         ],
         strategy: [
-            "Spread mobile units toward the Wisp's three possible positions. Damage the Wisp until it moves, follow it, and destroy it before trying to attack the Core.",
-            "The Pod is slow but its Syphonja is dangerous. Keep recovery ready while the Core heals the Wisp, then remove the Pod before committing everyone to the Core.",
-            "When the Core creates dark crystals with Rewind, reclaim or destroy them before its next turn to weaken the incoming full-party attack. Unequip reaction abilities before the battle.",
+            "All three parts (Wisp, Pod, and Core) are active concurrently. Unequip all reaction abilities before entering to uphold Forbidden: Reaction Abilities, and bring status immunity and direct healing.",
+            "Split mobile attackers across the left, center, and right stone rings to chase the teleporting Wisp — the Core stays protected until the Wisp falls. You may destroy the Pod first or in parallel (removing it stops Syphonja/Telega and opens easier right-side access). To earn All or Nothing on your first attempt, destroy BOTH Wisp and Pod before finishing the Core.",
+            "Once the Wisp falls, the Core goes offensive and uses Rewind to light battlefield stones (dark crystals) — move adjacent units to interact and reclaim their energy before Grand Cross punishes allies near lit stones. Finish the Core with physical, Holy, or non-elemental burst; after the credits, save GAME COMPLETE onto your up-to-date post-Ritual slot and reload for postgame unlocks."
         ],
         rewards: {
             gil: 0,

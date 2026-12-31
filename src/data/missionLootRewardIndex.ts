@@ -33,7 +33,7 @@ export const MISSION_LOOT_REWARD_INDEX: readonly MissionLootRewardIndexEntry[] =
     {"id":"E5-06","name":"Through Another’s Eyes","arc":"E5","loot":["Orichalcum ×1"]},
     {"id":"E5-11","name":"Pirate Problems","arc":"E5","loot":["Scarletite ×1"]},
     {"id":"E5-16","name":"The Ritual","arc":"E5","loot":["Prime Pelt ×1"]},
-    {"id":"EX-01","name":"The Two Grimoires","arc":"EX","loot":["Story progression; prepares the way for the battle with Neukhia."]},
+    {"id":"EX-01","name":"The Two Grimoires","arc":"EX","loot":["Story progression; transitions directly into EX-02 (From the Rift)."]},
     {"id":"EX-02","name":"From the Rift","arc":"EX","loot":["Completion of the main story and access to post-game content."]},
     {"id":"A1-02","name":"Reagent Run","arc":"A1","loot":["Cactus Fruit ×3","Nepenthis ×1","Spruce ×3"]},
     {"id":"A1-03","name":"The First Step","arc":"A1","loot":["Cruzle Brass ×4","Crooked Fang ×2","Zinconium ×3"]},

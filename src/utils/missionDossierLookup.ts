@@ -3,13 +3,16 @@ import { BAZAAR_RECIPES } from "../data/bazaarRecipes";
 import { BLUE_MAGICK_REFERENCE } from "../data/blueMagickReference";
 import { CONSUMABLES, type ConsumableItem } from "../data/consumables";
 import { EQUIPMENT, type EquipmentMeta } from "../data/equipment/equipment";
-import { JOB_REFERENCE_DETAILS } from "../data/jobReferenceDetails";
+import {
+    JOB_REFERENCE_DETAILS,
+    getJobPrerequisites,
+} from "../data/jobReferenceDetails";
 import {
     getLootSourceEntry,
     type LootSourceEntry,
 } from "../data/lootCatalog";
 import { RACE_JOBS } from "../data/races/raceJobs";
-import type { BazaarRecipe } from "../types/ffta2";
+import type { BazaarRecipe, Enemy } from "../types/ffta2";
 import {
     buildEquipmentStatEntries,
     type EquipmentStatEntry,
@@ -43,6 +46,7 @@ const EMPTY_BLUE_MAGICK: readonly BlueMagickMonsterSpell[] = Object.freeze([]);
 
 const TRAILING_QTY_RE = /\s*(?:[x×]\s*\d+|\(\s*[x×]?\s*\d+\s*\))\s*$/i;
 const LEADING_QTY_RE = /^\s*(?:\d+\s*[x×]|[x×]\s*\d+|\(\s*[x×]?\s*\d+\s*\))\s+/i;
+const LEADING_SOURCE_PREFIX_RE = /^\s*(?:chest|urn|steal|drop|reward)\s*:\s*/i;
 
 export function normalizeLookupKey(value: string): string {
     return value
@@ -104,7 +108,14 @@ export function lookupEquipment(name: string): EquipmentMeta | undefined {
 
     const strippedKey = normalizeLookupKey(stripped);
     if (strippedKey !== directKey) {
-        return equipmentMap.get(strippedKey);
+        const strippedMatch = equipmentMap.get(strippedKey);
+        if (strippedMatch) return strippedMatch;
+    }
+
+    const withoutSourcePrefix = stripped.replace(LEADING_SOURCE_PREFIX_RE, "").trim();
+    if (withoutSourcePrefix && withoutSourcePrefix !== stripped) {
+        const prefixMatch = equipmentMap.get(normalizeLookupKey(withoutSourcePrefix));
+        if (prefixMatch) return prefixMatch;
     }
 
     return undefined;
@@ -231,11 +242,12 @@ function getJobDetailLookupMap(): ReadonlyMap<string, JobDossierDetail> {
 
         map.set(key, baseRecord);
 
-        // Register race-qualified aliases such as "Viera White Mage" and "Seeq Ranger"
+        // Register race-qualified aliases such as "Moogle Black Mage" and "Viera White Mage"
         for (const race of races) {
             if (race === "Special") continue;
             const qualifiedRecord: JobDossierDetail = {
                 ...baseRecord,
+                prerequisites: getJobPrerequisites(name, race),
                 matchedRace: race,
             };
             map.set(normalizeLookupKey(`${race} ${name}`), qualifiedRecord);
@@ -278,9 +290,6 @@ function getBlueMagickByMonsterMap(): ReadonlyMap<
             (abilityId === "cornered" ? ABILITIES["limit-glove"] : undefined);
         const jobRef = blueMageRef?.[abilityId];
 
-        const noteText = ref.note ?? "";
-        const requiresControl = /beastmaster/i.test(noteText);
-        const requiresReraise = /reraise/i.test(noteText);
         const learningNote =
             ref.note ??
             "Naturally cast on your clan — equip the Learn passive (Light Saber) and have the learner survive being hit by this spell.";
@@ -291,8 +300,8 @@ function getBlueMagickByMonsterMap(): ReadonlyMap<
             description: abilityMeta?.description?.join(" ") ?? "",
             mp: jobRef?.mp ?? null,
             range: jobRef?.range ?? null,
-            requiresControl,
-            requiresReraise,
+            requiresControl: ref.requiresControl === true,
+            requiresReraise: ref.bringReraise === true,
             learningNote,
         };
 
@@ -330,6 +339,19 @@ export function lookupBlueMagickByMonster(
     const key = normalizeLookupKey(monsterName);
     if (!key) return EMPTY_BLUE_MAGICK;
     return getBlueMagickByMonsterMap().get(key) ?? EMPTY_BLUE_MAGICK;
+}
+
+export function lookupBlueMagickForEnemy(enemy: Enemy): readonly BlueMagickMonsterSpell[] {
+    const byJob = lookupBlueMagickByMonster(enemy.job);
+    const candidates = byJob.length ? byJob : lookupBlueMagickByMonster(enemy.name);
+    const primary = enemy.abilities?.A1?.abilityIds;
+    const secondary = enemy.abilities?.A2?.abilityIds;
+    if (!candidates.length || (!primary && !secondary)) return candidates;
+
+    return candidates.filter(({ abilityId }) => {
+        const castId = abilityId === "cornered" ? "limit-glove" : abilityId;
+        return primary?.includes(castId) || secondary?.includes(castId);
+    });
 }
 
 // ---------------------------------------------------------------------------

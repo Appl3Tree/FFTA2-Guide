@@ -2,11 +2,6 @@ import React from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
     EQUIPMENT,
-    HELMET_RULES,
-    ARMOR_RULES,
-    SHIELD_RULE,
-    WEAPON_RULES,
-    type EquipRule,
     type EquipmentMeta,
 } from "../../data/equipment/equipment";
 import { equipmentScopeId, scopeSlug } from "../../data/checklistScopeIds";
@@ -15,7 +10,10 @@ import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
 import { Panel } from "../ui/Panel";
 import { PanelProgress } from "../ui/PanelProgress";
 import { getAbilityTeachingLabel } from "../../utils/abilityPresentation";
-import { buildEquipmentStatEntries } from "../../utils/equipmentStats";
+import {
+    buildEquipmentRuleEntries,
+    buildEquipmentStatEntries,
+} from "../../utils/equipmentStats";
 
 const DEFAULT_OPEN_EQUIPMENT_SECTIONS: Record<string, boolean> = {};
 const DEFAULT_OPEN_EQUIPMENT_SUBSECTIONS: Record<string, boolean> = {};
@@ -47,75 +45,6 @@ function buildSubtypeLabel(item: EquipmentMeta): string | null {
     return null;
 }
 
-type RuleDetails = {
-    jobs?: string;
-    requiresPassives?: string;
-    hands?: string;
-    dualWield?: string;
-    incompatible?: string;
-    gender?: string;
-};
-
-function buildRuleDetails(item: EquipmentMeta): RuleDetails | null {
-    const cat = item.category;
-    let rule: EquipRule | undefined;
-
-    if (cat === "Weapon" && item.weaponType) {
-        rule = WEAPON_RULES[item.weaponType];
-    } else if (cat === "Helmet" && item.helmetType) {
-        rule = HELMET_RULES[item.helmetType];
-    } else if (cat === "Armor" && item.armorType) {
-        rule = ARMOR_RULES[item.armorType];
-    } else if (cat === "Shield") {
-        rule = SHIELD_RULE;
-    } else {
-        rule = undefined;
-    }
-
-    if (!rule) return null;
-
-    const details: RuleDetails = {};
-
-    if (rule.allowedJobs && rule.allowedJobs.length > 0) {
-        details.jobs = rule.allowedJobs.join(", ");
-    } else if (rule.disallowedJobs && rule.disallowedJobs.length > 0) {
-        details.jobs = `Everyone except ${rule.disallowedJobs.join(", ")}`;
-    }
-
-    if (rule.requiresPassives && rule.requiresPassives.length > 0) {
-        details.requiresPassives = rule.requiresPassives.join(", ");
-    }
-
-    if (rule.handsRequired) {
-        details.hands =
-            rule.handsRequired === 1 ? "1 (one-handed)" : "2 (two-handed)";
-    }
-
-    if (typeof rule.canDualWield === "boolean") {
-        details.dualWield = rule.canDualWield ? "Yes" : "No";
-    }
-
-    if (rule.incompatiblePassives && rule.incompatiblePassives.length > 0) {
-        details.incompatible = rule.incompatiblePassives.join(", ");
-    }
-
-    if (rule.genderRestriction === "femaleOnly") {
-        details.gender = "Female only (unless a passive allows)";
-    }
-
-    if (
-        !details.jobs &&
-        !details.requiresPassives &&
-        !details.hands &&
-        !details.dualWield &&
-        !details.incompatible &&
-        !details.gender
-    ) {
-        return null;
-    }
-
-    return details;
-}
 
 /**
  * Decide which "subcategory" label the item belongs to within its main category.
@@ -496,10 +425,6 @@ export function EquipmentHub() {
                                                                             buildSubtypeLabel(
                                                                                 item,
                                                                             );
-                                                                        const ruleDetails =
-                                                                            buildRuleDetails(
-                                                                                item,
-                                                                            );
                                                                         const statEntries =
                                                                             buildEquipmentStatEntries(
                                                                                 item,
@@ -551,71 +476,10 @@ export function EquipmentHub() {
                                                                             !!item.gender ||
                                                                             !!item.additionalEffect;
 
-                                                                        const ruleEntries: {
-                                                                            label: string;
-                                                                            value: string;
-                                                                        }[] =
-                                                                            [];
-                                                                        if (
-                                                                            ruleDetails?.jobs
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Jobs",
-                                                                                    value: ruleDetails.jobs,
-                                                                                },
+                                                                        const ruleEntries =
+                                                                            buildEquipmentRuleEntries(
+                                                                                item,
                                                                             );
-                                                                        }
-                                                                        if (
-                                                                            ruleDetails?.hands
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Hands",
-                                                                                    value: ruleDetails.hands,
-                                                                                },
-                                                                            );
-                                                                        }
-                                                                        if (
-                                                                            ruleDetails?.dualWield
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Dual-wield",
-                                                                                    value: ruleDetails.dualWield,
-                                                                                },
-                                                                            );
-                                                                        }
-                                                                        if (
-                                                                            ruleDetails?.requiresPassives
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Also via passive",
-                                                                                    value: ruleDetails.requiresPassives,
-                                                                                },
-                                                                            );
-                                                                        }
-                                                                        if (
-                                                                            ruleDetails?.incompatible
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Incompatible",
-                                                                                    value: ruleDetails.incompatible,
-                                                                                },
-                                                                            );
-                                                                        }
-                                                                        if (
-                                                                            ruleDetails?.gender
-                                                                        ) {
-                                                                            ruleEntries.push(
-                                                                                {
-                                                                                    label: "Gender",
-                                                                                    value: ruleDetails.gender,
-                                                                                },
-                                                                            );
-                                                                        }
                                                                         const hasRules =
                                                                             ruleEntries.length >
                                                                             0;

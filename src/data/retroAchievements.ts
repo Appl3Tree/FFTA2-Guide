@@ -404,6 +404,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-the-end",
             name: "The End?",
             description: "During \"The Two Grimoires\" Defeat \"Illua\" while Upholding the Law & Collecting the chest",
+            notes: "Aim to complete on your first attempt with a pre-finale save; Zellea's finale marker remains replayable on a completed save, though emulator replay eligibility is unverified.",
             missable: true,
         },
         // NEW
@@ -423,6 +424,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-all-or-nothing",
             name: "All or Nothing",
             description: "During \"From the Rift\" Kill all 3 Parts of \"Neukhia\"",
+            notes: "Destroy BOTH Wisp and Pod before Core on your first attempt (save before entering Zellea; replay trigger behavior is unverified).",
             missable: true,
         },
         // NEW
@@ -716,7 +718,17 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-saboteur",
             name: "Saboteur",
             description: "Recruit \"Al-Cid\"",
+            notes: "Defeating Al-Cid in E5-15 is a prerequisite; finish the finale, reload GAME COMPLETE, read An Elegant Letter, and visit Targ Wood (ME-06) to recruit him.",
             category: "Advanced Jobs & Recruits",
+        },
+    ],
+    "ME-23": [
+        {
+            id: "ra-red-demon",
+            name: "The Red Demon",
+            description: "Defeat \"Redhawk\" and obtain the \"Shemhazai\" Scion Summon",
+            notes: "Defeating or mounting named Lv. 99 Redhawk (and clearing the herd) awards Armlet of Whispers; prefer defeating Redhawk when targeting this badge.",
+            category: "Scions & Brightmoon Tor",
         },
     ],
     "E5-12": [

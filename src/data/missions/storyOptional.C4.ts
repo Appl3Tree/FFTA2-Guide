@@ -113,15 +113,16 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         { name: "Randomized Name", job: "Ghost", quantity: 1, notes: "Round 3. Finish at 0 HP with Raise, a Phoenix Down, or another anti-undead action." },
     ],
         strategy: [
-            "Three-stage battle in the Aldanna Range. 4-unit party only.",            "Round 2 protects two Green Chocobos against Ice Flans and Wendigos. Fire-based attacks help against the ice enemies, and Wendigos hit hard enough to deserve early attention.",
-            "Round 3 protects Popocho plus Black and White Chocobos against a Zahak, two Ice Drakes, and a Ghost. Clear the nearer enemies first, then deal with the slower Zahak.",
-            "Completing all three fights unlocks the Chocobo Knight job.",
+            "Three-stage battle in the Aldanna Range (4 units max). Stage 1 (>50 Damage banned) protects a Yellow Chocobo from Werewolves, a Wolf, and a Zaghnal — use low-damage hits or Wind chip damage.",
+            "Stage 2 (Actions by Moogles banned) protects two Green Chocobos against Ice Flans and Wendigos — prioritize the Wendigos and use Fire on the ice foes.",
+            "Stage 3 (Actions by Humes banned) protects Popocho plus Black and White Chocobos against a Zahak, two Ice Drakes, and a Ghost — banish the Ghost tombstone before it revives, clear the Drakes with Fire, then finish the slower Zahak.",
+            "Unlocks the Chocobo Knight job (Moogle only; requires 2 mastered Animist A-abilities, and Hurdy/Montblanc cannot use it). Mount abilities are non-AP and come from the current mount: Beak/Cure/Barrier on all mounts; Esuna (Green), Flame (Black), Meteor (Red), Guard (Brown), Recharge (White).",
         ],
         rewards: {
             gil: 4360,
             cp: 54,
             loot: "Blood-Darkened Bone ×4, Adamantite ×3",
-            other: "Chocobo Knight job"
+            other: "Chocobo Knight job (requires 2 mastered Animist A-abilities)"
         },
         notes: "",
         tags: ["optional"]
@@ -384,13 +385,14 @@ export const OPTIONAL_MISSIONS_C4: Mission[] = [
         { name: "Randomized Name", job: "White Monk", quantity: 2, notes: "Has Roundhouse and Counter. Lower priority." },
     ],
         strategy: [
-            "Fight from range where possible. The three Master Monks can attack twice and become more dangerous at low HP.",            "Completing this battle unlocks the Master Monk job.",
+            "Fight from range where possible and avoid self-targeted actions under the law. The three Master Monks carry Blink Counter and Air Render and hit hard at low HP.",
+            "Unlocks the Master Monk job for Bangaa units who have mastered 2 Warrior A-abilities and 2 White Monk A-abilities (clearing the quest does not waive those mastery requirements).",
         ],
         rewards: {
             gil: 5340,
             cp: 58,
             loot: "Body Ceffyl ×4",
-            other: "Master Monk job"
+            other: "Master Monk job (requires 2 Warrior & 2 White Monk A-abilities)"
         },
         notes: "",
         tags: ["optional"]

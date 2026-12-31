@@ -274,6 +274,7 @@ export interface EquipmentRuleBase {
     allowedJobs?: string[];
     disallowedJobs?: string[];
     requiresPassives?: string[];
+    alternativePassives?: string[];
     handsRequired?: 1 | 2;
 }
 

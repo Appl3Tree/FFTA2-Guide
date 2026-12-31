@@ -79,7 +79,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             badge: "System Unlock",
             title: "Auction House Opens Across Jylland",
             summary:
-                "Auction Season opens for 20 days once every 240-day year (Loar: Camoa, Graszton, Moorabella; Ordalia: Fluorgis, Goug). Win 1st place 5 times to earn Region Master, sweep a city's territories to become Champions for Life, and unlock next year's Grand Prize / Token Emporium auctions (Ribbon, Ninja Tabi, Angel Ring, Tournesol). Save one day before Auction Season opens to reroll prize pools.",
+                "Complete the introductory auction at Camoa or Graszton — its month sets your annual 20-day Auction Season (recurs every 240-day year, 20 CP per house). Win 1st place 5 times for Region Master (20% off local shop purchases, +20% sell price, 50% pub fee adjustment) and sweep a city's territories post-intro for Champions for Life and next year's Artifact Auctions (Grand Prizes: Ribbon, Ninja Tabi, Angel Ring, Tournesol; Cinquedea and Faerie Shoes are Camoa artifact lots). Save one day before Auction Season opens to reroll pools.",
             inlineMissionIds: [],
         },
     ],
@@ -91,7 +91,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             badge: "Endgame Tower Unlock",
             title: "Brightmoon Tor Tower 1 — The Sun Seal Chain",
             summary:
-                "Mountain Watch opens the final Seal quest for Brightmoon Tor Tower 1 in Graszton: clear A1-15 (The Star Seal) → A2-03 (The Moon Seal) and E1-02 (Bonga Bugle - Silversun), then complete A2-02 (The Sun Seal) and read the Graszton pub Rumor \"The Mysterious Tower\" to enter Tower 1 (bring Faerie Shoes or a Gria unit for the Floor 3 Crimson Tear urn).",
+                "Mountain Watch opens the final Seal quest for Brightmoon Tor Tower 1 in Graszton (Melby Point): clear A1-15 (The Star Seal) → A2-03 (The Moon Seal) and E1-02 (Bonga Bugle - Silversun), then complete A2-02 (The Sun Seal — Phase 1 bans Items, so do not use Phoenix Down) and read the Rumor \"The Mysterious Tower\". Bring a Thief with Steal Accessory to steal Orb of Minwu from Blackwinds on Floors 1–3, plus Faerie Shoes or a Gria for the Floor 3 Crimson Tear urn.",
             inlineMissionIds: ["A2-02", "E1-02"],
         },
     ],
@@ -101,9 +101,9 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             afterMissionId: "D4-01",
             tone: "danger",
             badge: "Permanent Missable Cutoff",
-            title: "Flutegrass Battle (ME-08) — Complete Before Crafting Hurdy's Instrument!",
+            title: "Flutegrass Detour (ME-08) — Clear Inside Making Music Before Turn-In or Bazaar!",
             summary:
-                "Permanent missable cutoff: Visit Sant D'alsa Bluff right after accepting D4-01 (Making Music) or clearing its Aisenfield fight to trigger ME-08: Making Music (Flutegrass Battle). Crafting or buying Hurdy's instrument (Hurdy's Request) in the Bazaar beforehand permanently locks out ME-08 and the unique Flutegrass material on this save.",
+                "PERMANENT MISSABLE CUTOFF: Do NOT wait until D4-01 is turned in! Check Sant D'alsa Bluff (The Zegrots Stones) right after accepting Making Music — if not present yet, clear Aisenfield and travel STRAIGHT to Sant D'alsa Bluff BEFORE returning to Fluorgis to turn in Strawood or crafting Hurdy's Request in the Bazaar. Flutegrass is only used for Shining Lute; both Hurdy's Request crafts consume the single Strawood.",
             inlineMissionIds: ["ME-08"],
         },
     ],
@@ -121,13 +121,23 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
     ],
     "D4-16": [
         {
+            id: "checkpoint-d4-07-ezel-card",
+            afterMissionId: "D4-16",
+            tone: "amber",
+            badge: "Opens Now · Pre-E5-16 Window",
+            title: "D4-07 (I've Been Had, Kupo!) Opens Now — Earn Ezel's Card Early",
+            summary:
+                "D4-07 opens immediately after A Request (visit any town → pub bill, Teamwork/Adaptability 28). Clearing it awards Ezel's protection card, which stops Illua from banishing the Judge on Turn 0 of E5-16 (The Ritual) so you can uphold Harming Males for My Judge!. (D4-07 remains playable later for side chains, but its E5-16 window must be prepared before entering E5-16.)",
+            inlineMissionIds: ["D4-07"],
+        },
+        {
             id: "checkpoint-frimelda-ultima",
             afterMissionId: "D4-16",
             tone: "neutral",
             badge: "Recruit & Scion Chain",
             title: "Frimelda & Ultima Scion Chain (B5-03: Hunted — The Fallen Angel)",
             summary:
-                "After clearing A Request (and B4-15: Show of Strength), accept B5-03: Hunted in Aisenfield to protect Frimelda against Sir Luc Sardarc. Clearing B5-03 awards The Fallen Angel and the High Seraph's Plume (Ultima the High Seraph Scion accessory) and advances Frimelda's recruitment chain.",
+                "After clearing A Request (and B4-15: Show of Strength), accept B5-03: Hunted in Aisenfield (forced Luso, Cid, and Adelle — clear before Adelle's temporary departure after E5-01 if convenient). Protect undead Frimelda with Dark healing (not Cure), defeat Sir Luc Sardarc for The Fallen Angel and High Seraph's Plume (Ultima Scion), and advance Frimelda's recruitment chain.",
             inlineMissionIds: ["B5-03"],
         },
     ],
@@ -158,10 +168,10 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             id: "checkpoint-judge-cutoff",
             afterMissionId: "E5-11",
             tone: "danger",
-            badge: "Missable Cutoff",
-            title: "Pre-Finale Judge Cutoff — Clear D4-07 (I've Been Had, Kupo!) Before E5-16!",
+            badge: "First-Clear Window",
+            title: "Pre-E5-16 Check — Enter The Ritual With Ezel's Card (D4-07) & Uphold Harming Males",
             summary:
-                "MISSABLE RETROACHIEVEMENT CUTOFF: Clear D4-07: I've Been Had, Kupo! BEFORE starting E5-16: The Ritual. Without clearing D4-07 first, the boss banishes the Judge on Turn 0, permanently locking out the missable My Judge! RetroAchievement; once D4-07 is completed, Ezel's card triggers automatically and keeps the Judge on the field for E5-16.",
+                "FINAL PRE-RITUAL CHECK: D4-07 itself is not lost after E5-16, but the first-clear My Judge! window requires clearing D4-07 (for Ezel's card) BEFORE entering E5-16 and then upholding Harming Males during The Ritual (leave the male Time Mage and Arcanist unharmed).",
             inlineMissionIds: ["D4-07"],
         },
     ],
@@ -171,9 +181,9 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             afterMissionId: "EX-02",
             tone: "amber",
             badge: "Postgame Unlocks",
-            title: "Postgame: Brightmoon Tor Tower 3, Al-Cid, Montblanc & The Five Kings",
+            title: "Postgame (Reload GAME COMPLETE): Tower 3, Al-Cid, Montblanc, Five Kings & Final Quest",
             summary:
-                "Clearing From the Rift unlocks postgame challenges: Brightmoon Tor Tower 3, Al-Cid's duel & recruitment (E5-15 → ME-06), Montblanc's recruitment (E5-12), The Five Kings Cinquleur showdown (A5-14), and Lv. 99 postgame encounters (ME-23: Of a Feather — Armlet of Whispers steal).",
+                "Save GAME COMPLETE onto your up-to-date post-Ritual slot after the credits and reload to unlock postgame content: Brightmoon Tor Tower 3 (Zellea), Al-Cid recruitment (clear E5-15 → read An Elegant Letter → visit Targ Wood for ME-06), Montblanc (E5-12), The Five Kings (A5-14), ME-23 Of a Feather (defeat or mount Lv. 99 Redhawk for Armlet of Whispers), and after clearing all 300 Quest Report missions, read An Invitation to Combat → Sant D'alsa Bluff in Blackfrost for the 5-bout Lv. 99 Final Quest.",
             inlineMissionIds: ["E5-15", "ME-06", "E5-12", "A5-14", "ME-23"],
         },
     ],

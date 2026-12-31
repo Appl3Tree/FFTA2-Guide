@@ -33,9 +33,10 @@ import {
     getBlueMagickReference,
 } from "../../data/blueMagickReference";
 import {
-    JOB_REFERENCE_DETAILS,
+    CHOCOCRAFT_MOUNT_ABILITIES,
     getAbilityJobReferences,
     getJobAbilityReference,
+    getJobPrerequisites,
     type JobAbilityReference,
 } from "../../data/jobReferenceDetails";
 import {
@@ -557,6 +558,13 @@ function AbilityChecklistView({
         );
     }
 
+    const activeRace = !target.raceTargetId
+        ? RACE_ABILITY_TARGETS.some((r) => r.id === target.id)
+            ? target.label
+            : null
+        : (RACE_ABILITY_TARGETS.find((r) => r.id === target.raceTargetId)
+              ?.label ?? null);
+
     const targetAbilities = uniqueAbilitiesForTarget(target);
     const targetTrackingEnabled = isScopeEnabled(checklistKey, target.id);
     const completed = targetAbilities.filter((ability) =>
@@ -566,6 +574,7 @@ function AbilityChecklistView({
     const groups = target.groups
         .map((group) => {
             const specialExtra = getSpecialJobExtraAbilities(group.job);
+            const isChocoboKnight = group.job === "Chocobo Knight";
             const matchingAbilities = normalizedQuery
                 ? group.abilities.filter((ability) =>
                       trackingAbilitySearchText(ability, group.job).includes(
@@ -590,17 +599,33 @@ function AbilityChecklistView({
                     .join(" ")
                     .toLowerCase()
                     .includes(normalizedQuery);
+            const chococraftMatches =
+                Boolean(normalizedQuery && isChocoboKnight) &&
+                [
+                    group.job,
+                    "chococraft mount chocobo popocho animist",
+                    ...CHOCOCRAFT_MOUNT_ABILITIES.flatMap((move) => [
+                        move.name,
+                        move.mount,
+                        move.effect,
+                    ]),
+                ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(normalizedQuery);
             return {
                 ...group,
                 abilities: matchingAbilities,
                 specialExtra,
                 specialExtraMatches,
+                chococraftMatches,
             };
         })
         .filter(
             (group) =>
                 group.abilities.length > 0 ||
                 group.specialExtraMatches ||
+                group.chococraftMatches ||
                 (!normalizedQuery && Boolean(group.note)),
         );
     const searching = normalizedQuery.length > 0;
@@ -670,16 +695,22 @@ function AbilityChecklistView({
             ) : (
                 <div className="space-y-3 lg:max-h-[64vh] lg:overflow-y-auto lg:pr-2">
                     {groups.map((group) => {
+                        const jobPrerequisites = getJobPrerequisites(
+                            group.job,
+                            activeRace,
+                        );
                         if (
                             group.abilities.length === 0 &&
                             !group.specialExtraMatches
                         ) {
+                            const isChocoboKnight =
+                                group.job === "Chocobo Knight";
                             return (
                                 <section
                                     key={group.job}
-                                    className="rounded-md border border-stone-300 bg-white px-3 py-3 sm:px-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+                                    className="overflow-hidden rounded-md border border-stone-300 bg-white dark:border-zinc-800 dark:bg-zinc-950/60"
                                 >
-                                    <div className="flex min-h-11 items-start justify-between gap-3">
+                                    <div className="flex min-h-11 items-start justify-between gap-3 bg-[#faf5ea] px-3 py-3 sm:px-4 dark:bg-zinc-900/80">
                                         <span className="min-w-0">
                                             <span className="block font-semibold text-stone-950 dark:text-zinc-100">
                                                 {group.job}
@@ -696,9 +727,94 @@ function AbilityChecklistView({
                                             ) : null}
                                         </span>
                                         <span className="shrink-0 text-xs text-stone-600 dark:text-zinc-400">
-                                            Reference only
+                                            {isChocoboKnight
+                                                ? `${CHOCOCRAFT_MOUNT_ABILITIES.length} mount skills (non-AP)`
+                                                : "Reference only"}
                                         </span>
                                     </div>
+                                    {isChocoboKnight ? (
+                                        <div className="space-y-2.5 border-t border-stone-200 px-3 py-3 text-xs leading-relaxed sm:px-4 dark:border-zinc-800">
+                                            <p>
+                                                <span className="font-semibold text-stone-800 dark:text-zinc-200">
+                                                    Unlock:
+                                                </span>{" "}
+                                                <span className="text-stone-700 dark:text-zinc-300">
+                                                    {jobPrerequisites ??
+                                                        "Complete Quest C4-05 (Popocho's Chocobos), master 2 Animist A-abilities."}
+                                                </span>
+                                            </p>
+                                            <p className="text-stone-700 dark:text-zinc-300">
+                                                <span className="font-semibold text-stone-800 dark:text-zinc-200">
+                                                    Mounting:
+                                                </span>{" "}
+                                                Bring an eligible Moogle Chocobo
+                                                Knight, lower the wild chocobo
+                                                to HP-Critical on dry ground
+                                                with no debuffs (such as
+                                                Berserk), move adjacent, and
+                                                select Mount. Mount skills are
+                                                not mastered with AP and do not
+                                                count toward AP-mastery totals.
+                                            </p>
+                                            <div className="overflow-x-auto rounded border border-stone-200 dark:border-zinc-800">
+                                                <table className="w-full border-collapse text-left text-xs">
+                                                    <thead>
+                                                        <tr className="border-b border-stone-200 bg-[#f6f1e7] text-[11px] uppercase tracking-wide text-stone-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                                                            <th className="px-2.5 py-1.5 font-semibold">
+                                                                Skill
+                                                            </th>
+                                                            <th className="px-2.5 py-1.5 font-semibold">
+                                                                Mount
+                                                            </th>
+                                                            <th className="px-2.5 py-1.5 font-semibold">
+                                                                MP / Range
+                                                            </th>
+                                                            <th className="px-2.5 py-1.5 font-semibold">
+                                                                Effect
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-stone-200 dark:divide-zinc-800">
+                                                        {CHOCOCRAFT_MOUNT_ABILITIES.map(
+                                                            (move) => (
+                                                                <tr
+                                                                    key={
+                                                                        move.id
+                                                                    }
+                                                                >
+                                                                    <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-stone-900 dark:text-zinc-100">
+                                                                        {
+                                                                            move.name
+                                                                        }
+                                                                    </td>
+                                                                    <td className="whitespace-nowrap px-2.5 py-1.5 text-stone-700 dark:text-zinc-300">
+                                                                        {
+                                                                            move.mount
+                                                                        }
+                                                                    </td>
+                                                                    <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] text-stone-700 dark:text-zinc-300">
+                                                                        {move.mp !=
+                                                                        null
+                                                                            ? `${move.mp} MP`
+                                                                            : "0 MP"}{" "}
+                                                                        ·{" "}
+                                                                        {
+                                                                            move.range
+                                                                        }
+                                                                    </td>
+                                                                    <td className="px-2.5 py-1.5 text-stone-700 dark:text-zinc-300">
+                                                                        {
+                                                                            move.effect
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+                                                            ),
+                                                        )}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    ) : null}
                                 </section>
                             );
                         }
@@ -709,7 +825,6 @@ function AbilityChecklistView({
                         const groupComplete = group.abilities.filter((ability) =>
                             checked[progressKey(target.id, ability.id)],
                         ).length;
-                        const jobReference = JOB_REFERENCE_DETAILS[group.job];
 
                         return (
                             <section
@@ -765,8 +880,8 @@ function AbilityChecklistView({
                                                     Unlock:
                                                 </span>{" "}
                                                 <span className="text-stone-700 dark:text-zinc-400">
-                                                    {jobReference?.prerequisites ??
-                                                        "Available immediately"}
+                                                    {jobPrerequisites ??
+                                                        "Base starting job (available immediately)"}
                                                 </span>
                                             </p>
                                             {group.job === "Blue Mage" ? (

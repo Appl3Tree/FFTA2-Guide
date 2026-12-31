@@ -8,14 +8,14 @@ const BESPOKE_GUIDANCE: Readonly<Record<string, readonly string[]>> = {
         "Do not try to clear the map because monsters keep arriving. Remove only enemies that block a route or threaten the party, and check levels before attacking under Harming the Weak.",
     ],
     "EX-01": [
-        "Ignore the continuing reinforcements and concentrate damage on Illua; defeating her is the only win condition.",
-        "Illua is a fast mover, so equip Ninja Tabi to keep up. Send the strongest attackers directly and keep a ranged attacker and healer ready.",
-        "Buffs are forbidden. Build around direct damage and healing while concentrating solely on Illua.",
+        "Prepare gear for BOTH EX-01 and EX-02 before entering the Zellea marker — there is no shop or area-map break between them.",
+        "Buffs are forbidden — rely on direct healing and status-immunity gear. Ninja Tabi boosts Move, while Jump 5, flight (Gria), or Faerie Shoes opens the high-ground shortcut.",
+        "Open the battlefield treasure chest and uphold Forbidden: Buffs before defeating Illua for The End?; crystal spawns are finite rather than infinite.",
     ],
     "EX-02": [
-        "Spread mobile units toward the Wisp's three possible positions. Damage the Wisp until it moves, follow it, and destroy it before trying to attack the Core.",
-        "The Pod is slow but its Syphonja is dangerous. Keep recovery ready while the Core heals the Wisp, then remove the Pod before committing everyone to the Core.",
-        "When the Core creates dark crystals with Rewind, reclaim or destroy them before its next turn to weaken the incoming full-party attack. Unequip reaction abilities before the battle.",
+        "All three components (Wisp, Pod, and Core) are active concurrently. Unequip all reaction abilities before entering.",
+        "Split mobile attackers across the left, center, and right stone rings to destroy the Wisp (lifting Core protection); destroy the Pod first or in parallel to open right-side access and satisfy All or Nothing before finishing Core.",
+        "When Rewind lights battlefield stones (dark crystals), send adjacent units to reclaim their energy before Grand Cross punishes allies near lit stones.",
     ],
 };
 

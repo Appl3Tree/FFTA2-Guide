@@ -210,9 +210,9 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Bladed weapons are forbidden; equip legal weapons or use commands that do not invoke the equipped blade.",
     ],
     "D4-01": [
-        "The Alchemist is the only required target. Remove the two Headless and Ranger if they block the route, but do not harm the protected female Raptor under the law.",
-        "PERMANENT MISSABLE CUTOFF: Visit Sant D'alsa Bluff right after accepting D4-01 or clearing the Aisenfield fight — before crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar, which triggers the hard permanent lock on ME-08 (Flutegrass Battle).",
-        "Flutegrass can make the Shining Lute, but that lute has another acquisition route; the Brilliant Theorbo from the standard request is the harder instrument to replace.",
+        "PERMANENT MISSABLE DETOUR (ME-08): Inside Making Music, check Sant D'alsa Bluff (The Zegrots Stones) right after accepting the bill — if the encounter is not there yet, clear the Aisenfield fight and go STRAIGHT to Sant D'alsa Bluff before returning to Fluorgis to turn in Strawood or before crafting Hurdy's Request in the Bazaar.",
+        "In Aisenfield, the Alchemist is the only required target. Avoid hitting the protected female Gria Raptor (including splash damage) under Harming Females, watch for the Ranger's traps and Mirror Items (which reverses item effects), and burst the Alchemist early if attempting I Activate My Trap Card!.",
+        "One-time Bazaar tradeoff (Hurdy's Request): Only 1 Strawood exists per save, making the two recipes mutually exclusive. Flutegrass is ONLY for Shining Lute (Strawood + Flutegrass, teaches Magick Ballad; another Shining Lute is winnable in D1-07 The Rivalry of the Rupies). Brilliant Theorbo uses Spiral Vine + Strawood (also obtainable by aiming for a round-four clear in E1-04 Bonga Bugle - Mistleaf or drawing Special Rank A in ME-44 The Luck-Stick Trader in Fluorgis).",
     ],
     "D4-09": [
         "Thieves can break the Being Robbed law by stealing from adjacent units. Use ranged attacks and magick to keep them from reaching the party.",
@@ -249,9 +249,9 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Ignore Opportunity Command prompts because using one violates the law.",
     ],
     "E2-08": [
-        "Survey all six sparkling markers and keep moving. Defeated monsters are replaced, so trying to clear the map wastes turns.",
-        "Charge the purple points to fire the mage cannon when the strongest monsters block multiple routes.",
-        "Use adjacent or point-blank actions only when attacking, because targeting distant units is forbidden.",
+        "Requires a GAME COMPLETE reload after the finale. Survey all six sparkling markers with fast, split runners — defeated monsters are endlessly replaced, so skip full clears unless farming.",
+        "Optional Magick Cannon: purple Charge tiles appear separately from the six survey sparkles; charging them fires the Magick Cannon to soften blocking monsters (do not confuse them with survey points).",
+        "Use adjacent/point-blank actions when attacking because targeting distant units (2+ tiles away) breaks the law.",
     ],
     "E2-13": [
         "Focus the five Ghosts and Wraith one at a time before their status and self-healing effects prolong the battle.",
@@ -284,9 +284,9 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "After this mission, Adelle temporarily leaves when the clan next enters a pub. Her equipped items return to the inventory, and advancing the story promptly brings her recovery quest into reach.",
     ],
     "E5-06": [
-        "Luso must use Talk on Adelle three times to complete the mission; defeating her does not satisfy the objective.",
-        "Send five allies to contain the two Zaghnals, two Pit Beasts, and Thunder Drake while Luso closes safely into talk range.",
-        "Ranged weapons are forbidden, so use magick, melee abilities, or other legal commands to keep the monsters away from Luso.",
+        "Two valid victory routes: move Luso adjacent to Adelle and select Talk on three turns (Juggler Smile Toss accelerates this), OR KO Adelle directly — both clear the battle with no permanent party loss.",
+        "Send teammates to contain the two Zaghnals, two Pit Beasts, and Thunder Drake (avoid feeding it Lightning) while Luso approaches off Lennart's line and avoids traps.",
+        "Ranged weapons are forbidden, so use magick, melee abilities, or other legal commands for the So Close, Yet So Far Away challenge.",
     ],
     "E5-08": [
         "Remove the Blue Mage first to stop Bad Breath and Screech from spreading status effects.",
@@ -294,14 +294,15 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Actions by Gria are forbidden, so bench Gria units or have them wait.",
     ],
     "E5-15": [
-        "Al-Cid is the only legal and required target. Attacking any Viera in his escort breaks the law.",
-        "Bring the strongest direct attackers and burst Al-Cid down; he spends much of the fight covering his allies rather than attacking.",
-        "If the escort interferes, endure or reposition around the Sniper and Green Mage rather than damaging them.",
+        "Al-Cid is the only legal and required target. Attacking any Viera in his escort (including splash) breaks Harming Viera.",
+        "Bring focused single-target damage and burst Al-Cid down while enduring or repositioning around the Sniper and Green Mage.",
+        "Clearing this duel does NOT recruit Al-Cid immediately — finish the finale, save and reload GAME COMPLETE, read An Elegant Letter, and visit Targ Wood (ME-06).",
     ],
     "ME-08": [
-        "Eliminate the Lilith and Banshee first. The Lilith can inflict status effects and halve current HP with Twister, while the Banshee can use Holy and Petrifying Rattle.",
-        "Handle the two Sprites and Dreamhares after the priority targets, and do not rely on Items because using them is forbidden.",
-        "The Flutegrass reward is unique and missable. Keep it for either the Shining Lute recipe or the Brilliant Theorbo opportunity tied to the main story.",
+        "While Making Music is active, check Sant D'alsa Bluff for the Zegrots Stones. If the battle is not there yet, go straight there after the Aisenfield fight, before turning in Strawood in Fluorgis or crafting either instrument.",
+        "Items are forbidden. Prepare Esuna and Cura or protective gear. Prioritize the Banshee (Lv. ? Holy and Petrifying Rattle) and Lilith (Night and Twister). Use ranged skills or spells against the Sprite with Counter, then clear the Dreamhares.",
+        "Take the unique Flutegrass. Only the Shining Lute uses it; the Brilliant Theorbo uses Spiral Vine. Both recipes need the single Strawood, so you can make only one of them in the Bazaar.",
+        "The Rivalry of the Rupies (D1-07) awards another Shining Lute. For Brilliant Theorbo, aim for a round-four Mistleaf clear (E1-04) or try for Special Rank A at the Luck-Stick Trader (ME-44).",
     ],
     "ME-09": [
         "Only three clan members may deploy, but House Bowen joins the hunt and turns the battle into seven allies against Klesta.",
@@ -309,14 +310,14 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Finish the last portion of Klesta's HP quickly because Fortify and Devour make a prolonged critical-health phase dangerous. Do not use Opportunity Commands.",
     ],
     "ME-11": [
-        "Focus one tortoise at a time, starting with the smaller Great Tortoises before the Toughskins and Adamantitan can close in together.",
-        "Do not leave a Great Tortoise at single-digit HP because Limit Glove can deal extreme damage. Finish each target cleanly.",
-        "Use ranged attacks or air magick against the slow enemies, and stop the Toughskins before Resonate can Disable bladed-weapon users. Grouping is forbidden.",
+        "To learn Blue Magick here, bring Learn, Reraise (e.g. Angel Ring), and Shelling Beast Lore (Conch Shell): save one Great Tortoise, chip it to 1–9 HP so it casts Limit Glove (Cornered) onto a Reraised learner, and preserve the Adamantitan separately for Matra Magick.",
+        "Otherwise focus one tortoise at a time and finish Great Tortoises cleanly from above single-digit HP so Limit Glove cannot punish the party.",
+        "Use ranged attacks or air magick, remove Toughskins before Resonate Disables bladed weapons, and end every turn separated under Grouping.",
     ],
     "ME-17": [
-        "Remove the two Ahrimans and the Plague first. Their gaze attacks spread status effects, Roulette can cause an instant KO, and Sten Needle can place traps.",
-        "Avoid ending turns facing the gaze users, then handle the Black Chocobo before clearing the Giant Tortoise and Yellow Jelly.",
-        "Copycat actions are forbidden. This battle can also provide an opportunity to capture the Black Chocobo if the clan has the required ability.",
+        "To learn Roulette, bring Learn and Reraise (no KO immunity), clear the other foes, and preserve one Ahriman or Plague until it casts Roulette naturally (Beastmaster cannot force Roulette).",
+        "Otherwise remove the two Ahrimans and the Plague first to stop gaze statuses and Roulette, then handle the Black Chocobo (capturable with a Chocobo Knight) before clearing the Great Tortoise and Yellow Jelly.",
+        "Copycat is forbidden — vary actual commands each turn (moving or waiting does not reset Copycat).",
     ],
     "ME-19": [
         "Defeat the Deathscythe first because it can inflict Stop, Disable, Immobilize, and Doom, then remove the two Lamias before Twister repeatedly halves current HP.",

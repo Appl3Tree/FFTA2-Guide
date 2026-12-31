@@ -137,10 +137,10 @@ for (const missionProperty of missionInitializer.properties) {
     }
 }
 
-if (missionLinkedCount !== 111) {
+if (missionLinkedCount !== 112) {
     findings.push({
         type: "mission-link-count",
-        expected: 111,
+        expected: 112,
         actual: missionLinkedCount,
     });
 }

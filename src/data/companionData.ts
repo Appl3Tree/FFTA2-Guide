@@ -80,83 +80,83 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Clear ME-08 at Sant D'alsa Bluff right after accepting D4-01 or clearing its Aisenfield fight — crafting/buying Hurdy's Request in the Bazaar permanently locks out ME-08 and Flutegrass.",
+            "Clear ME-08 at Sant D'alsa Bluff inside Making Music (right after accepting D4-01 or straight after Aisenfield) — before turning in Strawood in Fluorgis or crafting Hurdy's Request in the Bazaar.",
     },
     "D4-01": {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Strawood is 1 per save and Flutegrass is permanently missable if Hurdy's Request is crafted before ME-08. The unchosen Bazaar instrument remains recoverable via D1-07 (Shining Lute) or E1-04 4–5 rounds / ME-44 Special Rank A (Brilliant Theorbo).",
+            "Strawood is 1 per save and Flutegrass (ME-08) is permanently missable if skipped before turning in / crafting Hurdy's Request. The unchosen Bazaar instrument remains recoverable via D1-07 (Shining Lute) or E1-04 round-four clear / ME-44 Special Rank A (Brilliant Theorbo).",
     },
     "D4-07": {
-        status: "permanent",
-        label: "Permanent — Gone Forever",
+        status: "recoverable",
+        label: "Recoverable Later",
         method:
-            "Must be cleared BEFORE starting E5-16 (The Ritual) so Ezel's card stops Illua from banishing the Judge on Turn 0 (otherwise My Judge! is permanently lost on this save).",
+            "D4-07 itself stays available for side quests, but you must clear it for Ezel's card BEFORE entering E5-16 (The Ritual) and uphold Harming Males for the first-clear My Judge! window.",
     },
     "D4-16": {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Fire all 4 purple magickal cannon Charge nodes before defeating Neukhia Pod to earn the one-shot Fire The Cannon! RetroAchievement.",
+            "Trigger 4 magickal cannon firings (charging each set of currently lit purple points) before defeating Neukhia Pod to earn the one-shot Fire The Cannon! challenge.",
     },
     "E5-16": {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Clear D4-07 first and uphold Harming Males for the one-shot My Judge! RetroAchievement; postgame cleanup remains open afterward.",
+            "First-clear window for My Judge!: enter with Ezel's card from D4-07 AND uphold Harming Males (leave the male Time Mage and Arcanist alone).",
     },
     "EX-01": {
-        status: "permanent",
-        label: "Permanent — Gone Forever",
+        status: "recoverable",
+        label: "Recoverable Later",
         method:
-            "Open the battlefield chest and uphold Forbidden: Buffs before defeating the target for the one-shot The End? RetroAchievement.",
+            "First-attempt warning: open the battlefield chest and uphold Forbidden: Buffs before defeating the target (save before entering; Zellea finale remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
     },
     "EX-02": {
-        status: "permanent",
-        label: "Permanent — Gone Forever",
+        status: "recoverable",
+        label: "Recoverable Later",
         method:
-            "Destroy both auxiliary targets before the central core for the one-shot All or Nothing RetroAchievement.",
+            "First-attempt warning: destroy both auxiliary components before the central core and unequip Reaction Abilities (save before entering; Zellea finale remains replayable on a completed save, though RetroAchievements replay eligibility is unverified).",
     },
     "A2-01": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Silversun — play manually (dispatching forfeits Belias's one-time Gigas Pendant!).",
+        method: "Repeats yearly in Silversun — play manually (dispatching forfeits that run's Gigas Pendant, but the Cup can be repeated manually next year).",
     },
     "A2-05": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Ashleaf — play manually (dispatching forfeits Mateus's Corsage of Corruption!).",
+        method: "Repeats yearly in Ashleaf — play manually (dispatching forfeits that run's Corsage of Corruption, but the Cup repeats manually next year).",
     },
     "A2-09": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Mistleaf — play manually (dispatching forfeits Adrammelech's Raging Brooch!).",
+        method: "Repeats yearly in Mistleaf — play manually (dispatching forfeits that run's Raging Brooch, but the Cup repeats manually next year).",
     },
     "A2-13": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Emberleaf — play manually (dispatching forfeits Hashmal's Pin of Order!).",
+        method: "Repeats yearly in Emberleaf — play manually (dispatching forfeits that run's Pin of Order, but the Cup repeats manually next year).",
     },
     "A3-01": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Plumfrost — play manually (dispatching forfeits Famfrit's Ewer of Darkness!).",
+        method: "Repeats yearly in Plumfrost — play manually (dispatching forfeits that run's Ewer of Darkness, but the Cup repeats manually next year).",
     },
     "A3-05": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Skyfrost — play manually (dispatching forfeits Chaos's Ring of the Wheel!).",
+        method: "Repeats yearly in Skyfrost — play manually (dispatching forfeits that run's Ring of the Wheel, but the Cup repeats manually next year).",
     },
     "A3-09": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Bloodfire — play manually (dispatching forfeits Cúchulainn's Tainted Cufflink!).",
+        method: "Repeats yearly in Bloodfire — play manually (dispatching forfeits that run's Tainted Cufflink, but the Cup repeats manually next year).",
     },
     "A3-13": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Repeats yearly in Coppersun — play manually (dispatching forfeits Exodus's Gift of the Judge-Sal!).",
+        method: "Repeats yearly in Coppersun — play manually (dispatching forfeits that run's Gift of the Judge-Sal, but the Cup repeats manually next year).",
     },
     "B5-03": {
         status: "recoverable",
@@ -176,7 +176,7 @@ export const MISSION_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
     "E1-04": {
         status: "recoverable",
         label: "Recoverable Later",
-        method: "Alternate Brilliant Theorbo source at 4–5 rounds (1–3 rounds awards Nirvana instead).",
+        method: "Alternate Brilliant Theorbo source (aim for a round-four clear; very fast clears award Nirvana instead).",
     },
     "ME-44": {
         status: "recoverable",
@@ -195,13 +195,13 @@ export const BAZAAR_RECOVERY_META: Readonly<Record<string, RecoveryMeta>> = {
         status: "permanent",
         label: "Permanent — Gone Forever",
         method:
-            "Flutegrass ingredient is permanently missable if Hurdy's Request is crafted before ME-08 (Sant D'alsa Bluff). Shining Lute itself is recoverable via D1-07 The Rivalry of the Rupies.",
+            "Flutegrass (ME-08, Sant D'alsa Bluff) is permanently missable if skipped before turning in Strawood / crafting Hurdy's Request. Shining Lute itself is also winnable via D1-07 The Rivalry of the Rupies.",
     },
     "hurdys-request-rank-b-brilliant-theorbo": {
         status: "recoverable",
         label: "Recoverable Later",
         method:
-            "Strawood is 1 per save, but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf in 4–5 rounds (1–3 rounds gives Nirvana) or ME-44 Special Rank A.",
+            "Uses the sole Strawood (mutually exclusive in the Bazaar with Shining Lute), but Brilliant Theorbo remains recoverable via E1-04 Bonga Bugle - Mistleaf (aim for round four; very fast clears award Nirvana) or ME-44 Special Rank A.",
     },
 };
 
@@ -230,14 +230,21 @@ export function getRetroRecoveryMeta(
         return {
             status: "permanent",
             label: "Permanent — Gone Forever",
-            method: "Clear D4-07 (I've Been Had, Kupo!) BEFORE starting E5-16 or Illua banishes the Judge on Turn 0.",
+            method: "Enter E5-16 with Ezel's card from D4-07 AND uphold Harming Males on your first clear (E5-16 is non-repeatable).",
         };
     }
     if (achievementId === "ra-fire-the-cannon") {
         return {
             status: "permanent",
             label: "Permanent — Gone Forever",
-            method: "Fire all 4 purple Charge cannon nodes in D4-16 Phase 2 before killing Neukhia Pod.",
+            method: "Trigger 4 magickal cannon firings (charging each set of currently lit purple points) in D4-16 Phase 2 before defeating Neukhia Pod.",
+        };
+    }
+    if (achievementId === "ra-the-end" || achievementId === "ra-all-or-nothing") {
+        return {
+            status: "recoverable",
+            label: "Recoverable Later",
+            method: "First-attempt strongly recommended (keep a pre-finale save): the Zellea finale remains replayable on a completed save, though RetroAchievements replay trigger eligibility is unverified.",
         };
     }
     if (isMissable) {
@@ -343,19 +350,19 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
     },
     "B2-11": {
         missionId: "B2-11",
-        bossName: "3× Bomb + 2× Red Marshmallow + 2× Floating Eye",
+        bossName: "3× Bomb + 1× Red Marshmallow + 2× Floating Eye",
         roleLabel: "Story Boss",
-        weakness: "Bombs & Red Marshmallows: Ice",
-        immuneOrAbsorb: "Bombs & Red Marshmallows: Absorb Fire",
-        mustStealOrLoot: "Clear without any unit Poisoned (RA 'Sleeping Death') · Unlocks Auction House & drops Platinum ×5",
-        strategy: "Spread out and one-round Bombs with Ice spells so they never sit at critical HP.",
-        killMoveAndLawWarning: "Bombs trigger Critical: Quicken + Self-Destruct; Eyes use Confuse/Death Dive · Law bans Restoring MP.",
+        weakness: "Bombs & Red Marshmallow: Ice",
+        immuneOrAbsorb: "Bombs & Red Marshmallow: Absorb Fire",
+        mustStealOrLoot: "Clear without Poison (RA 'Sleeping Death'); Red Marshmallow teaches Unction (Oil) · Unlocks Auction House & Platinum ×5",
+        strategy: "Spread out and burst Bombs from above critical HP (one Bomb has Critical: Quicken before Self-Destruct); hit the flan with Ice/Water.",
+        killMoveAndLawWarning: "Critical: Quicken Self-Destruct on one Bomb; Flan's Oil + Fire heals Bombs; Eyes' Gnaw can Poison · Law bans Restoring MP.",
         recovery: "permanent",
         recoveryNote: "One-shot RA 'Sleeping Death' during B2-11.",
     },
     "B2-16": {
         missionId: "B2-16",
-        bossName: "Lord of the Flowsand (Yowie) + 3× Antlion",
+        bossName: "Lord of the Flowsand (Yowie) + 2× Initial Antlion (Pit Beast reinforcements)",
         roleLabel: "Story Boss",
         weakness: "Air (Yowie & Antlions)",
         immuneOrAbsorb: "Yowie: Immune Earth · Antlions: Absorb Earth",
@@ -419,23 +426,23 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Headless: Air · Alchemist/Ranger: Neutral",
         immuneOrAbsorb: "Raptor is protected by Harming Females law",
-        mustStealOrLoot: "Unique Strawood (1 per save!) — DO NOT craft Hurdy's Request before clearing ME-08 at Sant D'alsa Bluff!",
-        strategy: "Unequip Counter/Bonecrusher so retaliations never hit the female Gria Raptor; rush the Alchemist to end early.",
-        killMoveAndLawWarning: "Ranger's Mirror Items reflects potions/status items; Alchemist controls Headless · Law bans Harming Females.",
+        mustStealOrLoot: "Unique Strawood (1 per save!) — Clear ME-08 at Sant D'alsa Bluff BEFORE turning in Strawood or crafting Hurdy's Request!",
+        strategy: "Focus the Alchemist (only required target) while keeping direct and splash damage off the female Gria Raptor; route around Ranger traps.",
+        killMoveAndLawWarning: "Ranger's Mirror Items reverses item effects (e.g. heals become damage); Alchemist controls Headless · Law bans Harming Females.",
         recovery: "permanent",
-        recoveryNote: "HARD CUTOFF: Clear ME-08 before crafting Hurdy's Request or Flutegrass is gone forever.",
+        recoveryNote: "HARD CUTOFF: Clear ME-08 inside Making Music before turning in Strawood or crafting Hurdy's Request.",
     },
     "ME-08": {
         missionId: "ME-08",
         bossName: "Flutegrass Pack (Lilith + Banshee + 2× Sprite + 2× Dreamhare)",
         roleLabel: "Cutoff Boss",
-        weakness: "Lilith/Sprites: Check bestiary · Focus Lilith & Banshee first",
-        immuneOrAbsorb: "Sprites may carry Counter",
-        mustStealOrLoot: "PERMANENT UNIQUE LOOT: Flutegrass (1 per save, locked forever once Hurdy's Request is crafted/bought!)",
-        strategy: "Burst Lilith & Banshee turn 1–2 with spells/ranged skills; bring White Mage/Bishop Esuna & Cura (Items banned!).",
-        killMoveAndLawWarning: "Banshee's Petrifying Rattle (Stone) & Holy; Lilith's Twister (halves HP) & Night · Law bans Items.",
+        weakness: "Focus Banshee & Lilith first; ranged/magick against Counter Sprite",
+        immuneOrAbsorb: "One Sprite carries Counter",
+        mustStealOrLoot: "PERMANENT UNIQUE LOOT: Flutegrass (only for Shining Lute — clear BEFORE turning in Strawood or crafting Hurdy's Request!)",
+        strategy: "Burst Banshee & Lilith first with spells/ranged skills; bring White Mage Esuna & Cura or immunity gear (Items banned!).",
+        killMoveAndLawWarning: "Banshee's Petrifying Rattle (Stone) & Lv. ? Holy; Lilith's Twister (halves HP) & Night · Law bans Items.",
         recovery: "permanent",
-        recoveryNote: "Permanent — Gone Forever once Hurdy's Request is crafted/bought in the Bazaar.",
+        recoveryNote: "Permanent — Gone Forever once Making Music is turned in / Hurdy's Request is crafted.",
     },
     "D4-06": {
         missionId: "D4-06",
@@ -455,11 +462,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Cutoff Boss",
         weakness: "Neutral",
         immuneOrAbsorb: "None",
-        mustStealOrLoot: "CRITICAL PRE-E5-16 UNLOCK: Grants Ezel's card automatically in E5-16 to prevent Illua from banishing the Judge!",
-        strategy: "Only Nezzel must fall to win — rush Nezzel while disrupting Time Mage Stop/Slow and Green Mage Sleep/Blind.",
-        killMoveAndLawWarning: "Nezzel's Flare & Toad hit hard · Law bans Height >= 10 (check tile elevation before moving).",
-        recovery: "permanent",
-        recoveryNote: "Clear BEFORE E5-16 (The Ritual) or 'My Judge!' RetroAchievement is permanently lost.",
+        mustStealOrLoot: "PRE-E5-16 WINDOW: Grants Ezel's card (keeps the Judge on field in E5-16 so you can uphold Harming Males for My Judge!)",
+        strategy: "Only Nezzel must fall to win — rush or control Nezzel while watching Time Mage Slow/Stop and Green Mage Sleep/Blind/Silence.",
+        killMoveAndLawWarning: "Nezzel's Flare & Toad hit hard · Law bans ending a turn at Height >= 10 (crossing high tiles is fine).",
+        recovery: "recoverable",
+        recoveryNote: "D4-07 itself stays playable afterward, but Ezel's card must be earned BEFORE entering E5-16 for My Judge!.",
     },
     "D4-11": {
         missionId: "D4-11",
@@ -479,9 +486,9 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Story Boss",
         weakness: "Phase 2 Plagues: Holy · Illua & Pod: Neutral",
         immuneOrAbsorb: "Illua: Status-immune, Reflex evades basic attacks · Plagues: Absorb Dark",
-        mustStealOrLoot: "Phase 2 RA 'Fire The Cannon!': trigger ALL 4 purple Charge cannon nodes before defeating Neukhia Pod!",
-        strategy: "Phase 1: Bring Reraise (Judge banished Turn 0!) and bypass Illua's Reflex with skills/magick. Phase 2: Cycle all 4 Charge tiles before finishing Pod.",
-        killMoveAndLawWarning: "Phase 1: Turn-0 Judge Banish + Dimensional Rift (cuts HP 75%) · Phase 2 Law bans Opportunity Commands.",
+        mustStealOrLoot: "Phase 2 RA 'Fire The Cannon!': trigger 4 cannon FIRINGS (charge each set of lit purple points until it fires, repeat ×4) before killing Pod!",
+        strategy: "Phase 1: Bring pre-applied Reraise (Judge banished Turn 0!) and bypass Reflex with skills/magick. Phase 2 (Judge returns): split mobile units to charge all lit purple points for 4 cannon explosions before finishing Pod.",
+        killMoveAndLawWarning: "Phase 1: Turn-0 Judge Banish + Dimensional Rift (cuts HP 75%) · Phase 2 Law bans Opportunity Commands (Charge is legal).",
         recovery: "permanent",
         recoveryNote: "One-shot RA 'Fire The Cannon!' per save during D4-16 Phase 2.",
     },
@@ -504,7 +511,7 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         weakness: "Thunder Drake: Water · Pit Beasts: Air",
         immuneOrAbsorb: "Thunder Drake: Absorbs Lightning · Pit Beasts: Absorb Earth",
         mustStealOrLoot: "Rewards Orichalcum ×1 · Unlocks Adelle's Heritor chain (ME-01 → EX-03) & Frimelda (B5-07)",
-        strategy: "DO NOT kill Adelle — have Luso Talk to her 3 times while teammates clear the Thunder Drake & monsters.",
+        strategy: "Move Luso adjacent and Talk to Adelle on 3 turns (Juggler Smile Toss speeds this up), OR KO Adelle directly — both clear the fight with no party loss.",
         killMoveAndLawWarning: "Thunder Drake Geomancy + lightning AoE · Law bans Ranged Weapons (bows/guns/cards).",
         recovery: "permanent",
         recoveryNote: "One-shot RA 'So Close, Yet So Far Away' during E5-06.",
@@ -536,28 +543,28 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
     "EX-01": {
         missionId: "EX-01",
         bossName: "Illua (Grimoire-Empowered Nightshade) + 2× Behemoth",
-        spoilerSafeName: "Inner Sanctum Primary Target + 2× Heavy Escorts",
+        spoilerSafeName: "Zellea Finale Primary Target + 2× Heavy Escorts",
         roleLabel: "Finale Boss",
         weakness: "Primary Target: Neutral · Behemoths: Ice",
         immuneOrAbsorb: "Primary Target: Status-immune, high Speed & mobility",
-        mustStealOrLoot: "Open the single battlefield treasure chest AND uphold Forbidden: Buffs before winning (RA 'The End?')!",
-        strategy: "Equip Ninja Tabi (+2 Move), rush the chest first, ignore infinite reinforcements, and pour raw direct damage into the boss.",
-        killMoveAndLawWarning: "Heavy burst + infinite reinforcements · Law bans Buffs (no Haste/Protect/Shell/Reraise casts!).",
-        recovery: "permanent",
-        recoveryNote: "One-shot RA 'The End?' — save before entering the finale sequence.",
+        mustStealOrLoot: "First-attempt challenge: open the battlefield treasure chest AND uphold Forbidden: Buffs before winning (RA 'The End?')!",
+        strategy: "Prep for BOTH EX-01 and EX-02 before entering Zellea. Use Jump 5 / flight / Faerie Shoes for the high shortcut (Ninja Tabi for Move), grab the chest, and focus direct damage on the boss.",
+        killMoveAndLawWarning: "Sheol mass status swing + finite crystal spawns · Law bans Buffs (no Haste/Protect/Shell/Reraise casts!).",
+        recovery: "recoverable",
+        recoveryNote: "First-attempt recommended (keep pre-finale save; Zellea finale is replayable on a clear save, though RA replay eligibility is unverified).",
     },
     "EX-02": {
         missionId: "EX-02",
-        bossName: "Neukhia (Wisp → Pod → Core)",
-        spoilerSafeName: "Rift Final Entity (3 Connected Parts)",
+        bossName: "Neukhia (Wisp · Pod · Core — Concurrent Components)",
+        spoilerSafeName: "Rift Final Entity (3 Concurrent Components)",
         roleLabel: "Finale Boss",
         weakness: "Holy & Non-elemental bypass resistances",
         immuneOrAbsorb: "Absorbs Dark · Halves Air, Earth, Fire, Ice, Lightning, Water",
-        mustStealOrLoot: "Destroy BOTH Wisp and Pod BEFORE Core for RA 'All or Nothing'!",
-        strategy: "Split mobile units to trap Wisp, burn Pod before Syphonja drains the squad, then destroy Rewind crystals to damage Core.",
-        killMoveAndLawWarning: "Pod's Syphonja + Core's Rewind dark crystals nuke the party · Law bans Reaction Abilities (UNEQUIP ALL!).",
-        recovery: "permanent",
-        recoveryNote: "One-shot RA 'All or Nothing' — unequip every Reaction Ability before entering.",
+        mustStealOrLoot: "First-attempt challenge: destroy BOTH auxiliary components before the central core for RA 'All or Nothing'!",
+        strategy: "Split mobile units across left/center/right stone rings for the teleporting Wisp (lifts Core protection); kill Pod first or in parallel to open right-side access; interact with Rewind-lit stones before Grand Cross.",
+        killMoveAndLawWarning: "Pod's Syphonja/Telega + Core's Rewind/Grand Cross near lit stones · Law bans Reaction Abilities (UNEQUIP ALL!).",
+        recovery: "recoverable",
+        recoveryNote: "First-attempt recommended (keep pre-finale save; Zellea finale is replayable on a clear save, though RA replay eligibility is unverified).",
     },
     // Scion & Endgame Boss Quick-Cards
     "A2-01": {
@@ -566,11 +573,11 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         roleLabel: "Scion Encounter",
         weakness: "Varies by bracket clan",
         immuneOrAbsorb: "3-round tournament (Silversun)",
-        mustStealOrLoot: "PLAY MANUALLY (NEVER DISPATCH!): Awards Gigas Pendant (Belias — Fire AoE Scion)",
-        strategy: "Accept in Camoa during Silversun and fight manually; dispatching permanently forfeits the Cup Scion accessory reward.",
-        killMoveAndLawWarning: "Dispatching forfeits the one-time Gigas Pendant! Check each round's law.",
+        mustStealOrLoot: "PLAY MANUALLY (DO NOT DISPATCH): Awards Gigas Pendant (Belias — Fire AoE Scion)",
+        strategy: "Accept in Camoa during Silversun and fight manually; dispatching forfeits that run's Scion accessory (though the Cup repeats annually if you need to win it manually later).",
+        killMoveAndLawWarning: "Dispatching forfeits that run's Gigas Pendant! Check each round's law.",
         recovery: "recoverable",
-        recoveryNote: "Cup returns yearly in Silversun if skipped, but never dispatch it.",
+        recoveryNote: "Cup returns yearly in Silversun — play manually on a run to claim Gigas Pendant.",
     },
     "A2-05": {
         missionId: "A2-05",
@@ -697,12 +704,12 @@ export const BOSS_QUICK_CARDS_BY_MISSION_ID: Readonly<
         bossName: "Redhawk (Lv. 99 Red Chocobo — Shemhazai Scion)",
         roleLabel: "Scion Encounter",
         weakness: "Lightning, Holy, Water",
-        immuneOrAbsorb: "Rare Lv. 99 Goug encounter spawn",
-        mustStealOrLoot: "MUST-STEAL / CLEAR: Bring Thief with Steal Accessory (Jambiya) to secure Armlet of Whispers (Shemhazai)!",
-        strategy: "Spread out against Choco Meteor, use Quicken/Smile Toss to Steal Accessory early, then exploit Lightning/Holy/Water weakness.",
-        killMoveAndLawWarning: "Lv. 99 Choco Meteor deals massive non-elemental AoE while support Chocobos heal Redhawk.",
+        immuneOrAbsorb: "Rare Lv. 99 Goug postgame encounter spawn",
+        mustStealOrLoot: "REWARD ON CLEAR: Defeat or mount named Lv. 99 Redhawk (and clear the herd) for Armlet of Whispers (Shemhazai) — defeat preferred for RA 'The Red Demon'!",
+        strategy: "Inspect the red bird's name/level first; spread out against Choco Meteor and use Water/Lightning/Holy spells (Ranged Weapons banned). Optional Angel Ring loot farm: Redhawk Mythril (Lv. 3) / Lightwing Crystal (Lv. 4).",
+        killMoveAndLawWarning: "Lv. 99 Choco Meteor deals heavy non-elemental AoE while support Chocobos heal · Law bans Ranged Weapons.",
         recovery: "recoverable",
-        recoveryNote: "Repeatable postgame Goug random encounter — reset/cycle days until Lv. 99 Redhawk spawns.",
+        recoveryNote: "Repeatable postgame (GAME COMPLETE) Goug encounter — cycle days until named Lv. 99 Redhawk spawns.",
     },
 };
 
@@ -887,7 +894,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         summary:
             "Clearing B2-11 opens the 5-city Auction House circuit AND awards Platinum ×5 for Silver-sheened Armor. Save 1 day before Auction Season (every 240 days, 20-day window) to reroll prize pools!",
         auctionNote:
-            "Entry costs 20 CP. Token Emporium (unlocks after 20 rounds): 1-Coin 5 CP · 2-Coin 10 CP · 3-Coin 20–30 CP · 5-Coin 70 CP. Win 5× 1st place → Region Master (50% local shop/pub discount) → sweep a city post-intro for Champions for Life & Artifact Grand Prizes next year.",
+            "Entry costs 20 CP (intro fee waived). Token Emporium (after 20 lots): 1-Coin 5 CP · 2-Coin 10 CP · 3-Coin 20–30 CP · 5-Coin 70 CP. Win 5× 1st place → Region Master (20% off local shop purchases, +20% sell price, 50% pub fee adjustment) → sweep a city post-intro for Champions for Life & Artifact Auctions next year.",
         recommendedRecipes: [
             {
                 recipeId: "silver-sheened-armor-rank-b-platinum-armor",
@@ -911,9 +918,9 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         title: "First Auction Route Dividends & Galerria Bazaar",
         townOrRegion: "Camoa / Graszton Auctions & Bazaar",
         summary:
-            "B2-16 requires completing an auction — start aiming for Camoa's Artifact Grand Prizes (Ribbon, Faerie Shoes, Cinquedea) and Graszton's (Ninja Tabi, Genji gear). B2-16's Zingu Pearl ×8 unlocks White Robe (Turbo MP).",
+            "B2-16 requires completing an auction — start aiming for Camoa's Artifact Lots (Cinquedea, Faerie Shoes) & Grand Prize Ribbon, plus Graszton's Grand Prizes (Ninja Tabi, Genji gear). B2-16's Zingu Pearl ×8 unlocks White Robe (Turbo MP).",
         auctionNote:
-            "Camoa 1st-place/Grand Prizes: Cinquedea, Faerie Shoes, Ribbon. Graszton 1st-place/Grand Prizes: Masamune, Ninja Tabi (+2 Move), Genji Set.",
+            "Camoa Artifact Lots: Cinquedea, Faerie Shoes · Sweep Grand Prize: Ribbon. Graszton Artifact Lot: Masamune · Sweep Grand Prizes: Ninja Tabi (+2 Move), Genji Set.",
         recommendedRecipes: [
             {
                 recipeId: "white-vestments-rank-c-white-robe",
@@ -936,7 +943,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
             },
             {
                 recipeId: "smallswords-rank-b-jambiya",
-                highlight: "Uses Spiral Incisor → teaches Thief Steal Accessory (steal Armlet of Whispers / Orb of Minwu).",
+                highlight: "Uses Spiral Incisor → teaches Thief Steal Accessory (steal Orb of Minwu from Brightmoon Tor Blackwinds on Floors 1–3).",
                 priority: "Essential",
             },
         ],
@@ -946,7 +953,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         title: "Moorabella Shop, Curaga Staff & Auction Pool",
         townOrRegion: "Moorabella (Loar)",
         summary:
-            "Moorabella opens airship travel toward Fluorgis. Remember: Moorabella's shop does NOT carry a separate city tier — stock depends strictly on your Bazaar unlocks, though Region Master gives 50% off Moorabella shop & pub fees.",
+            "Moorabella opens airship travel toward Fluorgis. Remember: Moorabella's shop does NOT carry a separate city tier — stock depends strictly on your Bazaar unlocks, while controlling the region grants 20% off shop purchases, +20% sell value, and 50% pub fee adjustments.",
         auctionNote:
             "Moorabella Auction highlights: 1st-place Orb of Minwu, Madu (Red Mage Doublecast), Save the Queen · Champion Grand Prizes: Seventh Heaven, Sage's Robe, The Fallen Angel.",
         recommendedRecipes: [
@@ -986,7 +993,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         title: "HURDY'S REQUEST CUTOFF — ME-08 Flutegrass & Strawood Choice",
         townOrRegion: "Sant D'alsa Bluff (ME-08) → Fluorgis Bazaar",
         summary:
-            "STOP BEFORE CRAFTING: Visit Sant D'alsa Bluff for ME-08 (Flutegrass Battle) BEFORE crafting/buying Hurdy's Request in the Bazaar — crafting locks ME-08 & Flutegrass forever! Only 1 Strawood exists per save, making Shining Lute vs. Brilliant Theorbo mutually exclusive in the Bazaar.",
+            "STOP BEFORE TURN-IN OR CRAFTING: Inside Making Music, check Sant D'alsa Bluff for ME-08 (Flutegrass Battle) right after accepting D4-01 or straight after Aisenfield — BEFORE turning in Strawood in Fluorgis or crafting Hurdy's Request! Only 1 Strawood exists per save, making Shining Lute (uses Flutegrass) and Brilliant Theorbo (uses Spiral Vine) mutually exclusive in the Bazaar.",
         recommendedRecipes: [
             {
                 recipeId: "hurdys-request-rank-a-shining-lute",
@@ -996,7 +1003,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
             },
             {
                 recipeId: "hurdys-request-rank-b-brilliant-theorbo",
-                highlight: "Spiral Vine + Strawood (2,500 Gil) → Bard Soul Etude. Harder to replace — alternate source: E1-04 in 4–5 rounds (1–3 gives Nirvana) or ME-44 Special Rank A.",
+                highlight: "Spiral Vine + Strawood (2,500 Gil) → Bard Soul Etude. Alternate source: E1-04 Bonga Bugle - Mistleaf (aim for round four; very fast clears give Nirvana) or ME-44 Special Rank A.",
                 priority: "Cutoff Choice",
                 recovery: BAZAAR_RECOVERY_META["hurdys-request-rank-b-brilliant-theorbo"],
             },
@@ -1053,7 +1060,7 @@ export const STORY_SHOP_WINDOWS_BY_MISSION_ID: Readonly<
         summary:
             "Goug opens the final Ordalia auction house and rewards Orichalcum + Hurdy-gurdy. Lock in Ninja Tabi (+2 Move for EX-01) and Faerie Shoes (for Brightmoon Tor's gap-isolated Tear urns!).",
         auctionNote:
-            "Goug Auction House has sparse starting coins (Neslowe Passage starts at 0!) — bring CP for the Token Emporium. 1st-place: Elixir, Dark Matter, Ayvuir Red · Grand Prizes: Angel Ring (Auto-Reraise), Dragon Whisker, Ensanguined Shield. Region Master grants 50% off Goug shop/pub fees.",
+            "Goug Auction House has sparse starting coins (Neslowe Passage starts at 0!) — bring CP for the Token Emporium. Artifact Lots: Elixir, Dark Matter, Ayvuir Red · Sweep Grand Prizes: Angel Ring (Auto-Reraise), Dragon Whisker, Ensanguined Shield. Regional control grants 20% off shop purchases, +20% sell price, and 50% pub fee adjustments.",
         recommendedRecipes: [
             {
                 recipeId: "stealth-set-rank-b-ninja-tabi",
@@ -1192,19 +1199,19 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-flutegrass-ponr",
         afterMissionId: "D4-01",
         beforeMissionId: "D4-06",
-        title: "HARD CUTOFF: Before Crafting Hurdy's Request / Advancing Past D4-01",
+        title: "HARD CUTOFF: Clear ME-08 Inside Making Music Before Turn-In or Bazaar",
         cutoffSummary:
-            "Point of No Return: Clear ME-08 (Flutegrass Battle) at Sant D'alsa Bluff BEFORE crafting/buying Hurdy's instrument in the Bazaar — doing so permanently locks out ME-08 and the unique Flutegrass material on this save!",
+            "Point of No Return: Clear ME-08 (Flutegrass Battle) at Sant D'alsa Bluff inside Making Music — right after accepting D4-01 or straight after Aisenfield, BEFORE returning to turn in Strawood or crafting Hurdy's Request!",
         items: [
             {
                 id: "mission:ME-08",
                 kind: "mission",
                 progressKey: "mission:ME-08",
                 label: "Clear ME-08: Making Music (Flutegrass Battle)",
-                detail: "Visit Sant D'alsa Bluff right after accepting/clearing D4-01 — BEFORE crafting Hurdy's Request.",
+                detail: "Visit Sant D'alsa Bluff before turning in Strawood in Fluorgis or crafting Hurdy's Request.",
                 modes: ["story", "platinum", "100%"],
                 recovery: "permanent",
-                recoveryNote: "Permanent — Gone Forever once Hurdy's Request is crafted/bought.",
+                recoveryNote: "Permanent — Gone Forever once Making Music is turned in / Hurdy's Request is crafted.",
             },
             {
                 id: "retro:ra-trap-card",
@@ -1221,7 +1228,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "pickup",
                 progressKey: "pickup-d4-01-flutegrass-verified",
                 label: "Route Pickup: Verify Flutegrass & Decide Strawood Bazaar Craft",
-                detail: "Confirmed Flutegrass in inventory before spending the unique Strawood on Shining Lute (also D1-07) vs. Brilliant Theorbo (also E1-04 4–5 rounds / ME-44).",
+                detail: "Confirmed Flutegrass in inventory before spending the unique Strawood on Shining Lute (also D1-07) vs. Brilliant Theorbo (also E1-04 round-four clear / ME-44).",
                 modes: ["100%"],
                 recovery: "permanent",
                 recoveryNote: "Strawood is 1 per save; Flutegrass cannot be recovered once ME-08 locks.",
@@ -1282,19 +1289,19 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-before-e5-16",
         afterMissionId: "E5-11",
         beforeMissionId: "E5-16",
-        title: "HARD JUDGE CUTOFF: Before Starting E5-16 (The Ritual)",
+        title: "FIRST-CLEAR JUDGE WINDOW: Before Entering E5-16 (The Ritual)",
         cutoffSummary:
-            "CRITICAL CUTOFF: You MUST clear D4-07 (I've Been Had, Kupo!) BEFORE starting E5-16! Without D4-07, Illua banishes the Judge on Turn 0 and permanently locks out the My Judge! RetroAchievement.",
+            "PRE-RITUAL CHECK: D4-07 itself remains playable afterward, but entering E5-16 WITH Ezel's card (from D4-07) and upholding Harming Males is required on your first clear for My Judge!.",
         items: [
             {
                 id: "mission:D4-07",
                 kind: "mission",
                 progressKey: "mission:D4-07",
                 label: "Clear D4-07: I've Been Had, Kupo! (Bisga Greenlands)",
-                detail: "Unlocks Ezel's card automatically in E5-16 so Illua cannot banish the Judge on Turn 0.",
+                detail: "Awards Ezel's card so Illua cannot banish the Judge on Turn 0 of E5-16 (then uphold Harming Males).",
                 modes: ["story", "platinum", "100%"],
-                recovery: "permanent",
-                recoveryNote: "Permanent — Gone Forever if E5-16 starts before clearing D4-07.",
+                recovery: "recoverable",
+                recoveryNote: "D4-07 stays available later, but E5-16's My Judge! window requires Ezel's card before entering.",
             },
             {
                 id: "mission:ME-08",
@@ -1311,7 +1318,7 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "retro",
                 progressKey: "retro:ra-fire-the-cannon",
                 label: "RA: Fire The Cannon! (D4-16)",
-                detail: "Fired all 4 purple Charge cannon explosions before defeating Neukhia Pod.",
+                detail: "Triggered 4 magickal cannon firings (charging each randomized set of lit purple points) before defeating Neukhia Pod.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
                 recoveryNote: "One-shot story challenge during D4-16.",
@@ -1392,9 +1399,9 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
         id: "gate-before-ex-01",
         afterMissionId: "E5-16",
         beforeMissionId: "EX-01",
-        title: "Before Entering the Finale Sequence (EX-01 → EX-02)",
+        title: "Before Entering the Zellea Finale Sequence (EX-01 → EX-02)",
         cutoffSummary:
-            "EX-01 and EX-02 run back-to-back with strict laws and one-shot finale challenges — confirm My Judge! and your finale setup before entering.",
+            "Save in Zellea before entering (you can still leave via the west gate crystal). EX-01 runs straight into EX-02 with no town break — prep both builds and first-attempt challenges now.",
         items: [
             {
                 id: "mission:D4-07",
@@ -1403,15 +1410,15 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 label: "Confirm D4-07 Cleared (Judge Preserved in E5-16)",
                 detail: "Verified Ezel's card prevented Turn-0 Judge banish in E5-16.",
                 modes: ["story", "platinum", "100%"],
-                recovery: "permanent",
-                recoveryNote: "Permanent — Gone Forever once E5-16 completes without D4-07.",
+                recovery: "recoverable",
+                recoveryNote: "D4-07 stays available later, though E5-16's first-clear My Judge! window required it beforehand.",
             },
             {
                 id: "mission:E5-16",
                 kind: "mission",
                 progressKey: "mission:E5-16",
                 label: "Clear E5-16: The Ritual",
-                detail: "Unlocks the Inner Sanctum finale sequence.",
+                detail: "Transports the clan to Zellea and unlocks the finale marker.",
                 modes: ["story", "platinum", "100%"],
                 recovery: "recoverable",
                 recoveryNote: "Required story progression.",
@@ -1421,30 +1428,30 @@ export const PRE_CUTOFF_GATES: readonly PreCutoffGate[] = [
                 kind: "retro",
                 progressKey: "retro:ra-my-judge",
                 label: "RA: My Judge! (E5-16)",
-                detail: "Cleared E5-16 while upholding Harming Males and keeping the Judge on field.",
+                detail: "Cleared E5-16 with Ezel's card while upholding Harming Males.",
                 modes: ["platinum", "100%"],
                 recovery: "permanent",
-                recoveryNote: "One-shot finale-arc RetroAchievement.",
+                recoveryNote: "One-shot story mission RetroAchievement.",
             },
             {
                 id: "pickup-ex-01-chest-no-buffs",
                 kind: "pickup",
                 progressKey: "pickup-ex-01-chest-no-buffs",
                 label: "Route Pickup: EX-01 Chest + No-Buffs Setup Confirmed",
-                detail: "Ready to open the Inner Sanctum treasure chest and win without casting Buffs (RA 'The End?').",
+                detail: "Ready to open the Zellea battlefield treasure chest and win without casting Buffs (RA 'The End?').",
                 modes: ["platinum", "100%"],
-                recovery: "permanent",
-                recoveryNote: "One-shot challenge during EX-01.",
+                recovery: "recoverable",
+                recoveryNote: "First-attempt strongly recommended (Zellea finale is replayable, though RA replay trigger is unverified).",
             },
             {
                 id: "pickup-ex-02-unequip-reactions",
                 kind: "pickup",
                 progressKey: "pickup-ex-02-unequip-reactions",
-                label: "Route Pickup: EX-02 All Reaction Abilities Unequipped + Kill Order Set",
-                detail: "Removed every Counter/Reflex/MP Shield and planned Wisp → Pod → Core kill order (RA 'All or Nothing').",
+                label: "Route Pickup: EX-02 All Reaction Abilities Unequipped + Component Plan Set",
+                detail: "Removed every Counter/Reflex/MP Shield and planned destroying BOTH Wisp and Pod before Core (RA 'All or Nothing').",
                 modes: ["100%"],
-                recovery: "permanent",
-                recoveryNote: "One-shot challenge during EX-02.",
+                recovery: "recoverable",
+                recoveryNote: "First-attempt strongly recommended (Zellea finale is replayable, though RA replay trigger is unverified).",
             },
         ],
     },
@@ -1539,7 +1546,7 @@ export function getNextMissableCutoff(
             id: "cutoff-me-08",
             shortLabel: "D4-01 → ME-08 Flutegrass (Permanent)",
             detail:
-                "Clear ME-08 at Sant D'alsa Bluff right after accepting/clearing D4-01 — BEFORE crafting Hurdy's Request in the Bazaar!",
+                "Clear ME-08 at Sant D'alsa Bluff inside Making Music (after accepting D4-01 or straight after Aisenfield) — BEFORE turning in Strawood or crafting Hurdy's Request!",
             targetMissionId: "D4-01",
             checkpointAnchorId: "checkpoint-flutegrass-ponr",
             recovery: "permanent",
@@ -1554,9 +1561,9 @@ export function getNextMissableCutoff(
     ) {
         return {
             id: "cutoff-d4-16-cannon",
-            shortLabel: "D4-16 · Fire The Cannon! (4× Charge)",
+            shortLabel: "D4-16 · Fire The Cannon! (4 Firings)",
             detail:
-                "In D4-16 Phase 2, fire all 4 purple magickal cannon Charge nodes before defeating Neukhia Pod.",
+                "In D4-16 Phase 2, charge each randomized set of lit purple points for 4 cannon explosions before defeating Neukhia Pod.",
             targetMissionId: "D4-16",
             recovery: "permanent",
             allCleared: false,
@@ -1569,11 +1576,19 @@ export function getNextMissableCutoff(
     ) {
         return {
             id: "cutoff-d4-07-judge",
-            shortLabel: "Before E5-16 → D4-07 Judge Cutoff",
+            shortLabel: "Before E5-16 → D4-07 Ezel's Card",
             detail:
-                "Clear D4-07 (I've Been Had, Kupo!) BEFORE starting E5-16 (The Ritual) so Illua cannot banish the Judge on Turn 0.",
-            targetMissionId: "E5-11",
-            checkpointAnchorId: "checkpoint-judge-cutoff",
+                "Opens after D4-16: clear D4-07 for Ezel's card BEFORE entering E5-16 (The Ritual), then uphold Harming Males for My Judge!.",
+            targetMissionId:
+                checked["mission:D4-16"] === true &&
+                checked["mission:E5-11"] !== true
+                    ? "D4-16"
+                    : "E5-11",
+            checkpointAnchorId:
+                checked["mission:D4-16"] === true &&
+                checked["mission:E5-11"] !== true
+                    ? "checkpoint-d4-07-ezel-card"
+                    : "checkpoint-judge-cutoff",
             recovery: "permanent",
             allCleared: false,
         };
@@ -1586,21 +1601,34 @@ export function getNextMissableCutoff(
     ) {
         return {
             id: "cutoff-finale",
-            shortLabel: "EX-01 / EX-02 Finale Challenges",
+            shortLabel: "EX-01 / EX-02 Finale First-Attempt Prep",
             detail:
-                "EX-01: open chest & uphold No-Buffs. EX-02: unequip all Reaction Abilities & kill Wisp → Pod → Core.",
+                "Prep both fights before entering Zellea: EX-01 open chest & uphold No-Buffs; EX-02 unequip Reaction Abilities & defeat both Wisp and Pod before Core.",
             targetMissionId:
                 checked["mission:EX-01"] !== true ? "EX-01" : "EX-02",
-            recovery: "permanent",
+            recovery: "recoverable",
+            allCleared: false,
+        };
+    }
+
+    if (checked["mission:D4-07"] !== true) {
+        return {
+            id: "cutoff-d4-07-passed",
+            shortLabel: "E5-16 Passed Without D4-07 Checked",
+            detail:
+                "E5-16 is checked while D4-07 is still unchecked (the first-clear E5-16 My Judge! window passed unchecked). D4-07 remains playable for side chains like B4-03.",
+            targetMissionId: "E5-11",
+            checkpointAnchorId: "checkpoint-judge-cutoff",
+            recovery: "recoverable",
             allCleared: false,
         };
     }
 
     return {
         id: "cutoff-all-clear",
-        shortLabel: "All Permanent Cutoffs Cleared",
+        shortLabel: "Story Cutoffs Checked",
         detail:
-            "ME-08 Flutegrass and D4-07 Judge cutoffs are secured — postgame cleanup, Auctions, Scions, and Brightmoon Tor remain open.",
+            "ME-08 Flutegrass and D4-07 Ezel's card are checked — postgame cleanup, Auctions, Scions, and Brightmoon Tor remain open.",
         targetMissionId: "EX-02",
         recovery: "recoverable",
         allCleared: true,

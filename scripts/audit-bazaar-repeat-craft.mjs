@@ -19,8 +19,17 @@ async function loadAppData() {
         stdin: {
             contents: `
                 import { BAZAAR_RECIPES } from "./src/data/bazaarRecipes.ts";
-                import { REPEAT_CRAFT_RESULTS } from "./src/data/bazaarRepeatCraft.ts";
-                export default { recipes: BAZAAR_RECIPES, repeatCraft: REPEAT_CRAFT_RESULTS };
+                import {
+                    REPEAT_CRAFT_RESULTS,
+                    isRepeatCraftRecipe,
+                    isRepeatCraftResult,
+                } from "./src/data/bazaarRepeatCraft.ts";
+                export default {
+                    recipes: BAZAAR_RECIPES,
+                    repeatCraft: REPEAT_CRAFT_RESULTS,
+                    isRepeatCraftRecipe,
+                    isRepeatCraftResult,
+                };
             `,
             resolveDir: root,
             sourcefile: "bazaar-repeat-craft-audit-entry.ts",
@@ -105,6 +114,16 @@ for (const [index, result] of app.repeatCraft.entries()) {
             result,
             matchingRecipes: recipes.length,
         });
+    } else {
+        const recipe = recipes[0];
+        if (!app.isRepeatCraftResult(recipe.result) || !app.isRepeatCraftRecipe(recipe)) {
+            findings.push({
+                type: "repeat-craft-runtime-mismatch",
+                id: recipe.id,
+                result: recipe.result,
+                listedAs: result,
+            });
+        }
     }
 }
 if (!repeatCraftSet.has(normalize("Battle Boots"))) {
