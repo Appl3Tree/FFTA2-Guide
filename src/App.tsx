@@ -2,6 +2,7 @@ import React from "react";
 import {
     AlertCircle,
     CheckCircle2,
+    ChevronDown,
     Cloud,
     Coffee,
     Database,
@@ -29,9 +30,8 @@ import { ChecklistPreferencesProvider } from "./components/ChecklistPreferencesC
 import { CompanionProvider, useCompanion } from "./components/CompanionContext";
 import { PLAYSTYLE_OPTIONS } from "./data/companionData";
 import { PanelProgress } from "./components/ui/PanelProgress";
-import { FolioCornerFlourish, GameEmblem } from "./components/ui/GameEmblem";
+import { GameEmblem } from "./components/ui/GameEmblem";
 import {
-    AuctionGavelCoinIcon,
     BazaarAnvilPouchIcon,
     ClanPrivilegeCrownIcon,
     CrimsonQuillCursor,
@@ -134,7 +134,7 @@ const APP_VIEWS: Array<{
         label: "Missions",
         title: "Mission planning",
         description:
-            "Follow all 300 Quest Report missions and 47 EX/ME events with inline enemy, reward, Bazaar, and job dossiers.",
+            "Follow all 300 Quest Report missions and 47 optional missions and map events. Look up enemies, rewards, Bazaar recipes, and job requirements.",
         icon: PubNoticeBoardIcon,
     },
     {
@@ -179,33 +179,6 @@ const APP_VIEWS: Array<{
     },
 ];
 
-const JYLLAND_LEDGER_HIGHLIGHTS: ReadonlyArray<{
-    label: string;
-    value: string;
-    icon: React.ComponentType<{ className?: string }>;
-}> = [
-    {
-        label: "Quest Pub & Events",
-        value: "300 Quests · 47 EX/ME",
-        icon: PubNoticeBoardIcon,
-    },
-    {
-        label: "Bazaar & Armory",
-        value: "355 Bazaar · 404 Gear",
-        icon: BazaarAnvilPouchIcon,
-    },
-    {
-        label: "Auctions & Towers",
-        value: "6 Regions · 3 Tor Spires",
-        icon: AuctionGavelCoinIcon,
-    },
-    {
-        label: "Jobs, Scions & Lore",
-        value: "56 Jobs · 13 Scions · 97 Foes",
-        icon: ScionCrystalSealIcon,
-    },
-];
-
 function isAppView(value: string): value is AppView {
     return APP_VIEWS.some((view) => view.id === value);
 }
@@ -235,7 +208,7 @@ class GuideErrorBoundary extends React.Component<
                 >
                     <p className="text-base font-bold">Could not load this section</p>
                     <p className="mt-1.5 text-sm">
-                        A guide module failed to load (this can happen after an update or while offline).
+                        If you’re online, reload the guide to try again.
                     </p>
                     <button
                         type="button"
@@ -389,7 +362,7 @@ function AppInner() {
         : "w-full max-w-6xl px-2 sm:px-6 lg:px-8 py-4 sm:py-8";
 
     return (
-        <div className="flex min-h-screen flex-col items-center text-[#241612] transition-colors dark:text-[#f7efe4]">
+        <div className="flex min-h-screen flex-col items-center">
             <a
                 href="#guide-main"
                 className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#9e1b20] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
@@ -399,40 +372,22 @@ function AppInner() {
 
             <main id="guide-main" className={mainClassName}>
                 <div className="grimoire-folio">
-                    {/* Top Nintendo DS Jylland Skyband + Open Dual-Column Folio Title Stage — NO overflow-hidden so tooltips never clip */}
-                    <header role="banner">
-                        <div className="grimoire-banner-filigree w-full" aria-hidden="true" />
+                    <header role="banner" className="grimoire-skyband text-white">
+                        <div className="grimoire-banner-filigree" aria-hidden="true" />
 
-                        {/* Sky-Cerulean DS Header Skyband (Light) / Nocturnal Mahogany-Crimson Twilight Band (Dark) */}
-                        <div className="grimoire-skyband px-3.5 py-2 text-white sm:px-5 sm:py-2.5">
-                            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <a
-                                        href="https://appl3tree.github.io/FF-Guides/"
-                                        className="grimoire-hub-link inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                                    >
-                                        <span aria-hidden="true" className="text-amber-200">
-                                            ←
-                                        </span>
-                                        <span>All Guides</span>
-                                    </a>
-                                    <p className="inline-flex min-w-0 items-center gap-2 font-mono text-[0.68rem] font-medium uppercase tracking-[0.12em] text-amber-100">
-                                        <span
-                                            aria-hidden="true"
-                                            className="grimoire-seal h-2.5 w-2.5 shrink-0"
-                                        >
-                                            <span className="grimoire-seal-core bg-[#c6282d] dark:bg-amber-300" />
-                                        </span>
-                                        <span>
-                                            Jylland Chronicle
-                                            <span className="hidden xl:inline">
-                                                {" "}· DS 100% Companion
-                                            </span>
-                                        </span>
-                                    </p>
-                                </div>
+                        <div className="px-3.5 py-2 sm:px-6">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <a
+                                    href="https://appl3tree.github.io/FF-Guides/"
+                                    className="grimoire-hub-link inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                >
+                                    <span aria-hidden="true" className="text-amber-200">
+                                        ←
+                                    </span>
+                                    <span>All Guides</span>
+                                </a>
 
-                                <div className="flex flex-wrap items-center gap-1.5 lg:shrink-0 lg:flex-nowrap lg:justify-end">
+                                <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:justify-end">
                                     <AuthSyncControl />
                                     <ThemeToggle />
                                     <button
@@ -479,136 +434,67 @@ function AppInner() {
                             </div>
                         </div>
 
-                        {/* Open Dual-Column Jylland Folio Stage with Illuminated Gold-Scroll Corner Flourishes */}
-                        <div className="grimoire-folio-stage relative px-4 py-3.5 sm:px-7 sm:py-4">
-                            <FolioCornerFlourish corner="tl" />
-                            <FolioCornerFlourish corner="tr" />
-                            <FolioCornerFlourish corner="bl" />
-                            <FolioCornerFlourish corner="br" />
+                        <div className="grid items-center gap-3 px-3.5 pb-3 sm:px-6 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.95fr)] lg:gap-5">
+                            <GameEmblem />
 
-                            <div className="relative z-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1.04fr)] lg:gap-0">
-                                {/* Left Folio Page: Overlapping Winged Grimoire & FINAL FANTASY TACTICS A2 Title Emblem */}
-                                <div className="min-w-0 lg:pr-5">
-                                    <GameEmblem />
-                                </div>
-
-                                {/* Right Folio Page: DS-Inspired Crimson-Framed Jylland Clan Chronicle Dossier */}
-                                <div className="grimoire-folio-gutter min-w-0 lg:pl-5">
-                                    <div className="grimoire-clan-plate p-3">
-                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rift-gold-soft)] pb-2">
-                                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-display text-xs font-bold uppercase tracking-[0.12em] text-[#8e181d] dark:text-[#f7cd74]">
-                                                <ClanPrivilegeCrownIcon className="h-3.5 w-3.5 shrink-0" />
-                                                <span>Clan Chronicle</span>
-                                            </span>
-                                            <span className="shrink-0 whitespace-nowrap rounded-sm border border-[var(--rift-crimson-soft)] bg-[var(--rift-vellum)] px-1.5 py-0.5 font-mono text-[0.64rem] font-semibold uppercase tracking-wider text-[#7f1519] dark:text-amber-200">
-                                                {completion.percentLabel} · {playstyle === "story" ? "Story Mode" : playstyle === "platinum" ? "185 RA Mode" : "True 100%"}
-                                            </span>
-                                        </div>
-                                        <dl className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                                            {JYLLAND_LEDGER_HIGHLIGHTS.map((entry) => {
-                                                const EntryIcon = entry.icon;
-                                                return (
-                                                    <div
-                                                        key={entry.label}
-                                                        className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/80 px-2 py-1.5"
-                                                    >
-                                                        <EntryIcon className="h-4 w-4 shrink-0 text-[#9a1b20] dark:text-[#f5c55b]" />
-                                                        <div className="min-w-0">
-                                                            <dt className="font-mono text-[0.6rem] font-semibold uppercase tracking-wider text-stone-700 dark:text-amber-200/80">
-                                                                {entry.label}
-                                                            </dt>
-                                                            <dd className="font-serif text-[0.74rem] font-semibold leading-snug text-[#241612] dark:text-[#fff6e5]">
-                                                                {entry.value}
-                                                            </dd>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </dl>
+                            <div className="grimoire-clan-plate min-w-0 space-y-2 rounded-sm px-3 py-2">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-amber-100">
+                                        Playstyle
+                                    </span>
+                                    <div
+                                        role="group"
+                                        aria-label="Playstyle completion mode"
+                                        className="flex flex-wrap gap-1"
+                                    >
+                                        {PLAYSTYLE_OPTIONS.map((option) => {
+                                            const active = playstyle === option.id;
+                                            return (
+                                                <button
+                                                    key={option.id}
+                                                    type="button"
+                                                    aria-pressed={active}
+                                                    aria-label={option.label}
+                                                    title={option.tagline}
+                                                    onClick={() => setPlaystyle(option.id)}
+                                                    className={`min-h-9 rounded-sm px-2 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
+                                                        active
+                                                            ? "bg-amber-100 text-stone-950"
+                                                            : "text-stone-100 hover:bg-white/10"
+                                                    }`}
+                                                >
+                                                    {option.shortLabel}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Playstyle Mode Selector & Live Companion Progress Bar (Local-Only: ff-guides:companion:ffta2) */}
-                            <div className="grimoire-companion-strip relative z-10 mt-3.5 rounded-sm px-3 py-2.5">
-                                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-                                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
-                                        <span className="shrink-0 font-mono text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#7f1519] dark:text-amber-300">
-                                            Playstyle Mode
-                                        </span>
-                                        <div
-                                            role="group"
-                                            aria-label="Playstyle completion mode"
-                                            className="inline-flex flex-wrap gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] p-0.5"
+                                <PanelProgress
+                                    completed={completion.completed}
+                                    total={completion.total}
+                                    label="Playstyle progress"
+                                    meta={completion.breakdown}
+                                />
+
+                                <details className="group text-xs">
+                                    <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 [&::-webkit-details-marker]:hidden">
+                                        <span
+                                            role="status"
+                                            className={nextCutoff.allCleared ? "text-emerald-200" : "text-rose-200"}
                                         >
-                                            {PLAYSTYLE_OPTIONS.map((option) => {
-                                                const active =
-                                                    playstyle === option.id;
-                                                return (
-                                                    <button
-                                                        key={option.id}
-                                                        type="button"
-                                                        aria-pressed={active}
-                                                        title={option.tagline}
-                                                        onClick={() =>
-                                                            setPlaystyle(
-                                                                option.id,
-                                                            )
-                                                        }
-                                                        className={`inline-flex min-h-9 items-center gap-1 rounded-sm px-2.5 py-1 text-[0.72rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:focus-visible:ring-amber-300 ${
-                                                            active
-                                                                ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
-                                                                : "text-stone-800 hover:bg-[var(--rift-vellum)] dark:text-stone-200 dark:hover:bg-[#2d1a1e]"
-                                                        }`}
-                                                    >
-                                                        {active ? (
-                                                            <CrimsonQuillCursor className="h-3 w-3 shrink-0 text-amber-200" />
-                                                        ) : null}
-                                                        <span>
-                                                            {option.label}
-                                                        </span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-
-                                    <div className="min-w-0 flex-1 lg:max-w-md">
-                                        <PanelProgress
-                                            completed={completion.completed}
-                                            total={completion.total}
-                                            label={
-                                                playstyle === "story"
-                                                    ? "Story · Zero Missables"
-                                                    : playstyle === "platinum"
-                                                      ? "RetroAchievements Run"
-                                                      : "True 100% Ledger"
-                                            }
-                                            meta={completion.breakdown}
-                                            tone={
-                                                playstyle === "story"
-                                                    ? "amber"
-                                                    : playstyle === "platinum"
-                                                      ? "violet"
-                                                      : "cyan"
-                                            }
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rift-gold-soft)] pt-1.5 text-[0.7rem] text-stone-700 dark:text-stone-300">
-                                    <span className="inline-flex min-w-0 items-center gap-1.5">
-                                        <span className="font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#8e181d] dark:text-amber-300">
-                                            Next Cutoff:
-                                        </span>
-                                        <span className="truncate font-semibold text-stone-900 dark:text-amber-50">
+                                            {nextCutoff.allCleared ? null : "Next cutoff: "}
                                             {nextCutoff.shortLabel}
                                         </span>
-                                    </span>
-                                    <span className="font-mono text-[0.62rem] uppercase tracking-wider text-stone-600 dark:text-stone-400">
-                                        Saved locally · Zero cloud overwrite
-                                    </span>
-                                </div>
+                                        <ChevronDown
+                                            aria-hidden="true"
+                                            className="h-3.5 w-3.5 shrink-0 text-stone-200 transition-transform group-open:rotate-180"
+                                        />
+                                    </summary>
+                                    <p className="pb-1 text-xs leading-relaxed text-stone-200">
+                                        {nextCutoff.detail}
+                                    </p>
+                                </details>
                             </div>
                         </div>
                     </header>
@@ -616,7 +502,7 @@ function AppInner() {
                     {/* Crimson-Seal Hanging Bookmark Ribbon Tab Rail */}
                     <nav
                         aria-label="Primary guide sections"
-                        className="grimoire-index sticky top-0 z-30 flex backdrop-blur"
+                        className="grimoire-index sticky top-0 z-30 flex"
                     >
                         <div className="flex min-w-0 flex-1 divide-x divide-amber-800/15 overflow-x-auto lg:overflow-visible dark:divide-amber-400/15">
                             {APP_VIEWS.map((view) => {
@@ -632,22 +518,16 @@ function AppInner() {
                                             navPointerScrollRef.current = window.scrollY;
                                         }}
                                         onClick={() => selectView(view.id)}
-                                        className={`flex min-h-14 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 lg:flex-1 lg:basis-auto lg:gap-1 lg:px-2 lg:text-[0.75rem] xl:gap-1.5 xl:px-2.5 xl:text-[0.8125rem] dark:focus-visible:ring-amber-300 ${
+                                        className={`flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 lg:flex-1 lg:basis-auto lg:gap-1 lg:px-2 xl:gap-1.5 xl:px-2.5 xl:text-[0.8125rem] dark:focus-visible:ring-amber-300 ${
                                             selected
                                                 ? "grimoire-ribbon-tab-active"
                                                 : "grimoire-ribbon-tab"
                                         }`}
                                     >
                                         {selected ? (
-                                            <CrimsonQuillCursor className="grimoire-quill-active h-3.5 w-3.5 shrink-0 text-amber-200 xl:h-4 xl:w-4" />
+                                            <CrimsonQuillCursor className="grimoire-quill-active h-3.5 w-3.5 shrink-0 text-[var(--rift-spine)] xl:h-4 xl:w-4 dark:text-amber-300" />
                                         ) : null}
-                                        <Icon
-                                            className={`h-4 w-4 shrink-0 ${
-                                                selected
-                                                    ? "text-amber-200"
-                                                    : "text-[#8e1a1f] dark:text-[#e4ac46]"
-                                            }`}
-                                        />
+                                        <Icon className="h-4 w-4 shrink-0 text-[color:var(--rift-gold)]" />
                                         <span>{view.label}</span>
                                     </button>
                                 );
@@ -661,10 +541,10 @@ function AppInner() {
                             aria-haspopup="dialog"
                             aria-label="Open global search (Ctrl+K)"
                             title="Global search (Ctrl+K)"
-                            className="inline-flex h-14 shrink-0 items-center justify-center gap-1.5 border-l border-amber-800/30 px-3 text-[#7f1519] transition-colors hover:bg-amber-900/10 hover:text-[#4e0d10] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-800 dark:border-amber-400/25 dark:text-amber-200 dark:hover:bg-red-950/60 dark:hover:text-amber-100 dark:focus-visible:ring-amber-300"
+                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 border-l border-[var(--rift-gold-soft)] px-3 text-[color:var(--rift-ink)] transition-colors hover:bg-[var(--rift-paper)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300"
                         >
                             <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-                            <kbd className="hidden rounded-sm border border-amber-800/40 bg-[#fffcf5] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#7f1519] sm:inline dark:border-amber-400/40 dark:bg-[#1a1113] dark:text-amber-200">
+                            <kbd className="hidden rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-1.5 py-0.5 font-mono text-[11px] font-medium xl:inline">
                                 Ctrl+K
                             </kbd>
                         </button>
@@ -674,22 +554,22 @@ function AppInner() {
                         aria-labelledby="active-view-title"
                         className="min-h-[60vh] px-3 pb-6 pt-6 sm:px-6 sm:pb-8 sm:pt-7"
                     >
-                        <div className="grimoire-rubric mb-5 pb-4 sm:mb-6">
-                            <div className="flex items-start gap-3.5">
+                        <div className="grimoire-rubric mb-4 pb-3.5 sm:mb-5">
+                            <div className="flex items-start gap-3">
                                 <span
                                     aria-hidden="true"
-                                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[#9a1b20] shadow-[inset_0_0_0_2px_var(--rift-paper),inset_0_0_0_3px_var(--rift-crimson-soft)] dark:text-[#f7cd74]"
+                                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] text-[color:var(--rift-gold)]"
                                 >
                                     <ActiveViewIcon className="h-5 w-5 shrink-0" />
                                 </span>
                                 <div>
                                     <h2
                                         id="active-view-title"
-                                        className="font-display text-xl font-bold tracking-wide text-[#241612] sm:text-2xl dark:text-amber-50"
+                                        className="font-display text-lg font-bold tracking-wide text-[#241612] sm:text-xl dark:text-amber-50"
                                     >
                                         {activeViewMeta.title}
                                     </h2>
-                                    <p className="mt-1 max-w-3xl font-serif text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+                                    <p className="mt-0.5 max-w-3xl font-serif text-sm leading-relaxed text-stone-700 dark:text-stone-300">
                                         {activeViewMeta.description}
                                     </p>
                                 </div>
@@ -955,7 +835,7 @@ function AuthSyncControl() {
                 )}
             </div>
             {user ? (
-                <div className="flex flex-wrap items-center justify-end gap-2 text-right text-xs text-indigo-100/90">
+                <div className="flex flex-wrap items-center justify-end gap-2 text-right text-xs text-amber-100/90">
                     <span role="status">{syncLabel}</span>
                     {syncStatus === "error" ? (
                         <button
@@ -1130,7 +1010,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                 className="w-full max-w-md rounded-xl border border-[var(--rift-gold-soft)] bg-[#fffcf5] text-stone-900 shadow-2xl dark:border-amber-500/35 dark:bg-[#1a1113] dark:text-stone-100"
             >
                 <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#8e181d] dark:text-amber-300">
                         Cloud sync
                     </p>
                     <h2 id="auth-dialog-title" className="mt-1 text-lg font-semibold">
@@ -1180,7 +1060,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                     <button
                         type="submit"
                         disabled={!canSubmit}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#8f1d22] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#76161a] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#d9a443] dark:text-stone-950 dark:hover:bg-amber-300"
                     >
                         <Mail className="h-4 w-4" aria-hidden="true" />
                         {mode === "signin" ? "Sign in with email" : "Create account"}
@@ -1223,7 +1103,7 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
                                     current === "signin" ? "create" : "signin",
                                 )
                             }
-                            className="inline-flex min-h-11 items-center font-semibold text-indigo-700 hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-amber-300 dark:hover:text-amber-200 dark:focus-visible:ring-amber-300"
+                            className="inline-flex min-h-11 items-center font-semibold text-[#8e181d] hover:text-[#6d1317] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:text-amber-300 dark:hover:text-amber-200 dark:focus-visible:ring-amber-300"
                         >
                             {mode === "signin"
                                 ? "Create an account"
@@ -1397,7 +1277,7 @@ function SyncConflictDialog({
                 className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-auto rounded-xl border border-[var(--rift-gold-soft)] bg-[#fffcf5] text-stone-900 shadow-2xl dark:border-amber-500/35 dark:bg-[#1a1113] dark:text-stone-100"
             >
                 <div className="border-b border-stone-200 px-4 py-4 sm:px-5 dark:border-zinc-800">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-amber-300">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#8e181d] dark:text-amber-300">
                         Progress sync
                     </p>
                     <h2 id="sync-conflict-title" className="mt-1 text-lg font-semibold">
@@ -1428,7 +1308,7 @@ function SyncConflictDialog({
                     {conflict.preferenceDiffCount > 0 ? (
                         <p
                             role="status"
-                            className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs leading-relaxed text-indigo-950 dark:border-indigo-800/70 dark:bg-indigo-950/35 dark:text-indigo-200"
+                            className="rounded-lg border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-3 py-2 text-xs leading-relaxed text-stone-900 dark:bg-[#24181b] dark:text-stone-200"
                         >
                             {conflict.preferenceDiffCount}{" "}
                             {conflict.preferenceDiffCount === 1
@@ -1460,7 +1340,7 @@ function SyncConflictDialog({
                                     className={[
                                         "rounded-lg border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-amber-300",
                                         selected
-                                            ? "border-indigo-600 bg-indigo-50 text-stone-950 dark:border-amber-400 dark:bg-amber-400/10 dark:text-white"
+                                            ? "border-[#9a6418] bg-[#f7f0e2] text-stone-950 dark:border-amber-400 dark:bg-amber-400/10 dark:text-white"
                                             : "border-stone-300 bg-white text-stone-800 hover:border-stone-400 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600",
                                     ].join(" ")}
                                     aria-pressed={selected}
@@ -1472,7 +1352,7 @@ function SyncConflictDialog({
                                         </span>
                                         {selected ? (
                                             <CheckCircle2
-                                                className="h-4 w-4 text-indigo-700 dark:text-amber-300"
+                                                className="h-4 w-4 text-[#8e181d] dark:text-amber-300"
                                                 aria-hidden="true"
                                             />
                                         ) : null}
@@ -1529,7 +1409,7 @@ function SyncConflictDialog({
                             type="button"
                             disabled={selectedDisabled || isSigningOut}
                             onClick={() => onConfirm(choice)}
-                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 dark:focus-visible:ring-amber-200"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#8f1d22] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#76161a] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#d9a443] dark:text-stone-950 dark:hover:bg-amber-300 dark:focus-visible:ring-amber-200"
                         >
                             Confirm{" "}
                             {choice === "merge"
@@ -1669,7 +1549,7 @@ function StorageHelpTooltip({ text }: { text: string }) {
                 aria-expanded={open}
                 aria-describedby={open ? tooltipId : undefined}
                 aria-label="How progress storage works"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-indigo-200 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-amber-100/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
                 <Info className="h-4 w-4" aria-hidden="true" />
             </button>

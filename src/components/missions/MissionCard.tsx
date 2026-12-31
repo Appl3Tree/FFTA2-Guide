@@ -245,14 +245,14 @@ export const MissionCard = React.memo(function MissionCard({
     const headerSummary = (
         <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="grimoire-arc-plate shrink-0 px-1.5 py-0.5 font-mono text-[0.72rem] font-medium tabular-nums text-[#6d1317] dark:text-amber-200">
+                <span className="grimoire-arc-plate shrink-0 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums">
                     {id}
                 </span>
                 <h3 className="min-w-0 font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50 sm:text-base">
                     {name}
                 </h3>
-                {mission.missable ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-rose-800 dark:border-rose-600/70 dark:bg-rose-900/60 dark:text-rose-100">
+                {mission.missable && missionRecovery?.status === "recoverable" ? (
+                    <span className="grimoire-chip grimoire-chip-highlight">
                         <AlertTriangle
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
@@ -268,7 +268,7 @@ export const MissionCard = React.memo(function MissionCard({
                     />
                 ) : null}
                 {isFinaleSpoilerGated ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-800 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                    <span className="grimoire-chip">
                         <EyeOff
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
@@ -277,12 +277,12 @@ export const MissionCard = React.memo(function MissionCard({
                     </span>
                 ) : null}
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-snug text-stone-600 dark:text-zinc-400">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-snug text-stone-600 dark:text-stone-400">
                 {questType ? <span>{questType}</span> : null}
                 {region ? <span>{region}</span> : null}
                 {rank != null ? (
                     <span
-                        className="font-medium text-amber-800 dark:text-amber-300"
+                        className="font-medium text-[#7c5012] dark:text-amber-200/90"
                         aria-label={`Recommended level approximately ${rank}`}
                     >
                         Rec. Lv. ~{rank}
@@ -296,16 +296,16 @@ export const MissionCard = React.memo(function MissionCard({
         <article
             className={
                 mode === "detail"
-                    ? "min-h-full bg-[#fcfaf5] dark:bg-[#0e111a]"
-                    : `overflow-hidden rounded-md border bg-[#fffdf8] shadow-sm transition-colors dark:bg-[#141824]/95 ${
+                    ? "min-h-full bg-[#fffdf8] dark:bg-[#191113]"
+                    : `overflow-hidden rounded-sm border bg-[#fffdf8] transition-colors dark:bg-[#1b1315] ${
                           missionTrackingEnabled && isMissionChecked
-                              ? "border-emerald-500/80 dark:border-emerald-700/80"
-                              : "border-stone-200 dark:border-zinc-800/80"
+                              ? "border-emerald-500/70 dark:border-emerald-700/75"
+                              : "border-stone-200/90 dark:border-[#322225]"
                       }`
             }
         >
             <div
-                className={`flex items-stretch border-b border-stone-200 bg-[#f6f1e7]/90 dark:border-zinc-800 dark:bg-[#161b28]/95 ${
+                className={`flex items-stretch border-b border-stone-200/90 bg-[#f7f0e2]/80 dark:border-[#322225] dark:bg-[#23181a] ${
                     mode === "detail" ? "sticky top-0 z-10" : ""
                 }`}
             >
@@ -319,7 +319,7 @@ export const MissionCard = React.memo(function MissionCard({
                         onClick={() => setAccordionOpen((current) => !current)}
                         aria-controls={open ? contentId : undefined}
                         aria-expanded={open}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-stone-200/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:hover:bg-zinc-800/40 dark:focus-visible:ring-violet-300 sm:px-5"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-stone-200/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:hover:bg-[#2b1d20] dark:focus-visible:ring-amber-300 sm:px-5"
                     >
                         {headerSummary}
                         {open ? (
@@ -458,7 +458,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const questBasicsSection = (
         <section className="py-4 md:pr-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 QUEST BASICS
             </h4>
             <dl className="space-y-1 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
@@ -522,7 +522,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const contractSection = (
         <section className="py-4 md:px-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 CONTRACT
             </h4>
             <dl className="space-y-1 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
@@ -566,7 +566,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const rewardsSection = (
         <section className="py-4 md:pl-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 REWARDS
             </h4>
             <dl className="space-y-1.5 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
@@ -630,7 +630,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                         className="flex justify-between gap-2"
                                     >
                                         <span>{entry.label}</span>
-                                        <span className="font-medium text-emerald-800 dark:text-emerald-300">
+                                        <span className="font-medium tabular-nums">
                                             +{entry.amount}
                                         </span>
                                     </li>
@@ -675,11 +675,11 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const strategySection = hasStrategy ? (
         <section className="py-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 STRATEGY
             </h4>
             {lawGuidance && (
-                <p className="mb-2 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[0.7rem] text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-100 sm:text-xs">
+                <p className="mb-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-2.5 py-1.5 text-xs text-stone-800 dark:bg-[#24181b] dark:text-stone-200">
                     {lawGuidance}
                 </p>
             )}
@@ -699,7 +699,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 key={phase.key}
                                 className="rounded-lg border border-stone-200 bg-[#fcfaf5] px-2.5 py-2 dark:border-zinc-800/70 dark:bg-zinc-950/40"
                             >
-                                <div className="mb-1 text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400">
+                                <div className="mb-1 text-[11px] font-semibold uppercase text-stone-600 dark:text-stone-400">
                                     {phase.title}
                                 </div>
                                 {phase.strategy.length > 0 ? (
@@ -730,71 +730,65 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const retroSection = hasRetroAchievements ? (
         <section className="py-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 RETROACHIEVEMENTS
             </h4>
-            <ul className="space-y-1.5 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
-                {retroAchievements.map((ach) => (
-                    <li key={ach.id}>
-                        <label
-                            className={`flex min-h-11 items-start gap-2 rounded-md px-1 py-1.5 ${
-                                retroTrackingEnabled
-                                    ? "cursor-pointer hover:bg-stone-100 focus-within:ring-2 focus-within:ring-indigo-500 dark:hover:bg-zinc-800/60 dark:focus-within:ring-indigo-300"
-                                    : ""
-                            }`}
-                        >
-                            {retroTrackingEnabled ? (
-                                <input
-                                    type="checkbox"
-                                    className="mt-0.5 h-5 w-5 shrink-0 rounded border-stone-400 accent-indigo-600 focus:ring-indigo-500 dark:border-zinc-500 dark:accent-indigo-400"
-                                    checked={!!checked[`retro:${ach.id}`]}
-                                    onChange={(event) =>
-                                        setCheck(
-                                            `retro:${ach.id}`,
-                                            event.target.checked,
-                                        )
-                                    }
-                                />
-                            ) : null}
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="font-semibold">
-                                        {ach.name}
-                                    </span>
-                                    {ach.missable && (
-                                        <span className="inline-flex items-center rounded-full bg-rose-700 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase text-rose-50">
-                                            Missable
+            <ul className="space-y-1.5 text-xs text-stone-900 dark:text-stone-100 sm:text-sm">
+                {retroAchievements.map((ach) => {
+                    const retroRecovery = getRetroRecoveryMeta(
+                        ach.id,
+                        ach.missable,
+                    );
+                    return (
+                        <li key={ach.id}>
+                            <label
+                                className={`flex min-h-11 items-start gap-2 rounded-sm px-1 py-1.5 ${
+                                    retroTrackingEnabled
+                                        ? "cursor-pointer hover:bg-stone-100/80 focus-within:ring-2 focus-within:ring-amber-600 dark:hover:bg-[#25191c] dark:focus-within:ring-amber-300"
+                                        : ""
+                                }`}
+                            >
+                                {retroTrackingEnabled ? (
+                                    <input
+                                        type="checkbox"
+                                        className="mt-0.5 h-5 w-5 shrink-0 rounded border-stone-400 accent-emerald-600 focus:ring-emerald-500 dark:border-zinc-500 dark:accent-emerald-400"
+                                        checked={!!checked[`retro:${ach.id}`]}
+                                        onChange={(event) =>
+                                            setCheck(
+                                                `retro:${ach.id}`,
+                                                event.target.checked,
+                                            )
+                                        }
+                                    />
+                                ) : null}
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="font-semibold">
+                                            {ach.name}
                                         </span>
-                                    )}
-                                    {(() => {
-                                        const retroRecovery =
-                                            getRetroRecoveryMeta(
-                                                ach.id,
-                                                ach.missable,
-                                            );
-                                        return retroRecovery ? (
+                                        {retroRecovery ? (
                                             <RecoveryStatusBadge
                                                 status={retroRecovery.status}
                                                 title={retroRecovery.method}
                                                 compact
                                             />
-                                        ) : null;
-                                    })()}
-                                </div>
-                                <div className="text-[0.7rem] text-stone-700 dark:text-zinc-300 sm:text-xs">
-                                    {ach.description}
-                                </div>
-                                {ach.notes && (
-                                    <div className="text-[0.68rem] text-indigo-800 dark:text-indigo-200 sm:text-[0.72rem]">
-                                        {ach.notes}
+                                        ) : null}
                                     </div>
-                                )}
-                            </div>
-                        </label>
-                    </li>
-                ))}
+                                    <div className="text-xs text-stone-700 dark:text-stone-300">
+                                        {ach.description}
+                                    </div>
+                                    {ach.notes && (
+                                        <div className="text-xs text-stone-600 dark:text-amber-200/85">
+                                            {ach.notes}
+                                        </div>
+                                    )}
+                                </div>
+                            </label>
+                        </li>
+                    );
+                })}
             </ul>
-            <p className="mt-2 text-[0.65rem] text-stone-600 dark:text-zinc-400 sm:text-[0.7rem]">
+            <p className="mt-2 text-xs text-stone-600 dark:text-stone-400">
                 These are optional challenge conditions from{" "}
                 <span className="font-semibold">RetroAchievements</span>.
             </p>
@@ -803,7 +797,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const enemiesSection = hasEnemies ? (
         <section className="py-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 ENEMIES
             </h4>
             <ul className="space-y-2.5 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
@@ -815,10 +809,10 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 className="rounded-lg border border-amber-300 bg-amber-50/90 px-2.5 py-2 dark:border-amber-700/50 dark:bg-amber-950/20 sm:px-3"
                             >
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                    <span className="text-[0.65rem] font-semibold uppercase text-amber-900 dark:text-amber-200">
+                                    <span className="text-[11px] font-semibold uppercase text-amber-900 dark:text-amber-200">
                                         {row.phase.title}
                                     </span>
-                                    <span className="text-[0.65rem] text-amber-800 dark:text-amber-100/75">
+                                    <span className="text-[11px] text-amber-800 dark:text-amber-100/75">
                                         {row.phase.enemies.length} enemy
                                         {row.phase.enemies.length === 1
                                             ? ""
@@ -860,27 +854,27 @@ const MissionCardBody = React.memo(function MissionCardBody({
                     return (
                         <li
                             key={row.key}
-                            className="space-y-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-2.5 dark:border-zinc-800/80 dark:bg-[#141824]/90 sm:px-3 sm:py-3"
+                            className="space-y-1.5 rounded-sm border border-stone-200/90 bg-white px-2.5 py-2.5 dark:border-[#322225] dark:bg-[#1e1416] sm:px-3 sm:py-3"
                         >
                             {/* header row */}
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-baseline gap-2">
-                                    <span className="font-semibold text-stone-900 dark:text-zinc-50">
+                                    <span className="font-semibold text-stone-900 dark:text-stone-50">
                                         {enemyDisplayName}
                                     </span>
                                     {showRacePill && (
-                                        <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[0.6rem] font-medium uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
+                                        <span className="grimoire-chip">
                                             {enemy.race}
                                         </span>
                                     )}
                                     {showJobPill && (
-                                        <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[0.6rem] font-medium uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
+                                        <span className="grimoire-chip">
                                             {enemy.job}
                                         </span>
                                     )}
 
                                     {quantity > 1 && (
-                                        <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[0.6rem] font-medium uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
+                                        <span className="grimoire-chip">
                                             ×{quantity}
                                         </span>
                                     )}
@@ -903,7 +897,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[0.68rem] text-stone-700 dark:text-zinc-300">
                                     {(meta?.absorb?.length ?? 0) > 0 && (
                                         <div>
-                                            <span className="text-emerald-800 dark:text-emerald-300">
+                                            <span className="text-[color:var(--rift-muted)]">
                                                 Absorb:
                                             </span>{" "}
                                             <span className="font-medium">
@@ -933,7 +927,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                     )}
                                     {(meta?.weak?.length ?? 0) > 0 && (
                                         <div>
-                                            <span className="text-rose-800 dark:text-rose-300">
+                                            <span className="text-[color:var(--rift-muted)]">
                                                 Weak:
                                             </span>{" "}
                                             <span className="font-medium">
@@ -954,7 +948,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
 
     const notesSection = hasNotes ? (
         <section className="py-4">
-            <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                 NOTES
             </h4>
             <p className="whitespace-pre-line text-xs text-stone-800 dark:text-zinc-100 sm:text-sm">
@@ -966,32 +960,32 @@ const MissionCardBody = React.memo(function MissionCardBody({
     return (
         <div
             id={contentId}
-            className={`space-y-4 bg-[#fcfaf5] px-4 pb-4 pt-3 dark:bg-[#0e111a]/95 sm:px-6 sm:pb-6 sm:pt-4 ${
+            className={`space-y-4 bg-[#fffdf8] px-4 pb-4 pt-3 dark:bg-[#191113] sm:px-6 sm:pb-6 sm:pt-4 ${
                 mode === "detail" ? "min-h-[calc(100%-4.5rem)]" : ""
             }`}
         >
             {isFinaleSpoilerGated ? (
                 <>
                     {/* Spoiler-safe tactical prep upfront */}
-                    <section className="rounded-lg border border-indigo-300 bg-indigo-50/80 p-3.5 dark:border-indigo-700/70 dark:bg-indigo-950/35">
-                        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-900 dark:text-indigo-200">
+                    <section className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] p-3.5 dark:bg-[#23181a]">
+                        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#7f1519] dark:text-amber-200">
                             <Shield
                                 aria-hidden="true"
                                 className="h-4 w-4 shrink-0"
                             />
                             <span>Finale Tactical Prep (Spoiler-Safe)</span>
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-indigo-900/90 dark:text-indigo-100/90 sm:text-sm">
+                        <p className="mt-1 text-xs leading-relaxed text-stone-800 dark:text-stone-200 sm:text-sm">
                             Final-boss identities, story narrative, and detailed
                             phase spoilers are hidden until you expand the
                             spoiler section below or mark this mission complete.
                         </p>
                         {law ? (
-                            <div className="mt-2.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100 sm:text-sm">
+                            <div className="mt-2.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-3 py-2 text-xs text-stone-900 dark:text-stone-100 sm:text-sm">
                                 <span className="font-semibold">Law: </span>
                                 {law}
                                 {lawGuidance ? (
-                                    <p className="mt-1 text-[0.72rem] text-amber-900 dark:text-amber-200 sm:text-xs">
+                                    <p className="mt-1 text-xs text-stone-700 dark:text-stone-300">
                                         {lawGuidance}
                                     </p>
                                 ) : null}
@@ -1026,18 +1020,18 @@ const MissionCardBody = React.memo(function MissionCardBody({
                     </div>
 
                     <details
-                        className="group rounded-lg border border-stone-300 bg-white dark:border-zinc-700 dark:bg-[#141824]"
+                        className="group rounded-sm border border-stone-300 bg-white dark:border-zinc-700 dark:bg-[#1e1416]"
                         onToggle={(event) =>
                             setSpoilerOpenForId(
                                 event.currentTarget.open ? id : null,
                             )
                         }
                     >
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-stone-900 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-100 dark:hover:bg-zinc-800/70 sm:text-sm [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-stone-900 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:text-stone-100 dark:hover:bg-[#2a1c1f] sm:text-sm [&::-webkit-details-marker]:hidden">
                             <span className="flex items-center gap-2">
                                 <EyeOff
                                     aria-hidden="true"
-                                    className="h-4 w-4 shrink-0 text-indigo-700 dark:text-indigo-300"
+                                    className="h-4 w-4 shrink-0 text-stone-600 dark:text-amber-300"
                                 />
                                 <span>
                                     Reveal Finale Boss Identities, Narrative
@@ -1054,7 +1048,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 <BossQuickCardSection missionId={id} />
                                 {description && (
                                     <section className="border-l-2 border-stone-400 pl-3 dark:border-zinc-700">
-                                        <h4 className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
+                                        <h4 className="text-[11px] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                             Request
                                         </h4>
                                         <p className="mt-1 font-serif text-xs italic leading-relaxed text-stone-800 dark:text-zinc-200/90 sm:text-sm">
@@ -1064,7 +1058,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                 )}
                                 {objective && (
                                     <div className="border-y border-stone-200 py-2.5 text-xs text-stone-900 dark:border-zinc-800 dark:text-zinc-100 sm:text-sm">
-                                        <div className="text-[0.65rem] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
+                                        <div className="text-[11px] font-semibold uppercase text-stone-600 dark:text-zinc-400 sm:text-xs">
                                             Objective
                                         </div>
                                         <div className="mt-1 font-medium leading-relaxed">
@@ -1144,7 +1138,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                     <div className={midGridClass}>
                         {hasRequirements && (
                             <section className="py-4">
-                                <h4 className="mb-1.5 text-[0.65rem] font-semibold text-stone-600 dark:text-zinc-400 sm:text-xs">
+                                <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400 sm:text-xs">
                                     REQUIREMENTS
                                 </h4>
                                 <div className="space-y-2 text-xs text-stone-900 dark:text-zinc-100 sm:text-sm">
@@ -1251,7 +1245,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                     {visibleTags.map((tag) => (
                         <span
                             key={tag}
-                            className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[0.65rem] font-medium uppercase text-stone-700 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300 sm:text-[0.7rem]"
+                            className="grimoire-chip"
                         >
                             {tag}
                         </span>
@@ -1351,7 +1345,7 @@ function RecruitmentGuideSection({
                                                     </span>
                                                 ) : null}
                                             </th>
-                                            <td className="break-words py-1.5 font-mono text-xs text-violet-800 dark:text-violet-200">
+                                            <td className="break-words py-1.5 font-mono text-xs text-[#7f1519] dark:text-amber-200">
                                                 {result.answers.join(" / ")}
                                             </td>
                                         </tr>

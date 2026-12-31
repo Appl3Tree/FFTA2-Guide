@@ -173,7 +173,6 @@ export function AbilityHubPanel() {
                     <PanelProgress
                         completed={completed}
                         label="Learnable abilities"
-                        tone="cyan"
                         total={activeProgressKeys.length}
                     />
                 ) : undefined
@@ -641,7 +640,6 @@ function AbilityChecklistView({
                     <PanelProgress
                         completed={completed}
                         label={target.label}
-                        tone="cyan"
                         total={targetAbilities.length}
                     />
                 ) : (
@@ -966,7 +964,7 @@ function AbilityDescription({ ability }: { ability: AbilityMeta }) {
             <div className="flex flex-wrap items-center gap-1.5 font-medium text-stone-950 dark:text-zinc-50">
                 <span>{ability.name}</span>
                 {ability.blueMagic ? (
-                    <span className="inline-flex items-center rounded-full border border-sky-500/80 bg-sky-100 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-sky-900 dark:border-sky-600/70 dark:bg-sky-900/40 dark:text-sky-200">
+                    <span className="inline-flex items-center rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium uppercase text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                         Blue Magic
                     </span>
                 ) : null}
@@ -1037,8 +1035,8 @@ function BlueMagickGuidance({ embedded = false }: { embedded?: boolean }) {
         <div
             className={
                 embedded
-                    ? "text-sky-900 dark:text-sky-200"
-                    : "border-b border-stone-200 bg-sky-50/90 px-3 py-2.5 text-xs leading-relaxed text-sky-950 sm:px-4 dark:border-zinc-800 dark:bg-sky-950/20 dark:text-sky-100"
+                    ? "text-stone-700 dark:text-amber-200/90"
+                    : "border-b border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-3 py-2.5 text-xs leading-relaxed text-stone-800 sm:px-4 dark:bg-[#23181a] dark:text-stone-200"
             }
         >
             <p className="font-semibold">Learning setup</p>

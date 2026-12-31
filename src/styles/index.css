@@ -5,26 +5,26 @@
 @layer base {
   /*
    * FFTA2 Nintendo DS Storybook-Grimoire Palette
-   * Light Mode: Sunlit Jylland vellum, sky-cerulean header skyband, crimson-vermilion ribbon seals & burnished gold.
-   * Dark Mode:  Nocturnal Jylland mahogany-obsidian folio, burnished crimson-gold illumination & twilight rift-crystal sky.
+   * Light Mode: Sunlit Jylland vellum, deep slate-indigo skyband, crimson ribbon seals & burnished gold.
+   * Dark Mode:  Nocturnal Jylland mahogany-obsidian folio, burnished crimson-gold illumination.
    */
   :root {
     color-scheme: light;
-    --rift-desk: #efe5d1;
-    --rift-paper: #fffcf5;
-    --rift-vellum: #f7eedb;
-    --rift-vellum-deep: #eadbc0;
+    --rift-desk: #f4eee1;
+    --rift-paper: #fffdf8;
+    --rift-vellum: #f7f0e2;
+    --rift-vellum-deep: #ece1cc;
     --rift-gold: #9a6418;
-    --rift-gold-bright: #d99726;
-    --rift-gold-soft: rgba(154, 100, 24, 0.54);
-    --rift-crimson: #a91d22;
+    --rift-gold-bright: #cf8f28;
+    --rift-gold-soft: rgba(154, 100, 24, 0.34);
+    --rift-crimson: #9e1b20;
     --rift-crimson-deep: #7f1519;
-    --rift-crimson-soft: rgba(169, 29, 34, 0.34);
-    --rift-sky: #16668f;
-    --rift-sky-soft: rgba(22, 102, 143, 0.32);
+    --rift-crimson-soft: rgba(158, 27, 32, 0.28);
+    --rift-sky: #1e3348;
     --rift-spine: #7b1d1f;
-    --rift-spine-edge: #c98f2c;
     --rift-ink: #241612;
+    --rift-muted: #57534e;
+    --rift-complete: #047857;
 
     /* GameEmblem theme-reactive stops (Light: Sunlit Jylland Vellum) */
     --emblem-sky-core: rgba(45, 166, 214, 0.38);
@@ -54,21 +54,21 @@
 
   :root.dark {
     color-scheme: dark;
-    --rift-desk: #110b0c;
-    --rift-paper: #1a1113;
-    --rift-vellum: #241719;
-    --rift-vellum-deep: #150d0f;
-    --rift-gold: #e4ac46;
-    --rift-gold-bright: #f7cd74;
-    --rift-gold-soft: rgba(228, 172, 70, 0.48);
-    --rift-crimson: #e04d46;
+    --rift-desk: #140f10;
+    --rift-paper: #1b1315;
+    --rift-vellum: #23181a;
+    --rift-vellum-deep: #171012;
+    --rift-gold: #d9a443;
+    --rift-gold-bright: #f2c975;
+    --rift-gold-soft: rgba(217, 164, 67, 0.3);
+    --rift-crimson: #d9534f;
     --rift-crimson-deep: #9c2024;
-    --rift-crimson-soft: rgba(224, 77, 70, 0.38);
-    --rift-sky: #5cc4eb;
-    --rift-sky-soft: rgba(92, 196, 235, 0.34);
-    --rift-spine: #5c191c;
-    --rift-spine-edge: #e4ac46;
-    --rift-ink: #f7efe4;
+    --rift-crimson-soft: rgba(217, 83, 79, 0.3);
+    --rift-sky: #221517;
+    --rift-spine: #7c1f24;
+    --rift-ink: #f5ede2;
+    --rift-muted: #c8bdb4;
+    --rift-complete: #a7f3d0;
 
     /* GameEmblem theme-reactive stops (Dark: Nocturnal Mahogany-Obsidian & Crimson-Gold) */
     --emblem-sky-core: rgba(56, 189, 248, 0.32);
@@ -103,31 +103,9 @@
   }
 
   body {
-    @apply bg-[#efe5d1] font-sans text-[#241612] antialiased transition-colors duration-150;
-    background-image:
-      radial-gradient(ellipse 88% 40% at 50% 0%, rgba(28, 126, 166, 0.16), transparent 64%),
-      radial-gradient(ellipse 56% 42% at 100% 100%, rgba(169, 29, 34, 0.08), transparent 60%),
-      repeating-linear-gradient(
-        0deg,
-        transparent 0,
-        transparent 31px,
-        rgba(154, 100, 24, 0.04) 31px,
-        rgba(154, 100, 24, 0.04) 32px
-      );
-  }
-
-  .dark body {
-    @apply bg-[#110b0c] text-[#f7efe4];
-    background-image:
-      radial-gradient(ellipse 86% 44% at 50% 0%, rgba(169, 29, 34, 0.2), transparent 66%),
-      radial-gradient(ellipse 54% 42% at 100% 100%, rgba(228, 172, 70, 0.1), transparent 62%),
-      repeating-linear-gradient(
-        0deg,
-        transparent 0,
-        transparent 31px,
-        rgba(228, 172, 70, 0.03) 31px,
-        rgba(228, 172, 70, 0.03) 32px
-      );
+    @apply font-sans antialiased transition-colors duration-150;
+    background-color: var(--rift-desk);
+    color: var(--rift-ink);
   }
 
   html.ffta2-no-anchor {
@@ -140,177 +118,82 @@
 }
 
 @layer components {
-  /* Bound Jylland Storybook Grimoire outer folio: crimson-mahogany spine + gold-leaf tooling + crimson inner line */
+  /* Bound Jylland Storybook Grimoire outer folio: subtle crimson book-spine + single hairline gold rule */
   .grimoire-folio {
     position: relative;
     background-color: var(--rift-paper);
-    border: 1.5px solid var(--rift-gold);
-    border-left: 6px solid var(--rift-spine);
-    box-shadow:
-      0 0 0 3px var(--rift-desk),
-      0 0 0 4.5px var(--rift-crimson-soft),
-      0 18px 38px -16px rgba(58, 28, 18, 0.28);
+    border: 1px solid var(--rift-gold-soft);
+    border-left: 4px solid var(--rift-spine);
+    box-shadow: 0 12px 30px -16px rgba(36, 22, 18, 0.16);
   }
 
   .dark .grimoire-folio {
-    border-left-color: #7c1f24;
-    box-shadow:
-      0 0 0 3px var(--rift-desk),
-      0 0 0 4.5px var(--rift-gold-soft),
-      0 24px 50px -14px rgba(0, 0, 0, 0.78);
+    box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.58);
   }
 
-  /* Illuminated top-edge gilt & crimson-sky filigree trim */
+  /* Quiet burnished-gold top hairline */
   .grimoire-banner-filigree {
-    height: 6px;
-    background-image: linear-gradient(
-      90deg,
-      #8e191e 0%,
-      #e4a83b 16%,
-      #258ab2 50%,
-      #e4a83b 84%,
-      #8e191e 100%
-    );
-    border-bottom: 1px solid rgba(36, 22, 18, 0.55);
+    height: 2px;
+    background-color: var(--rift-gold);
+    opacity: 0.78;
   }
 
-  /*
-   * FFTA2 Nintendo DS Sky-Cerulean Header Skyband (Light)
-   * & Nocturnal Mahogany-Crimson Twilight Band (Dark)
-   * NO overflow:hidden so storage tooltip never clips.
-   */
+  /* Keep the banner unclipped so storage help can open over it. */
   .grimoire-skyband {
-    position: relative;
-    background-color: #165e85;
-    background-image:
-      radial-gradient(ellipse 62% 130% at 14% 0%, rgba(250, 214, 118, 0.28), transparent 56%),
-      radial-gradient(ellipse 52% 125% at 88% 100%, rgba(125, 224, 232, 0.24), transparent 56%),
-      linear-gradient(100deg, #135478 0%, #1c7196 44%, #1e7b8e 78%, #145b78 100%);
-    border-bottom: 2px solid #d99726;
-    box-shadow:
-      inset 0 1px 0 rgba(254, 240, 178, 0.45),
-      inset 0 -3px 0 rgba(138, 24, 28, 0.55);
+    background-color: var(--rift-sky);
+    border-bottom: 1px solid var(--rift-gold-soft);
   }
 
-  .dark .grimoire-skyband {
-    background-color: #241013;
-    background-image:
-      radial-gradient(ellipse 62% 130% at 14% 0%, rgba(228, 172, 70, 0.22), transparent 56%),
-      radial-gradient(ellipse 52% 125% at 88% 100%, rgba(56, 189, 248, 0.17), transparent 58%),
-      linear-gradient(100deg, #2b1114 0%, #42191d 42%, #1d3144 78%, #241015 100%);
-    border-bottom-color: #e4ac46;
-    box-shadow:
-      inset 0 1px 0 rgba(253, 224, 138, 0.34),
-      inset 0 -3px 0 rgba(169, 29, 34, 0.6);
-  }
-
-  /* Engraved skyband utility controls */
+  /* Clean subtle-border skyband utility controls */
   .grimoire-banner-control {
-    border: 1px solid rgba(252, 211, 108, 0.54);
-    background-color: rgba(11, 45, 66, 0.64);
-    color: #fffdf7;
-    box-shadow:
-      inset 0 1px 0 rgba(254, 243, 199, 0.24),
-      inset 0 -1px 0 rgba(8, 28, 42, 0.62);
+    border: 1px solid rgba(255, 248, 232, 0.2);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #f8f3ea;
   }
 
   .grimoire-banner-control:hover {
-    border-color: #fde68a;
-    background-color: rgba(16, 62, 88, 0.86);
+    border-color: rgba(242, 201, 117, 0.48);
+    background-color: rgba(255, 255, 255, 0.13);
     color: #ffffff;
   }
 
   .dark .grimoire-banner-control {
-    border-color: rgba(228, 172, 70, 0.48);
-    background-color: rgba(22, 10, 12, 0.72);
-    color: #fff6e8;
-    box-shadow:
-      inset 0 1px 0 rgba(253, 224, 138, 0.2),
-      inset 0 -1px 0 rgba(12, 5, 7, 0.72);
+    border-color: rgba(217, 164, 67, 0.24);
+    background-color: rgba(255, 248, 235, 0.04);
+    color: #f5ede2;
   }
 
   .dark .grimoire-banner-control:hover {
-    border-color: #f7cd74;
-    background-color: rgba(66, 24, 28, 0.88);
+    border-color: rgba(242, 201, 117, 0.48);
+    background-color: rgba(217, 164, 67, 0.11);
     color: #ffffff;
   }
 
-  /* Primary hub back-link crimson-gilded seal plate */
+  /* Primary hub back-link control */
   .grimoire-hub-link {
-    border: 1px solid rgba(253, 224, 138, 0.74);
-    border-left: 3px solid #f6c453;
-    background-color: rgba(139, 25, 30, 0.84);
+    border: 1px solid rgba(242, 201, 117, 0.34);
+    border-left: 2px solid #d9a443;
+    background-color: rgba(255, 255, 255, 0.08);
     color: #fff9ec;
-    box-shadow:
-      inset 0 1px 0 rgba(254, 243, 199, 0.28),
-      0 2px 6px rgba(18, 12, 12, 0.34);
   }
 
   .grimoire-hub-link:hover {
-    border-color: #fef3c7;
-    background-color: rgba(169, 29, 34, 0.96);
+    border-color: rgba(242, 201, 117, 0.62);
+    background-color: rgba(255, 255, 255, 0.15);
     color: #ffffff;
   }
 
-  /*
-   * Open Dual-Column Jylland Folio Title Stage
-   * Left page: Overlapping Winged Grimoire + FINAL FANTASY TACTICS A2 Emblem
-   * Right page: DS-inspired Jylland Clan Dossier & Completion Ledger
-   */
-  .grimoire-folio-stage {
-    position: relative;
-    background-color: #fbf4e4;
-    background-image:
-      radial-gradient(ellipse 60% 95% at 24% 52%, rgba(40, 152, 196, 0.12), transparent 64%),
-      radial-gradient(ellipse 46% 80% at 78% 46%, rgba(217, 151, 38, 0.1), transparent 64%),
-      linear-gradient(180deg, #fffdf7 0%, #f8eed8 100%);
-    border-bottom: 1.5px solid var(--rift-gold);
-    box-shadow:
-      inset 0 0 0 4px rgba(255, 252, 245, 0.55),
-      inset 0 -3px 0 rgba(169, 29, 34, 0.22);
-  }
-
-  .dark .grimoire-folio-stage {
-    background-color: #1c1214;
-    background-image:
-      radial-gradient(ellipse 60% 95% at 24% 52%, rgba(56, 189, 248, 0.12), transparent 64%),
-      radial-gradient(ellipse 46% 80% at 78% 46%, rgba(169, 29, 34, 0.16), transparent 64%),
-      linear-gradient(180deg, #211517 0%, #170f11 100%);
-    box-shadow:
-      inset 0 0 0 4px rgba(228, 172, 70, 0.08),
-      inset 0 -3px 0 rgba(224, 77, 70, 0.28);
-  }
-
-  /* Center book-gutter shadow between the left emblem page and right dossier page on desktop */
-  @media (min-width: 1024px) {
-    .grimoire-folio-gutter {
-      position: relative;
-      border-left: 1px solid var(--rift-gold-soft);
-      box-shadow: inset 12px 0 18px -14px rgba(74, 34, 18, 0.34);
-    }
-
-    .dark .grimoire-folio-gutter {
-      box-shadow: inset 14px 0 22px -12px rgba(0, 0, 0, 0.72);
-    }
-  }
-
-  /* DS-inspired Crimson-Bordered Jylland Clan Dossier Plate (Right Folio Column) */
+  /* Progress colors for the compact summary on the dark skyband in both themes. */
   .grimoire-clan-plate {
-    border: 1.5px solid var(--rift-crimson);
-    background-color: rgba(255, 252, 245, 0.9);
-    box-shadow:
-      inset 0 0 0 2px var(--rift-vellum),
-      inset 0 0 0 3px var(--rift-gold-soft),
-      0 4px 12px -8px rgba(58, 22, 16, 0.25);
-  }
+    --rift-ink: #fff9ec;
+    --rift-muted: #e2dad0;
+    --rift-complete: #a7f3d0;
+    --rift-gold: #f2c975;
+    --rift-gold-soft: rgba(242, 201, 117, 0.28);
+    --rift-vellum-deep: rgba(255, 255, 255, 0.1);
 
-  .dark .grimoire-clan-plate {
-    border-color: rgba(224, 77, 70, 0.62);
-    background-color: rgba(28, 17, 20, 0.88);
-    box-shadow:
-      inset 0 0 0 2px #160e10,
-      inset 0 0 0 3px var(--rift-gold-soft),
-      0 8px 18px -10px rgba(0, 0, 0, 0.65);
+    border: 1px solid var(--rift-gold-soft);
+    background-color: rgba(255, 255, 255, 0.04);
   }
 
   /* GameEmblem SVG gradient stops & wordmark contrast halos */
@@ -378,82 +261,35 @@
   }
 
   .ffta2-logo-main {
-    color: #241412;
-    text-shadow:
-      0 1px 0 rgba(255, 252, 245, 0.96),
-      0 0 12px rgba(255, 252, 245, 0.92),
-      0 0 22px rgba(255, 248, 230, 0.85);
-  }
-
-  .dark .ffta2-logo-main {
     color: #fff6e1;
-    text-shadow:
-      0 2px 5px rgba(15, 7, 9, 0.96),
-      0 0 14px rgba(15, 7, 9, 0.88),
-      0 0 24px rgba(169, 29, 34, 0.45);
+    text-shadow: 0 1px 5px #140f10, 0 0 14px rgba(20, 15, 16, 0.82);
   }
 
   .ffta2-a2-glyph {
-    filter: drop-shadow(0 2px 4px rgba(58, 12, 16, 0.38));
-  }
-
-  .dark .ffta2-a2-glyph {
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.78));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
   }
 
   .ffta2-logo-subtitle {
-    color: #8e181d;
-    text-shadow:
-      0 1px 0 rgba(255, 252, 245, 0.95),
-      0 0 10px rgba(255, 252, 245, 0.88);
-  }
-
-  .dark .ffta2-logo-subtitle {
-    color: #f6bf64;
-    text-shadow:
-      0 1px 4px rgba(15, 7, 9, 0.96),
-      0 0 12px rgba(15, 7, 9, 0.85);
+    color: #f9dc9b;
+    text-shadow: 0 1px 4px #140f10;
   }
 
   .ffta2-logo-kicker {
-    color: #5c1317;
-    background-color: rgba(255, 252, 245, 0.86);
-    border: 1px solid rgba(154, 100, 24, 0.45);
-    box-shadow: 0 1px 3px rgba(58, 22, 16, 0.12);
-  }
-
-  .dark .ffta2-logo-kicker {
-    color: #fde68a;
-    background-color: rgba(26, 17, 19, 0.84);
-    border: 1px solid rgba(228, 172, 70, 0.42);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    color: #fff3d8;
+    background-color: rgba(20, 15, 16, 0.84);
+    border: 1px solid rgba(242, 201, 117, 0.28);
   }
 
   .ffta2-subtitle-diamond {
-    background-color: var(--rift-crimson);
-    box-shadow: 0 0 0 1px var(--rift-gold-bright);
+    background-color: var(--rift-gold-bright);
   }
 
   /*
-   * Sticky Crimson-Seal Hanging Bookmark Ribbon Rail
+   * Sticky Crimson-Seal Bookmark Ribbon Rail
    */
   .grimoire-index {
-    background-color: rgba(247, 238, 219, 0.97);
-    border-bottom: 1.5px solid var(--rift-gold);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 252, 245, 0.75),
-      inset 0 -3px 0 var(--rift-vellum),
-      inset 0 -4px 0 var(--rift-crimson-soft),
-      0 4px 12px -6px rgba(58, 24, 16, 0.22);
-  }
-
-  .dark .grimoire-index {
-    background-color: rgba(34, 21, 24, 0.97);
-    box-shadow:
-      inset 0 1px 0 rgba(228, 172, 70, 0.18),
-      inset 0 -3px 0 #1a1113,
-      inset 0 -4px 0 var(--rift-crimson-soft),
-      0 8px 18px -8px rgba(0, 0, 0, 0.68);
+    background-color: var(--rift-vellum);
+    border-bottom: 1px solid var(--rift-gold-soft);
   }
 
   /* Bookmark Ribbon Tabs */
@@ -464,154 +300,71 @@
   }
 
   .grimoire-ribbon-tab:hover {
-    background-color: rgba(169, 29, 34, 0.08);
-    color: #241412;
+    background-color: var(--rift-paper);
+    color: var(--rift-ink);
   }
 
   .dark .grimoire-ribbon-tab {
-    color: #e6d7c7;
+    color: var(--rift-muted);
   }
 
-  .dark .grimoire-ribbon-tab:hover {
-    background-color: rgba(224, 77, 70, 0.14);
-    color: #fff5e1;
-  }
-
-  /* Active Crimson-Seal Hanging Bookmark Ribbon */
+  /* The ribbon is the active bookmark, not a status alert. */
   .grimoire-ribbon-tab-active {
     position: relative;
     z-index: 2;
-    color: #fff9ec;
-    background-color: #9e1b20;
-    background-image: linear-gradient(180deg, #b82328 0%, #991a1f 74%, #7c1317 100%);
-    border-bottom: 2px solid #f5c55b;
-    box-shadow:
-      inset 0 2px 0 rgba(254, 243, 199, 0.35),
-      inset 1px 0 0 rgba(245, 197, 91, 0.35),
-      inset -1px 0 0 rgba(245, 197, 91, 0.35),
-      0 4px 10px -4px rgba(127, 21, 25, 0.55);
+    color: var(--rift-ink);
+    background-color: var(--rift-paper);
+    border-bottom: 2px solid var(--rift-gold);
   }
 
-  .grimoire-ribbon-tab-active:hover {
-    color: #ffffff;
-    background-image: linear-gradient(180deg, #c6282d 0%, #a51d22 74%, #87161a 100%);
-  }
-
-  .dark .grimoire-ribbon-tab-active {
-    color: #fff9ec;
-    background-color: #941b21;
-    background-image: linear-gradient(180deg, #b6252a 0%, #8f191f 72%, #6d1217 100%);
-    border-bottom-color: #f7cd74;
-    box-shadow:
-      inset 0 2px 0 rgba(253, 224, 138, 0.4),
-      inset 1px 0 0 rgba(228, 172, 70, 0.42),
-      inset -1px 0 0 rgba(228, 172, 70, 0.42),
-      0 6px 14px -4px rgba(0, 0, 0, 0.72);
-  }
-
-  /* Hanging swallowtail ribbon tail below the rail on desktop (where nav isn't overflow-x-auto) */
+  /* Subtle swallowtail ribbon tail below the active tab on desktop */
   @media (min-width: 1024px) {
     .grimoire-ribbon-tab-active::after {
       content: "";
       position: absolute;
-      left: 14%;
-      right: 14%;
-      bottom: -8px;
-      height: 8px;
+      left: 20%;
+      right: 20%;
+      bottom: -6px;
+      height: 6px;
       pointer-events: none;
-      background-image: linear-gradient(180deg, #8a161b 0%, #6b1014 100%);
+      background-color: var(--rift-gold);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 42%, 0 100%);
-      filter: drop-shadow(0 2px 2px rgba(36, 16, 14, 0.35));
-    }
-
-    .dark .grimoire-ribbon-tab-active::after {
-      background-image: linear-gradient(180deg, #7c151a 0%, #580d11 100%);
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
     }
   }
 
-  /* Subtle gentle pulse on the active DS Crimson Quill Cursor */
-  @keyframes ffta2-quill-nudge {
-    0%, 100% {
-      transform: translateX(0);
-    }
-    50% {
-      transform: translateX(2px);
-    }
-  }
-
+  /* Calm static DS Crimson Quill Cursor (no continuous motion) */
   .grimoire-quill-active {
-    animation: ffta2-quill-nudge 1.9s ease-in-out infinite;
+    animation: none;
   }
 
-  /* View chapter rubric rule */
+  /* View chapter rubric rule — single hairline */
   .grimoire-rubric {
-    border-bottom: 1.5px solid var(--rift-gold-soft);
-    box-shadow:
-      inset 0 -3px 0 var(--rift-paper),
-      inset 0 -4px 0 var(--rift-crimson-soft);
+    border-bottom: 1px solid var(--rift-gold-soft);
   }
 
-  /* Engraved gold-and-crimson double-rule Panel frame */
+  /* Single hairline Panel frame (Surface 2) */
   .grimoire-panel {
     position: relative;
     background-color: var(--rift-paper);
-    border: 1.5px solid var(--rift-gold-soft);
-    padding: 3px;
-    box-shadow: 0 4px 14px -8px rgba(58, 24, 16, 0.18);
-  }
-
-  .dark .grimoire-panel {
-    box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.62);
+    border: 1px solid var(--rift-gold-soft);
+    border-radius: 0.25rem;
   }
 
   .grimoire-panel-inner {
-    border: 1px solid var(--rift-crimson-soft);
     background-color: var(--rift-paper);
   }
 
   .grimoire-panel-header {
     background-color: var(--rift-vellum);
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 252, 245, 0.62) 0%,
-      rgba(236, 222, 196, 0.78) 100%
-    );
   }
 
-  .grimoire-panel-header:hover {
-    background-color: #fbf2df;
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 252, 245, 0.9) 0%,
-      rgba(244, 231, 206, 0.92) 100%
-    );
+  .grimoire-panel-header:has(button):hover {
+    background-color: var(--rift-vellum-deep);
   }
 
-  .dark .grimoire-panel-header {
-    background-color: #241719;
-    background-image: linear-gradient(
-      180deg,
-      rgba(49, 29, 32, 0.94) 0%,
-      rgba(32, 20, 22, 0.98) 100%
-    );
-  }
-
-  .dark .grimoire-panel-header:hover {
-    background-color: #2d1b1e;
-    background-image: linear-gradient(
-      180deg,
-      rgba(62, 34, 37, 0.96) 0%,
-      rgba(40, 23, 26, 0.98) 100%
-    );
-  }
-
-  /* Engraved gold-and-crimson double divider between panel header and body */
+  /* Single hairline divider between panel header and body */
   .grimoire-panel-body {
     border-top: 1px solid var(--rift-gold-soft);
-    box-shadow:
-      inset 0 2px 0 var(--rift-paper),
-      inset 0 3px 0 var(--rift-crimson-soft);
   }
 
   /* Diamond Crimson-Gold Rift seal ornament */
@@ -619,84 +372,59 @@
     display: inline-grid;
     place-items: center;
     transform: rotate(45deg);
-    border: 1.5px solid var(--rift-gold);
+    border: 1px solid var(--rift-gold-soft);
     background-color: var(--rift-paper);
-    box-shadow: 0 0 0 2px var(--rift-crimson-soft);
   }
 
   .grimoire-seal-core {
     display: block;
-    width: 58%;
-    height: 58%;
+    width: 56%;
+    height: 56%;
   }
 
   /* Arc bookplate stamp for mission IDs (A1-01 .. EX-02) */
   .grimoire-arc-plate {
     border: 1px solid var(--rift-gold-soft);
     background-color: var(--rift-vellum);
-    box-shadow: inset 2.5px 0 0 var(--rift-crimson);
+    color: var(--rift-muted);
   }
 
-  /* Illuminated SVG diagram plate */
+  /* Illuminated SVG diagram plate — single hairline */
   .grimoire-plate {
-    border: 1.5px solid var(--rift-gold-soft);
-    background-color: var(--rift-vellum);
-    padding: 3px;
-  }
-
-  .grimoire-plate-inner {
-    border: 1px solid var(--rift-crimson-soft);
+    border: 1px solid var(--rift-gold-soft);
     background-color: var(--rift-paper);
   }
 
-  /* Compact Mid-Combat Story Boss / Scion Quick-Card plate */
-  .grimoire-quickcard {
-    border: 1.5px solid var(--rift-crimson);
-    background-color: var(--rift-vellum);
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 252, 245, 0.85) 0%,
-      rgba(247, 238, 219, 0.92) 100%
-    );
-    box-shadow:
-      inset 0 0 0 2px var(--rift-paper),
-      inset 0 0 0 3px var(--rift-gold-soft);
+  .grimoire-plate-inner {
+    background-color: var(--rift-paper);
   }
 
-  .dark .grimoire-quickcard {
-    border-color: rgba(224, 77, 70, 0.72);
-    background-color: #231417;
-    background-image: linear-gradient(
-      180deg,
-      rgba(44, 23, 27, 0.95) 0%,
-      rgba(28, 16, 19, 0.98) 100%
-    );
-    box-shadow:
-      inset 0 0 0 2px #140c0e,
-      inset 0 0 0 3px var(--rift-gold-soft);
-  }
-
-  /* Companion Playstyle & Focus Mode vellum strip */
+  .grimoire-quickcard,
   .grimoire-companion-strip {
-    border: 1.5px solid var(--rift-gold);
+    border: 1px solid var(--rift-gold-soft);
     background-color: var(--rift-vellum);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 252, 245, 0.7),
-      inset 0 -2px 0 var(--rift-crimson-soft);
   }
 
-  .dark .grimoire-companion-strip {
-    border-color: rgba(228, 172, 70, 0.52);
-    background-color: #221417;
-    box-shadow:
-      inset 0 1px 0 rgba(253, 224, 138, 0.14),
-      inset 0 -2px 0 var(--rift-crimson-soft);
+  .grimoire-chip {
+    @apply inline-flex items-center gap-1 rounded-sm border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300;
+  }
+
+  .grimoire-chip-highlight {
+    @apply border-amber-500/40 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200;
+  }
+
+  .grimoire-chip-cutoff {
+    @apply border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/55 dark:text-rose-200;
+  }
+
+  .grimoire-chip-complete {
+    @apply border-emerald-500/50 bg-emerald-50 text-emerald-900 dark:border-emerald-700/60 dark:bg-emerald-950/45 dark:text-emerald-200;
   }
 
   /* Squared ledger progress gauge (single source of truth, no conflicting ring) */
   .ffta2-progress {
     display: block;
-    height: 0.5rem;
+    height: 0.45rem;
     width: 100%;
     appearance: none;
     overflow: hidden;
@@ -720,10 +448,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .grimoire-quill-active {
-      animation: none;
-    }
-
     .ffta2-progress::-webkit-progress-value {
       transition: none;
     }

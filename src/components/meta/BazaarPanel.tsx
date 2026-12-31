@@ -296,7 +296,6 @@ export function BazaarRecipesPanel() {
                     <PanelProgress
                         completed={completedRecipes}
                         label="Recipes"
-                        tone="cyan"
                         total={trackedRecipes.length}
                     />
                 ) : undefined

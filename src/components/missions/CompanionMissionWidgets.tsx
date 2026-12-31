@@ -59,18 +59,18 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
         >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rift-gold-soft)] pb-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--rift-crimson)] bg-[#9e1b20] px-1.5 py-0.5 font-mono text-[0.64rem] font-bold uppercase tracking-wider text-[#fff9ec] dark:bg-[#8c181d]">
+                    <span className="grimoire-chip grimoire-chip-highlight font-mono">
                         {card.roleLabel === "Scion Encounter" ? (
-                            <ScionCrystalSealIcon className="h-3 w-3 shrink-0 text-amber-200" />
+                            <ScionCrystalSealIcon className="h-3 w-3 shrink-0" />
                         ) : (
                             <Swords
                                 aria-hidden="true"
-                                className="h-3 w-3 shrink-0 text-amber-200"
+                                className="h-3 w-3 shrink-0"
                             />
                         )}
                         <span>Boss Quick-Card</span>
                     </span>
-                    <span className="font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-[#7f1519] dark:text-amber-300">
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         {card.roleLabel}
                     </span>
                     <h4 className="font-display text-xs font-bold tracking-wide text-[#241612] sm:text-sm dark:text-amber-50">
@@ -85,26 +85,26 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
             </div>
 
             <dl className="mt-2.5 grid gap-2 text-xs sm:grid-cols-2">
-                <div className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2.5 py-1.5">
-                    <dt className="font-mono text-[0.62rem] font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
+                <div className="px-1 py-1.5">
+                    <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         Weakness
                     </dt>
-                    <dd className="mt-0.5 font-medium leading-snug text-stone-900 dark:text-zinc-100">
+                    <dd className="mt-0.5 font-medium leading-snug text-stone-900 dark:text-stone-100">
                         {card.weakness}
                     </dd>
                 </div>
 
-                <div className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2.5 py-1.5">
-                    <dt className="font-mono text-[0.62rem] font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
+                <div className="px-1 py-1.5">
+                    <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         Immune / Absorb
                     </dt>
-                    <dd className="mt-0.5 font-medium leading-snug text-stone-900 dark:text-zinc-100">
+                    <dd className="mt-0.5 font-medium leading-snug text-stone-900 dark:text-stone-100">
                         {card.immuneOrAbsorb}
                     </dd>
                 </div>
 
-                <div className="rounded-sm border border-amber-500/50 bg-amber-50/75 px-2.5 py-1.5 sm:col-span-2 dark:border-amber-500/40 dark:bg-amber-950/30">
-                    <dt className="flex items-center gap-1 font-mono text-[0.62rem] font-bold uppercase tracking-wider text-amber-950 dark:text-amber-200">
+                <div className="rounded-sm border border-amber-500/40 bg-amber-50/55 px-2.5 py-1.5 sm:col-span-2 dark:border-amber-500/35 dark:bg-amber-950/20">
+                    <dt className="flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#784c10] dark:text-amber-200">
                         <Sparkles
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
@@ -116,24 +116,24 @@ export const BossQuickCardSection = React.memo(function BossQuickCardSection({
                     </dd>
                 </div>
 
-                <div className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2.5 py-1.5">
-                    <dt className="font-mono text-[0.62rem] font-bold uppercase tracking-wider text-stone-700 dark:text-amber-200/80">
+                <div className="px-1 py-1.5">
+                    <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         Quick Strategy
                     </dt>
-                    <dd className="mt-0.5 leading-snug text-stone-800 dark:text-zinc-200">
+                    <dd className="mt-0.5 leading-snug text-stone-800 dark:text-stone-200">
                         {card.strategy}
                     </dd>
                 </div>
 
-                <div className="rounded-sm border border-rose-500/60 bg-rose-50/85 px-2.5 py-1.5 dark:border-rose-500/55 dark:bg-rose-950/40">
-                    <dt className="flex items-center gap-1 font-mono text-[0.62rem] font-bold uppercase tracking-wider text-rose-900 dark:text-rose-200">
+                <div className="px-1 py-1.5">
+                    <dt className="flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
                         <ShieldAlert
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
                         />
                         <span>Kill-Move &amp; Law Warning</span>
                     </dt>
-                    <dd className="mt-0.5 font-semibold leading-snug text-rose-950 dark:text-rose-100">
+                    <dd className="mt-0.5 font-medium leading-snug text-[color:var(--rift-ink)]">
                         {card.killMoveAndLawWarning}
                     </dd>
                 </div>
@@ -188,11 +188,11 @@ export const InlineStoryShopSection = React.memo(
                         <span className="font-display text-xs font-bold tracking-wide text-[#241612] sm:text-sm dark:text-amber-50">
                             Bazaar · Shop · Auction Window: {shopWindow.title}
                         </span>
-                        <span className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-1.5 py-px font-mono text-[0.62rem] font-semibold uppercase tracking-wider text-stone-700 dark:text-amber-200">
+                        <span className="rounded-sm border border-stone-300/90 bg-[var(--rift-paper)] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-stone-700 dark:border-zinc-700 dark:text-stone-300">
                             {shopWindow.townOrRegion}
                         </span>
                         {recipeRows.length > 0 ? (
-                            <span className="rounded-sm border border-amber-500/50 bg-amber-100/80 px-1.5 py-px font-mono text-[0.62rem] font-semibold tabular-nums text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-200">
+                            <span className="rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#784c10] dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-200">
                                 {craftedCount}/{recipeRows.length} Bazaar
                             </span>
                         ) : null}
@@ -207,10 +207,10 @@ export const InlineStoryShopSection = React.memo(
                     <p>{shopWindow.summary}</p>
 
                     {shopWindow.auctionNote ? (
-                        <div className="flex items-start gap-2 rounded-sm border border-sky-600/45 bg-sky-50/85 px-2.5 py-2 text-sky-950 dark:border-sky-400/40 dark:bg-sky-950/40 dark:text-sky-100">
-                            <AuctionGavelCoinIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-800 dark:text-sky-300" />
+                        <div className="flex items-start gap-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2.5 py-2 text-stone-800 dark:text-stone-200">
+                            <AuctionGavelCoinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#9a6418] dark:text-[#d9a443]" />
                             <div>
-                                <span className="font-mono text-[0.64rem] font-bold uppercase tracking-wider">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#784c10] dark:text-amber-200">
                                     Regional Auction House:{" "}
                                 </span>
                                 <span>{shopWindow.auctionNote}</span>
@@ -319,7 +319,7 @@ export const InlineStoryShopSection = React.memo(
                                                                         recipe.result
                                                                     }
                                                                 </span>
-                                                                <span className="rounded-sm border border-stone-300 bg-stone-100 px-1.5 py-px font-mono text-[0.62rem] text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                                                                <span className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 font-mono text-[11px] text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                                                     {
                                                                         recipe.section
                                                                     }{" "}
@@ -329,14 +329,14 @@ export const InlineStoryShopSection = React.memo(
                                                                     }
                                                                 </span>
                                                                 <span
-                                                                    className={`rounded-sm border px-1.5 py-px font-mono text-[0.6rem] font-bold uppercase ${
+                                                                    className={`rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase ${
                                                                         entry.priority ===
                                                                         "Cutoff Choice"
-                                                                            ? "border-rose-500 bg-rose-100 text-rose-950 dark:border-rose-500/70 dark:bg-rose-950/70 dark:text-rose-100"
+                                                                            ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/55 dark:text-rose-200"
                                                                             : entry.priority ===
                                                                                 "Essential"
-                                                                              ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200"
-                                                                              : "border-stone-300 bg-stone-50 text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                                                                              ? "border-amber-500/45 bg-amber-50 text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200"
+                                                                              : "border-stone-300 bg-stone-50 text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300"
                                                                     }`}
                                                                 >
                                                                     {
@@ -380,7 +380,7 @@ export const InlineStoryShopSection = React.memo(
                                                         </p>
                                                         {teachesList.length >
                                                         0 ? (
-                                                            <p className="text-[0.69rem] text-indigo-900 dark:text-indigo-200">
+                                                            <p className="text-xs text-stone-700 dark:text-amber-200/85">
                                                                 <span className="font-semibold">
                                                                     Teaches:{" "}
                                                                 </span>
@@ -449,10 +449,8 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <span
-                        className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[0.66rem] font-bold uppercase tracking-wider ${
-                            safeToAdvance
-                                ? "border-emerald-600 bg-emerald-100 text-emerald-950 dark:border-emerald-500/70 dark:bg-emerald-900/70 dark:text-emerald-100"
-                                : "border-[#9e1b20] bg-[#9e1b20] text-[#fff9ec] dark:border-rose-500 dark:bg-rose-900/90"
+                        className={`grimoire-chip font-mono uppercase tracking-wide ${
+                            safeToAdvance ? "grimoire-chip-complete" : "grimoire-chip-cutoff"
                         }`}
                     >
                         {safeToAdvance ? (
@@ -472,8 +470,8 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                 : `Before You Leave · ${remaining.length} Remaining`}
                         </span>
                     </span>
-                    <span className="font-mono text-[0.66rem] font-semibold uppercase tracking-wider text-stone-700 dark:text-amber-200/90">
-                        {modeName} Gate · {completed.length}/{applicable.length}
+                    <span className="font-mono text-[11px] font-medium text-[color:var(--rift-muted)]">
+                        {modeName} · {completed.length}/{applicable.length} checked
                     </span>
                 </div>
             </div>
@@ -490,7 +488,7 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                     {remaining.map((item) => (
                         <li
                             key={item.id}
-                            className="rounded-sm border border-[var(--rift-crimson-soft)] bg-[var(--rift-paper)] px-2.5 py-2"
+                            className="rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2.5 py-2"
                         >
                             <label className="flex min-h-9 cursor-pointer items-start gap-2.5">
                                 <input
@@ -510,8 +508,8 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                             {item.label}
                                         </span>
                                         {item.kind === "pickup" ? (
-                                            <span className="rounded-sm border border-amber-500/60 bg-amber-100/80 px-1.5 py-px font-mono text-[0.58rem] font-semibold uppercase text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/60 dark:text-amber-200">
-                                                Local Route Check
+                                            <span className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
+                                                Route Pickup
                                             </span>
                                         ) : null}
                                         <RecoveryStatusBadge
@@ -578,8 +576,8 @@ export const PreCutoffGateCard = React.memo(function PreCutoffGateCard({
                                         {item.label}
                                     </span>
                                     {item.kind === "pickup" ? (
-                                        <span className="ml-auto font-mono text-[0.6rem] uppercase text-stone-500 dark:text-zinc-400">
-                                            Local check
+                                        <span className="ml-auto font-mono text-[11px] uppercase text-stone-500 dark:text-stone-400">
+                                            Route Pickup
                                         </span>
                                     ) : null}
                                 </label>

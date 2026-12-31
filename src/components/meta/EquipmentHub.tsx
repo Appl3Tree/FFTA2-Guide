@@ -231,7 +231,6 @@ export function EquipmentHubPanel() {
                     <PanelProgress
                         completed={completedItems}
                         label="Collected"
-                        tone="cyan"
                         total={trackedItems.length}
                     />
                 ) : undefined

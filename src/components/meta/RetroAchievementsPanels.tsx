@@ -143,7 +143,6 @@ export function RetroAchievementsPanels() {
         <PanelProgress
             completed={completedAchievements}
             label="Achievements"
-            tone="amber"
             total={totalAchievements}
         />
     );
@@ -194,10 +193,10 @@ export function RetroAchievementsPanels() {
                             onClick={() =>
                                 setFinaleSpoilersPref((current) => !current)
                             }
-                            className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:cursor-default disabled:opacity-80 dark:focus-visible:ring-amber-300 ${
+                            className={`inline-flex min-h-11 items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-default disabled:opacity-80 dark:focus-visible:ring-amber-300 ${
                                 revealFinaleSpoilers
-                                    ? "border-rose-300 bg-rose-50 text-rose-950 hover:bg-rose-100 dark:border-rose-700/80 dark:bg-rose-950/50 dark:text-rose-100 dark:hover:bg-rose-900/50"
-                                    : "border-indigo-300 bg-indigo-50 text-indigo-950 hover:bg-indigo-100 dark:border-indigo-700/80 dark:bg-indigo-950/50 dark:text-indigo-100 dark:hover:bg-indigo-900/50"
+                                    ? "border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[color:var(--rift-ink)] hover:bg-[var(--rift-paper)]"
+                                    : "border-stone-300 bg-white text-stone-800 hover:bg-stone-50 dark:border-zinc-700 dark:bg-[#1e1416] dark:text-stone-200 dark:hover:bg-[#2a1c1f]"
                             }`}
                         >
                             {revealFinaleSpoilers ? (
@@ -301,6 +300,7 @@ export function RetroAchievementsPanels() {
                                         const isMissable =
                                             ach.missable ||
                                             MISSABLE_RETRO_IDS.has(ach.id);
+                                        const recovery = getRetroRecoveryMeta(ach.id, isMissable);
                                         const ItemWrapper = achievementTrackingEnabled
                                             ? "label"
                                             : "div";
@@ -336,29 +336,13 @@ export function RetroAchievementsPanels() {
                                                             <span className="font-medium">
                                                                 {ach.name}
                                                             </span>
-                                                            {isMissable && (
-                                                                <span className="inline-flex items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-rose-800 dark:border-rose-400/80 dark:bg-rose-950/40 dark:text-rose-200">
-                                                                    Missable
-                                                                </span>
-                                                            )}
-                                                            {(() => {
-                                                                const recovery =
-                                                                    getRetroRecoveryMeta(
-                                                                        ach.id,
-                                                                        isMissable,
-                                                                    );
-                                                                return recovery ? (
-                                                                    <RecoveryStatusBadge
-                                                                        status={
-                                                                            recovery.status
-                                                                        }
-                                                                        title={
-                                                                            recovery.method
-                                                                        }
-                                                                        compact
-                                                                    />
-                                                                ) : null;
-                                                            })()}
+                                                            {recovery ? (
+                                                                <RecoveryStatusBadge
+                                                                    status={recovery.status}
+                                                                    title={recovery.method}
+                                                                    compact
+                                                                />
+                                                            ) : null}
                                                         </div>
                                                         <p className="text-[0.7rem] text-stone-600 sm:text-xs dark:text-zinc-400">
                                                             {maskFinaleBossNames(

@@ -34,12 +34,12 @@ import { useCheckedProgress, useGuidePreference } from "../ProgressContext";
 import { useCompanion } from "../CompanionContext";
 import { useWakeLock } from "../../hooks/useWakeLock";
 import {
+    MISSION_RECOVERY_META,
     PRE_CUTOFF_GATES,
     PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID,
 } from "../../data/companionData";
 import { MissionCard } from "./MissionCard";
 import { PreCutoffGateCard } from "./CompanionMissionWidgets";
-import { RecoveryStatusBadge } from "../ui/RecoveryStatusBadge";
 
 type ArcFilter =
     | "ALL"
@@ -57,7 +57,7 @@ type MissionViewMode = "route" | "index";
 interface StoryCheckpointCallout {
     id: string;
     afterMissionId: string;
-    tone: "danger" | "amber" | "indigo";
+    tone: "danger" | "amber" | "neutral";
     badge: string;
     title: string;
     summary: string;
@@ -75,7 +75,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
         {
             id: "checkpoint-auctions",
             afterMissionId: "B2-11",
-            tone: "indigo",
+            tone: "neutral",
             badge: "System Unlock",
             title: "Auction House Opens Across Jylland",
             summary:
@@ -87,7 +87,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
         {
             id: "checkpoint-brightmoon-tor-1",
             afterMissionId: "C3-01",
-            tone: "indigo",
+            tone: "neutral",
             badge: "Endgame Tower Unlock",
             title: "Brightmoon Tor Tower 1 — The Sun Seal Chain",
             summary:
@@ -103,7 +103,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
             badge: "Permanent Missable Cutoff",
             title: "Flutegrass Battle (ME-08) — Complete Before Crafting Hurdy's Instrument!",
             summary:
-                "CRITICAL POINT OF NO RETURN: Visit Sant D'alsa Bluff right after accepting D4-01 (Making Music) or clearing its Aisenfield fight to trigger ME-08: Making Music (Flutegrass Battle). The permanent hard lock occurs when crafting/buying Hurdy's instrument (Hurdy's Request) in the Bazaar — doing so before visiting Sant D'alsa Bluff permanently locks out ME-08 and the unique Flutegrass material on this save.",
+                "Permanent missable cutoff: Visit Sant D'alsa Bluff right after accepting D4-01 (Making Music) or clearing its Aisenfield fight to trigger ME-08: Making Music (Flutegrass Battle). Crafting or buying Hurdy's instrument (Hurdy's Request) in the Bazaar beforehand permanently locks out ME-08 and the unique Flutegrass material on this save.",
             inlineMissionIds: ["ME-08"],
         },
     ],
@@ -123,7 +123,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
         {
             id: "checkpoint-frimelda-ultima",
             afterMissionId: "D4-16",
-            tone: "indigo",
+            tone: "neutral",
             badge: "Recruit & Scion Chain",
             title: "Frimelda & Ultima Scion Chain (B5-03: Hunted — The Fallen Angel)",
             summary:
@@ -135,7 +135,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
         {
             id: "checkpoint-adelle-heritor",
             afterMissionId: "E5-06",
-            tone: "indigo",
+            tone: "neutral",
             badge: "Job Unlock & Recruit",
             title: "Adelle Heritor (ME-01, EX-03) & Frimelda Joins (B5-07)",
             summary:
@@ -147,7 +147,7 @@ const STORY_CHECKPOINTS_BY_MISSION_ID: Readonly<
         {
             id: "checkpoint-sky-pirate",
             afterMissionId: "E5-11",
-            tone: "indigo",
+            tone: "neutral",
             badge: "Recruit Chain",
             title: "Sky Pirate Recruitment (ME-02, ME-04, ME-05 — Penelo & Vaan!)",
             summary:
@@ -473,9 +473,11 @@ export function MissionTabs() {
 
     const completedStoryCount = React.useMemo(
         () =>
-            storyRouteMissions.filter((mission) =>
-                Boolean(checked[`mission:${mission.id}`]),
-            ).length,
+            storyRouteMissions.reduce(
+                (count, mission) =>
+                    checked[`mission:${mission.id}`] ? count + 1 : count,
+                0,
+            ),
         [checked, storyRouteMissions],
     );
 
@@ -637,29 +639,23 @@ export function MissionTabs() {
     }, [activeFocusMission]);
 
     const handleJumpToCutoff = () => {
-        if (viewMode !== "route") {
-            setViewMode("route");
-        }
-        const targetIndex = storyRouteMissions.findIndex(
-            (mission) => mission.id === nextCutoff.targetMissionId,
-        );
         if (focusMode) {
-            if (targetIndex >= 0) {
-                setFocusStepIndex(targetIndex);
-            }
+            const targetIndex = storyRouteMissions.findIndex(
+                (mission) => mission.id === nextCutoff.targetMissionId,
+            );
+            if (targetIndex >= 0) setFocusStepIndex(targetIndex);
             return;
         }
-        setFocusedStoryMissionId(nextCutoff.targetMissionId);
+        const { checkpointAnchorId, targetMissionId } = nextCutoff;
+        setFocusedStoryMissionId(targetMissionId);
         window.requestAnimationFrame(() => {
-            const anchor = nextCutoff.checkpointAnchorId
-                ? checkpointRefs.current[nextCutoff.checkpointAnchorId]
-                : storyStepRefs.current[nextCutoff.targetMissionId];
-            (anchor ?? storyStepRefs.current[nextCutoff.targetMissionId])?.scrollIntoView(
-                {
-                    behavior: "smooth",
-                    block: "start",
-                },
-            );
+            const checkpoint = checkpointAnchorId
+                ? checkpointRefs.current[checkpointAnchorId]
+                : null;
+            (checkpoint ?? storyStepRefs.current[targetMissionId])?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
         });
     };
 
@@ -734,13 +730,13 @@ export function MissionTabs() {
 
     return (
         <div className="space-y-4">
-            {/* View Mode Switcher + Personal Playthrough Notes */}
-            <div className="flex flex-col gap-3 rounded-sm border border-[var(--rift-gold-soft)] bg-[#f7eedb]/75 p-3 dark:border-amber-500/25 dark:bg-[#1e1316]/90">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            {/* View Mode Switcher + Route Controls + Personal Playthrough Notes */}
+            <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <div
                         role="group"
                         aria-label="Missions view mode"
-                        className="inline-flex rounded-sm border border-[var(--rift-gold-soft)] bg-[#fffcf5] p-0.5 dark:border-amber-500/30 dark:bg-[#140d0f]"
+                        className="inline-flex flex-wrap gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] p-0.5"
                     >
                         <button
                             type="button"
@@ -748,15 +744,21 @@ export function MissionTabs() {
                             onClick={() => setViewMode("route")}
                             className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 sm:text-sm dark:focus-visible:ring-amber-300 ${
                                 viewMode === "route"
-                                    ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
-                                    : "text-stone-800 hover:bg-[#f7eedb] hover:text-stone-950 dark:text-stone-300 dark:hover:bg-[#2a191c] dark:hover:text-amber-50"
+                                    ? "bg-[var(--rift-vellum)] text-[color:var(--rift-ink)] underline decoration-[var(--rift-gold)] decoration-2 underline-offset-4"
+                                    : "text-[color:var(--rift-muted)] hover:bg-[var(--rift-vellum)] hover:text-[color:var(--rift-ink)]"
                             }`}
                         >
                             {viewMode === "route" ? (
-                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-amber-200" />
+                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-[color:var(--rift-gold)]" />
                             ) : null}
                             <JyllandCompassIcon className="h-4 w-4 shrink-0" />
-                            <span>Story Route (Play Order)</span>
+                            <span>Story route</span>
+                            {viewMode === "route" ? (
+                                <span className="font-mono text-[11px] tabular-nums text-[color:var(--rift-muted)]">
+                                    <span className="sr-only">completed:</span>
+                                    {completedStoryCount}/{storyRouteMissions.length}
+                                </span>
+                            ) : null}
                         </button>
                         <button
                             type="button"
@@ -764,15 +766,15 @@ export function MissionTabs() {
                             onClick={() => setViewMode("index")}
                             className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 sm:text-sm dark:focus-visible:ring-amber-300 ${
                                 viewMode === "index"
-                                    ? "bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:bg-[#9c1f24]"
-                                    : "text-stone-800 hover:bg-[#f7eedb] hover:text-stone-950 dark:text-stone-300 dark:hover:bg-[#2a191c] dark:hover:text-amber-50"
+                                    ? "bg-[var(--rift-vellum)] text-[color:var(--rift-ink)] underline decoration-[var(--rift-gold)] decoration-2 underline-offset-4"
+                                    : "text-[color:var(--rift-muted)] hover:bg-[var(--rift-vellum)] hover:text-[color:var(--rift-ink)]"
                             }`}
                         >
                             {viewMode === "index" ? (
-                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-amber-200" />
+                                <CrimsonQuillCursor className="h-3.5 w-3.5 shrink-0 text-[color:var(--rift-gold)]" />
                             ) : null}
                             <PubNoticeBoardIcon className="h-4 w-4 shrink-0" />
-                            <span>All {allMissions.length} Missions (Index)</span>
+                            <span>All {allMissions.length} missions</span>
                         </button>
                     </div>
 
@@ -789,8 +791,8 @@ export function MissionTabs() {
                                 }}
                                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 dark:focus-visible:ring-amber-300 ${
                                     focusMode
-                                        ? "border-[#9e1b20] bg-[#9e1b20] text-[#fff9ec] shadow-sm dark:border-amber-400 dark:bg-[#9c1f24]"
-                                        : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-900 hover:bg-[var(--rift-vellum)] dark:text-amber-50 dark:hover:bg-[#2a181c]"
+                                        ? "border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[color:var(--rift-ink)]"
+                                        : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-800 hover:bg-[var(--rift-vellum)] dark:text-stone-200 dark:hover:bg-[#2a1c1f]"
                                 }`}
                             >
                                 <Focus
@@ -800,7 +802,7 @@ export function MissionTabs() {
                                 <span>
                                     {focusMode
                                         ? "Focus Mode: On"
-                                        : "Focus / Current Step"}
+                                        : "Focus Step"}
                                 </span>
                             </button>
 
@@ -811,19 +813,16 @@ export function MissionTabs() {
                                 title={
                                     wakeLock.supported
                                         ? "Prevent phone or tablet screen from sleeping while playing side-by-side"
-                                        : "Screen Wake Lock is not supported in this browser"
+                                        : "This browser can't keep the screen awake"
                                 }
                                 onClick={() =>
                                     setKeepScreenAwake((current) => !current)
                                 }
-                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-55 ${
+                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-55 ${
                                     keepScreenAwake &&
                                     wakeLock.status === "active"
-                                        ? "border-emerald-600 bg-emerald-100 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/70 dark:text-emerald-100"
-                                        : keepScreenAwake &&
-                                            wakeLock.status === "unavailable"
-                                          ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/60 dark:text-amber-100"
-                                          : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-900 hover:bg-[var(--rift-vellum)] dark:text-amber-50 dark:hover:bg-[#2a181c]"
+                                        ? "border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[color:var(--rift-ink)]"
+                                        : "border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] text-stone-800 hover:bg-[var(--rift-vellum)] dark:text-stone-200 dark:hover:bg-[#2a1c1f]"
                                 }`}
                             >
                                 <Sun
@@ -832,14 +831,14 @@ export function MissionTabs() {
                                 />
                                 <span>
                                     {!wakeLock.supported
-                                        ? "Wake Lock Unsupported"
+                                        ? "Screen Awake Unavailable"
                                         : !keepScreenAwake
                                           ? "Keep Screen Awake"
                                           : wakeLock.status === "active"
                                             ? "Screen Awake"
                                             : wakeLock.status === "pending"
                                               ? "Waking Screen..."
-                                              : "Wake Lock Unavailable"}
+                                              : "Couldn't Keep Screen Awake"}
                                 </span>
                             </button>
 
@@ -849,8 +848,8 @@ export function MissionTabs() {
                                     onClick={handleResumeNextStory}
                                     className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 ${
                                         isFlutegrassCutoffPending
-                                            ? "border-rose-500 bg-rose-100 text-rose-950 hover:bg-rose-200/90 focus-visible:ring-rose-600 dark:border-rose-500/80 dark:bg-rose-950/70 dark:text-rose-100 dark:hover:bg-rose-900/70"
-                                            : "border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200/90 focus-visible:ring-amber-600 dark:border-amber-500/80 dark:bg-amber-950/60 dark:text-amber-100 dark:hover:bg-amber-900/70"
+                                            ? "border-rose-400 bg-rose-50 text-rose-900 hover:bg-rose-100 focus-visible:ring-rose-600 dark:border-rose-600/70 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-950/75"
+                                            : "border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[color:var(--rift-ink)] hover:bg-[var(--rift-paper)] focus-visible:ring-amber-600"
                                     }`}
                                 >
                                     {isFlutegrassCutoffPending ? (
@@ -866,87 +865,49 @@ export function MissionTabs() {
                                     )}
                                     <span>
                                         {isFlutegrassCutoffPending
-                                            ? "Resume Missable Cutoff (ME-08)"
+                                            ? "Resume Flutegrass (ME-08)"
                                             : nextUncheckedStoryMission
                                               ? `Resume (${nextUncheckedStoryMission.id})`
                                               : "Story Complete"}
                                     </span>
                                 </button>
                             ) : null}
-                        </div>
-                    ) : null}
-                </div>
-
-                {viewMode === "route" ? (
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className={`flex flex-col gap-2 rounded-sm border px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between ${
-                            nextCutoff.allCleared
-                                ? "border-emerald-500/70 bg-emerald-50/85 text-emerald-950 dark:border-emerald-600/70 dark:bg-emerald-950/35 dark:text-emerald-100"
-                                : "border-rose-400/90 bg-rose-50/85 text-rose-950 dark:border-rose-500/70 dark:bg-rose-950/35 dark:text-rose-100"
-                        }`}
-                    >
-                        <div className="min-w-0 space-y-0.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-[0.65rem] font-bold uppercase tracking-wider">
-                                    Next Missable Cutoff:
-                                </span>
-                                <span className="font-semibold">
-                                    {nextCutoff.shortLabel}
-                                </span>
-                                <RecoveryStatusBadge
-                                    status={nextCutoff.recovery}
-                                    compact
-                                />
-                            </div>
-                            <p className="text-[0.72rem] leading-snug opacity-90">
-                                {nextCutoff.detail}
-                            </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                            <span className="font-mono text-[0.68rem] font-semibold tabular-nums opacity-85">
-                                Story {completedStoryCount}/
-                                {storyRouteMissions.length}
-                            </span>
                             {!nextCutoff.allCleared ? (
                                 <button
                                     type="button"
                                     onClick={handleJumpToCutoff}
-                                    className="inline-flex min-h-9 shrink-0 items-center rounded-sm border border-[#9e1b20] bg-[#9e1b20] px-2.5 py-1 text-xs font-semibold text-[#fff9ec] transition-colors hover:bg-[#821519] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                    className="min-h-11 rounded-sm px-2 text-xs font-semibold text-[color:var(--rift-ink)] underline decoration-[var(--rift-gold)] underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300"
                                 >
-                                    Jump to Cutoff
+                                    Jump to cutoff
                                 </button>
                             ) : null}
                         </div>
-                    </div>
-                ) : null}
+                    ) : null}
+                </div>
 
-                {/* Collapsible Personal Playthrough Notes (closed by default) */}
-                <details className="group rounded-md border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-950/80">
-                    <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
+                <details className="group border-b border-[var(--rift-gold-soft)]">
+                    <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2 py-2 text-xs font-semibold text-[color:var(--rift-ink)] transition-colors hover:bg-[var(--rift-vellum)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:focus-visible:ring-amber-300 [&::-webkit-details-marker]:hidden">
                         <span className="flex items-center gap-2">
-                            <CrimsonQuillCursor className="h-4 w-4 shrink-0 text-[#9e1b20] dark:text-amber-300" />
+                            <CrimsonQuillCursor className="h-4 w-4 shrink-0 text-[#8f1d22] dark:text-[#d9a443]" />
                             <span>Personal Playthrough Notes</span>
                             {draftNotes.trim().length > 0 ? (
-                                <span className="rounded-full border border-indigo-300 bg-indigo-50 px-1.5 py-px text-[0.65rem] font-semibold tabular-nums text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                <span className="grimoire-chip tabular-nums">
                                     {draftNotes.length.toLocaleString()} chars
                                 </span>
                             ) : null}
                         </span>
                         <ChevronDown
                             aria-hidden="true"
-                            className="h-3.5 w-3.5 shrink-0 text-stone-500 transition-transform group-open:rotate-180 dark:text-zinc-400"
+                            className="h-3.5 w-3.5 shrink-0 text-stone-500 transition-transform group-open:rotate-180 dark:text-stone-400"
                         />
                     </summary>
-                    <div className="space-y-2 border-t border-stone-200 px-3 py-2.5 dark:border-zinc-800">
+                    <div className="space-y-2 border-t border-[var(--rift-gold-soft)] px-3 py-2.5">
                         <label className="block">
-                            <span className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-zinc-400">
+                            <span className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                                 <span>
-                                    Saved in this browser and included in JSON
-                                    backups.
+                                    Saved automatically and included in backups.
                                 </span>
-                                <span className="font-mono text-[0.7rem] tabular-nums">
+                                <span className="font-mono text-[11px] tabular-nums">
                                     {draftNotes.length.toLocaleString()} /
                                     4,000
                                 </span>
@@ -962,7 +923,7 @@ export function MissionTabs() {
                                 maxLength={4000}
                                 rows={4}
                                 placeholder="Track your current party build, Bazaar targets, auction year, or side-quest reminders..."
-                                className="w-full rounded-md border border-stone-300 bg-[#fffdf8] px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400"
+                                className="w-full rounded-sm border border-stone-300 bg-[#fffdf8] px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 dark:border-zinc-700 dark:bg-[#140f10] dark:text-stone-100 dark:placeholder:text-stone-400"
                             />
                         </label>
                     </div>
@@ -984,7 +945,7 @@ export function MissionTabs() {
                         }
                         onBlur={(event) => flushSearch(event.target.value)}
                         placeholder="Search missions, objectives, rewards, or recruits"
-                        className="min-h-11 w-full rounded-md border border-stone-300 bg-white py-2 pl-10 pr-3 text-base text-stone-900 placeholder:text-stone-500 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-violet-500 dark:focus:ring-violet-500/70"
+                        className="min-h-11 w-full rounded-sm border border-stone-300 bg-white py-2 pl-10 pr-3 text-base text-stone-900 placeholder:text-stone-500 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 sm:text-sm dark:border-zinc-700 dark:bg-[#171012] dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:border-amber-400"
                     />
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
@@ -992,20 +953,14 @@ export function MissionTabs() {
                         type="button"
                         aria-pressed={missableSelected}
                         onClick={() => toggleTag("missable")}
-                        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 dark:focus-visible:ring-rose-300 ${
+                        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300 ${
                             missableSelected
-                                ? "border-rose-500 bg-rose-100 text-rose-950 dark:border-rose-400/80 dark:bg-rose-950/60 dark:text-rose-100"
-                                : "border-stone-300 bg-white text-stone-800 hover:border-rose-400 hover:bg-rose-50/70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-rose-500/70 dark:hover:bg-zinc-800"
+                                ? "border-[var(--rift-gold)] bg-[var(--rift-vellum)] text-[color:var(--rift-ink)]"
+                                : "border-stone-300 bg-white text-stone-800 hover:bg-stone-50 dark:border-zinc-700 dark:bg-[var(--rift-paper)] dark:text-stone-200 dark:hover:bg-[var(--rift-vellum)]"
                         }`}
                     >
                         <span>Missable</span>
-                        <span
-                            className={`rounded-full px-1.5 py-0.5 text-[0.68rem] tabular-nums ${
-                                missableSelected
-                                    ? "bg-rose-200/90 text-rose-950 dark:bg-rose-900/80 dark:text-rose-100"
-                                    : "bg-stone-200 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300"
-                            }`}
-                        >
+                        <span className="tabular-nums text-[color:var(--rift-muted)]">
                             {missableMissionCount}
                         </span>
                     </button>
@@ -1014,12 +969,12 @@ export function MissionTabs() {
                         aria-controls={filtersOpen ? filterId : undefined}
                         aria-expanded={filtersOpen}
                         onClick={() => setFiltersOpen((open) => !open)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:focus-visible:ring-violet-300"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:border-zinc-700 dark:bg-[#1e1416] dark:text-stone-200 dark:hover:bg-[#2a1c1f] dark:focus-visible:ring-amber-300"
                     >
                         <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
                         Filters
                         {activeFilterCount > 0 ? (
-                            <span className="min-w-5 rounded-full bg-violet-600 px-1.5 py-0.5 text-center text-xs font-bold tabular-nums text-white dark:bg-violet-400 dark:text-violet-950">
+                            <span className="grimoire-chip grimoire-chip-highlight tabular-nums">
                                 {activeFilterCount}
                             </span>
                         ) : null}
@@ -1048,7 +1003,7 @@ export function MissionTabs() {
                                         setViewMode("index");
                                     }
                                 }}
-                                className="mt-1 min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base font-normal text-stone-900 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-violet-500 dark:focus:ring-violet-400"
+                                className="mt-1 min-h-11 w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-base font-normal text-stone-900 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 sm:text-sm dark:border-zinc-700 dark:bg-[#171012] dark:text-stone-100 dark:focus:border-amber-400"
                             >
                                 {ARC_FILTERS.map((arc) => (
                                     <option key={arc} value={arc}>
@@ -1068,7 +1023,7 @@ export function MissionTabs() {
                                             event.target.value as CompletionFilter,
                                         )
                                     }
-                                    className="mt-1 min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base font-normal text-stone-900 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-violet-500 dark:focus:ring-violet-400"
+                                    className="mt-1 min-h-11 w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-base font-normal text-stone-900 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 sm:text-sm dark:border-zinc-700 dark:bg-[#171012] dark:text-stone-100 dark:focus:border-amber-400"
                                 >
                                     <option value="ALL">All missions</option>
                                     <option value="NOT_COMPLETED">Not completed</option>
@@ -1127,7 +1082,7 @@ export function MissionTabs() {
             {viewMode === "route" ? (
                 <div className="space-y-4">
                     {hasActiveSearchOrFilters ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-300 bg-indigo-50/90 px-3.5 py-2.5 text-xs text-indigo-950 dark:border-indigo-700/70 dark:bg-indigo-950/40 dark:text-indigo-100">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-3.5 py-2.5 text-xs text-stone-900 dark:bg-[#23181a] dark:text-stone-100">
                             <span>
                                 Active search/filters match{" "}
                                 <strong className="tabular-nums">
@@ -1140,14 +1095,14 @@ export function MissionTabs() {
                                 <button
                                     type="button"
                                     onClick={() => setViewMode("index")}
-                                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-indigo-500 bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded-sm border border-[#8f1d22] bg-[#8f1d22] px-3 py-1.5 text-xs font-semibold text-[#fff9ec] hover:bg-[#76161a] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                                 >
                                     View in All Missions Index
                                 </button>
                                 <button
                                     type="button"
                                     onClick={resetFilters}
-                                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-200 dark:hover:bg-[#271b1e]"
                                 >
                                     Clear filters
                                 </button>
@@ -1220,14 +1175,12 @@ export function MissionTabs() {
                             ) : null}
 
                             {/* Isolated Current Story Mission (expanded automatically for couch/phone readability) */}
-                            <div className="rounded-lg border-2 border-amber-500/80 bg-[#fffdf8] p-2.5 sm:p-3 dark:border-amber-500/70 dark:bg-[#141824]/90">
-                                <MissionCard
-                                    key={activeFocusMission.id}
-                                    mission={activeFocusMission}
-                                    mode="accordion"
-                                    forceOpen
-                                />
-                            </div>
+                            <MissionCard
+                                key={activeFocusMission.id}
+                                mission={activeFocusMission}
+                                mode="accordion"
+                                forceOpen
+                            />
 
                             {/* Live Pre-Cutoff Gate immediately following the focused mission */}
                             {PRE_CUTOFF_GATE_BY_AFTER_MISSION_ID[
@@ -1258,16 +1211,18 @@ export function MissionTabs() {
                                     <aside
                                         key={checkpoint.id}
                                         aria-label={checkpoint.title}
-                                        className={`space-y-2.5 rounded-lg border-l-4 border p-3.5 ${
+                                        className={`space-y-2.5 rounded-sm border border-l-[3px] p-3.5 ${
                                             checkpoint.tone === "danger"
-                                                ? "border-rose-400 bg-rose-50/90 dark:border-rose-600/80 dark:bg-rose-950/35"
+                                                ? "border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25"
                                                 : checkpoint.tone === "amber"
-                                                  ? "border-amber-400 bg-amber-50/85 dark:border-amber-600/70 dark:bg-amber-950/30"
-                                                  : "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700/70 dark:bg-indigo-950/30"
+                                                  ? "border-[var(--rift-gold-soft)] border-l-[#9a6418] bg-[#faf4e8] dark:border-l-[#d9a443] dark:bg-[#231719]"
+                                                  : "border-stone-300/90 border-l-stone-500 bg-[#faf6ee] dark:border-zinc-700/80 dark:border-l-stone-400 dark:bg-[#1f1517]"
                                         }`}
                                     >
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="inline-flex items-center gap-1 rounded-full border border-stone-400 bg-white/80 px-2 py-0.5 text-[0.68rem] font-bold uppercase text-stone-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-amber-200">
+                                            <span className={`grimoire-chip ${
+                                                checkpoint.tone === "danger" ? "grimoire-chip-cutoff" : ""
+                                            }`}>
                                                 {checkpoint.badge}
                                             </span>
                                             <h3 className="font-display text-sm font-bold tracking-wide text-stone-950 dark:text-amber-50">
@@ -1383,25 +1338,17 @@ export function MissionTabs() {
                                         }}
                                         className="scroll-mt-24 space-y-3"
                                     >
-                                        <div
-                                            className={`rounded-lg border p-2.5 transition-colors sm:p-3 ${
-                                                isNextUp
-                                                    ? "border-amber-400 bg-amber-50/40 dark:border-amber-500/70 dark:bg-amber-950/20"
-                                                    : isCompleted
-                                                      ? "border-emerald-300/80 bg-emerald-50/25 dark:border-emerald-800/60 dark:bg-emerald-950/15"
-                                                      : "border-stone-200 bg-[#fffdf8] dark:border-zinc-800 dark:bg-[#141824]/70"
-                                            }`}
-                                        >
-                                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+                                        <div className="space-y-1">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 font-mono text-[0.7rem] font-bold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                                                    <span className="font-mono text-[11px] font-medium text-[color:var(--rift-muted)]">
                                                         Step {index + 1} of{" "}
                                                         {
                                                             storyRouteMissions.length
                                                         }
                                                     </span>
                                                     {isNextUp ? (
-                                                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[0.68rem] font-semibold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/70 dark:text-amber-200">
+                                                        <span className="grimoire-chip grimoire-chip-highlight">
                                                             <Sparkles
                                                                 aria-hidden="true"
                                                                 className="h-3 w-3 shrink-0"
@@ -1410,7 +1357,7 @@ export function MissionTabs() {
                                                         </span>
                                                     ) : null}
                                                     {isCompleted ? (
-                                                        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[0.68rem] font-semibold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                                                        <span className="grimoire-chip grimoire-chip-complete">
                                                             Completed
                                                         </span>
                                                     ) : null}
@@ -1423,7 +1370,7 @@ export function MissionTabs() {
                                                         );
                                                         setFocusMode(true);
                                                     }}
-                                                    className="inline-flex min-h-8 items-center gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-[#7f1519] transition-colors hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-[#2d1a1e]"
+                                                    className="inline-flex min-h-8 items-center gap-1 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-paper)] px-2 py-0.5 font-mono text-[11px] font-medium text-stone-700 transition-colors hover:bg-[var(--rift-vellum)] hover:text-stone-950 dark:text-stone-300 dark:hover:bg-[#2a1c1f] dark:hover:text-amber-100"
                                                 >
                                                     <Focus
                                                         aria-hidden="true"
@@ -1462,22 +1409,21 @@ export function MissionTabs() {
                                                 isFlutegrassCutoffPending;
                                             const calloutToneClass =
                                                 checkpoint.tone === "danger"
-                                                    ? `border-rose-400 bg-rose-50/90 dark:border-rose-600/80 dark:bg-rose-950/35${
+                                                    ? `border-rose-300 border-l-[#9e1b20] bg-rose-50/60 dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-rose-950/25${
                                                           isUrgentCutoff
-                                                              ? " ring-2 ring-rose-500/70 dark:ring-rose-400/70"
+                                                              ? " font-medium"
                                                               : ""
                                                       }`
                                                     : checkpoint.tone ===
                                                         "amber"
-                                                      ? "border-amber-400 bg-amber-50/85 dark:border-amber-600/70 dark:bg-amber-950/30"
-                                                      : "border-indigo-300 bg-indigo-50/80 dark:border-indigo-700/70 dark:bg-indigo-950/30";
+                                                      ? "border-[var(--rift-gold-soft)] border-l-[#9a6418] bg-[#faf4e8] dark:border-l-[#d9a443] dark:bg-[#231719]"
+                                                      : "border-stone-300/90 border-l-stone-500 bg-[#faf6ee] dark:border-zinc-700/80 dark:border-l-stone-400 dark:bg-[#1f1517]";
                                             const badgeToneClass =
                                                 checkpoint.tone === "danger"
-                                                    ? "border-rose-500 bg-rose-100 text-rose-950 dark:border-rose-500/80 dark:bg-rose-900/70 dark:text-rose-100"
-                                                    : checkpoint.tone ===
-                                                        "amber"
-                                                      ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/80 dark:bg-amber-900/70 dark:text-amber-100"
-                                                      : "border-indigo-400 bg-indigo-100 text-indigo-950 dark:border-indigo-500/80 dark:bg-indigo-900/70 dark:text-indigo-100";
+                                                    ? "grimoire-chip-cutoff"
+                                                    : checkpoint.tone === "amber"
+                                                      ? "grimoire-chip-highlight"
+                                                      : "";
 
                                             return (
                                                 <aside
@@ -1491,11 +1437,11 @@ export function MissionTabs() {
                                                     aria-label={
                                                         checkpoint.title
                                                     }
-                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-lg border-l-4 border p-3.5 sm:ml-4 ${calloutToneClass}`}
+                                                    className={`ml-2 scroll-mt-24 space-y-2.5 rounded-sm border border-l-[3px] p-3.5 sm:ml-4 ${calloutToneClass}`}
                                                 >
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <span
-                                                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.68rem] font-bold uppercase ${badgeToneClass}`}
+                                                            className={`grimoire-chip ${badgeToneClass}`}
                                                         >
                                                             {checkpoint.tone ===
                                                             "danger" ? (
@@ -1591,7 +1537,7 @@ export function MissionTabs() {
                                                 ),
                                             )
                                         }
-                                        className="inline-flex min-h-11 items-center justify-center rounded-md border border-violet-500 bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-950 hover:border-violet-600 hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 dark:border-violet-700 dark:bg-violet-950/40 dark:text-violet-100 dark:hover:border-violet-500 dark:hover:bg-violet-900/50 dark:focus-visible:ring-violet-300"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-sm border border-[var(--rift-gold)] bg-[var(--rift-vellum)] px-4 py-2 text-sm font-semibold text-[#6d1317] hover:bg-[#f1e5ce] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:bg-[#271b1e] dark:text-amber-200 dark:hover:bg-[#312125] dark:focus-visible:ring-amber-300"
                                     >
                                         Show next{" "}
                                         {Math.min(
@@ -1638,8 +1584,8 @@ export function MissionTabs() {
                                                         : "grid-cols-1"
                                                 } ${
                                                     selected
-                                                        ? "bg-violet-100/90 text-stone-950 dark:bg-violet-950/60 dark:text-zinc-50"
-                                                        : "text-stone-900 hover:bg-stone-100/80 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                                                        ? "bg-[#f3e9d6] text-stone-950 dark:bg-[#2c1d20] dark:text-amber-50"
+                                                        : "text-stone-900 hover:bg-stone-100/70 dark:text-stone-200 dark:hover:bg-[#23181a]"
                                                 }`}
                                             >
                                                 {rowTrackingEnabled ? (
@@ -1671,18 +1617,22 @@ export function MissionTabs() {
                                                             mission.id,
                                                         )
                                                     }
-                                                    className="grid min-h-16 w-full min-w-0 grid-cols-1 items-center px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-600 dark:focus-visible:ring-violet-300"
+                                                    className="grid min-h-16 w-full min-w-0 grid-cols-1 items-center px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-300"
                                                 >
                                                     <span className="min-w-0">
                                                         <span className="flex min-w-0 items-center gap-2">
-                                                            <span className="grimoire-arc-plate shrink-0 px-1.5 py-px font-mono text-[0.7rem] font-medium tabular-nums text-[#6d1317] dark:text-amber-200">
+                                                            <span className="grimoire-arc-plate shrink-0 px-1.5 py-px font-mono text-[11px] font-medium tabular-nums">
                                                                 {mission.id}
                                                             </span>
                                                             <span className="min-w-0 truncate text-sm font-semibold">
                                                                 {mission.name}
                                                             </span>
                                                             {mission.missable ? (
-                                                                <span className="ml-auto inline-flex shrink-0 items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.65rem] font-semibold uppercase text-rose-800 dark:border-rose-400/80 dark:bg-rose-950/50 dark:text-rose-200">
+                                                                <span className={`grimoire-chip ml-auto shrink-0 ${
+                                                                    MISSION_RECOVERY_META[mission.id]?.status === "recoverable"
+                                                                        ? "grimoire-chip-highlight"
+                                                                        : "grimoire-chip-cutoff"
+                                                                }`}>
                                                                     Missable
                                                                 </span>
                                                             ) : null}

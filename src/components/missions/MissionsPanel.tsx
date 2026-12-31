@@ -1,11 +1,11 @@
 import React from "react";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
-import { useCheckedProgress } from "../ProgressContext";
-import { Panel } from "../ui/Panel";
-import { PanelProgress } from "../ui/PanelProgress";
-import { MissionTabs } from "./MissionTabs";
+import type { CheckedMap } from "../../lib/progressSync";
+import type { Mission } from "../../types/ffta2";
 import { useChecklistPreferences } from "../ChecklistPreferencesContext";
 import { useCompanion } from "../CompanionContext";
+import { useCheckedProgress } from "../ProgressContext";
+import { MissionTabs } from "./MissionTabs";
 
 const QUEST_REPORT_MISSIONS = ALL_MISSIONS.filter(
     (mission) => mission.arc !== "EX" && mission.arc !== "ME",
@@ -14,99 +14,80 @@ const OTHER_MISSIONS = ALL_MISSIONS.filter(
     (mission) => mission.arc === "EX" || mission.arc === "ME",
 );
 
+function countCompleted(missions: readonly Mission[], checked: CheckedMap) {
+    let completed = 0;
+    for (const mission of missions) {
+        if (checked[`mission:${mission.id}`]) completed += 1;
+    }
+    return completed;
+}
+
 export function MissionsPanel() {
     const { checked } = useCheckedProgress();
-    const { isChecklistEnabled, isScopeEnabled } = useChecklistPreferences();
+    const { isScopeEnabled } = useChecklistPreferences();
     const { playstyle, completion } = useCompanion();
-    const trackingEnabled = isChecklistEnabled("missions");
     const questReportEnabled = isScopeEnabled("missions", "quest-report");
     const otherMissionsEnabled = isScopeEnabled("missions", "other-missions");
 
-    const {
-        trackedQuestReportMissions,
-        trackedOtherMissions,
-        completedQuestReportMissions,
-        completedOtherMissions,
-    } = React.useMemo(() => {
-        const questReport = questReportEnabled ? QUEST_REPORT_MISSIONS : [];
-        const other = otherMissionsEnabled ? OTHER_MISSIONS : [];
-        return {
-            trackedQuestReportMissions: questReport,
-            trackedOtherMissions: other,
-            completedQuestReportMissions: questReport.filter(
-                (mission) => checked[`mission:${mission.id}`],
-            ).length,
-            completedOtherMissions: other.filter(
-                (mission) => checked[`mission:${mission.id}`],
-            ).length,
-        };
-    }, [checked, otherMissionsEnabled, questReportEnabled]);
+    const counts = React.useMemo(() => {
+        const entries: { label: string; completed: number; total: number }[] = [];
+        if (!questReportEnabled && !otherMissionsEnabled) return entries;
 
-    const hasTrackedMissions =
-        trackedQuestReportMissions.length > 0 || trackedOtherMissions.length > 0;
+        if (playstyle !== "100%") {
+            entries.push({
+                label: "Story & cutoffs",
+                completed: completion.storyMissionsCompleted,
+                total: completion.storyMissionsTotal,
+            });
+            if (playstyle === "platinum") {
+                entries.push({
+                    label: "RetroAchievements",
+                    completed: completion.retroCompleted,
+                    total: completion.retroTotal,
+                });
+            }
+        } else {
+            if (questReportEnabled) {
+                entries.push({
+                    label: "Quest Report",
+                    completed: countCompleted(QUEST_REPORT_MISSIONS, checked),
+                    total: QUEST_REPORT_MISSIONS.length,
+                });
+            }
+            if (otherMissionsEnabled) {
+                entries.push({
+                    label: "Other missions & events",
+                    completed: countCompleted(OTHER_MISSIONS, checked),
+                    total: OTHER_MISSIONS.length,
+                });
+            }
+            entries.push({
+                label: "Route pickups",
+                completed: completion.pickupsCompleted,
+                total: completion.pickupsTotal,
+            });
+        }
+        return entries;
+    }, [checked, completion, otherMissionsEnabled, playstyle, questReportEnabled]);
 
     return (
-        <Panel
-            title="Missions Hub"
-            subtitle={`${QUEST_REPORT_MISSIONS.length} Quest Report missions plus ${OTHER_MISSIONS.length} optional missions and map events.`}
-            tone="purple"
-            defaultOpen
-            collapsible={false}
-            headerAddon={trackingEnabled && hasTrackedMissions ? (
-                <div className="grid gap-2.5">
-                    {playstyle === "story" ? (
-                        <PanelProgress
-                            completed={completion.storyMissionsCompleted}
-                            label="Story & Permanent Cutoffs"
-                            meta="22 Story + ME-08 & D4-07"
-                            tone="amber"
-                            total={completion.storyMissionsTotal}
-                        />
-                    ) : playstyle === "platinum" ? (
-                        <>
-                            <PanelProgress
-                                completed={completion.storyMissionsCompleted}
-                                label="Story & Permanent Cutoffs"
-                                tone="amber"
-                                total={completion.storyMissionsTotal}
-                            />
-                            <PanelProgress
-                                completed={completion.retroCompleted}
-                                label="RetroAchievements (185)"
-                                tone="violet"
-                                total={completion.retroTotal}
-                            />
-                        </>
-                    ) : (
-                        <>
-                            {trackedQuestReportMissions.length > 0 ? (
-                                <PanelProgress
-                                    completed={completedQuestReportMissions}
-                                    label="Quest Report"
-                                    tone="violet"
-                                    total={trackedQuestReportMissions.length}
-                                />
-                            ) : null}
-                            {trackedOtherMissions.length > 0 ? (
-                                <PanelProgress
-                                    completed={completedOtherMissions}
-                                    label="Other missions & map events"
-                                    tone="amber"
-                                    total={trackedOtherMissions.length}
-                                />
-                            ) : null}
-                            <PanelProgress
-                                completed={completion.pickupsCompleted}
-                                label="Local Route Pickups (True 100%)"
-                                tone="cyan"
-                                total={completion.pickupsTotal}
-                            />
-                        </>
-                    )}
-                </div>
-            ) : undefined}
-        >
+        <>
+            {counts.length > 0 ? (
+                <dl
+                    aria-label="Mission checklist progress"
+                    className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--rift-muted)]"
+                >
+                    {counts.map(({ label, completed, total }) => (
+                        <div key={label} className="flex items-baseline gap-1.5">
+                            <dt>{label}</dt>
+                            <dd className="font-semibold tabular-nums text-[color:var(--rift-ink)]">
+                                {completed}/{total}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            ) : null}
             <MissionTabs />
-        </Panel>
+        </>
     );
 }

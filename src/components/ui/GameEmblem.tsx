@@ -1,75 +1,5 @@
 import React from "react";
 
-type FlourishCorner = "tl" | "tr" | "bl" | "br";
-
-const CORNER_POSITION_CLASSES: Record<FlourishCorner, string> = {
-    tl: "left-1.5 top-1.5",
-    tr: "right-1.5 top-1.5 -scale-x-100",
-    bl: "bottom-1.5 left-1.5 -scale-y-100",
-    br: "bottom-1.5 right-1.5 -scale-x-100 -scale-y-100",
-};
-
-/**
- * Illuminated gold-scroll manuscript corner flourish with crimson wax-berry
- * accent, anchoring all four corners of the open Jylland Folio stage.
- */
-export function FolioCornerFlourish({
-    corner,
-    className = "",
-}: {
-    corner: FlourishCorner;
-    className?: string;
-}) {
-    return (
-        <svg
-            viewBox="0 0 44 44"
-            fill="none"
-            aria-hidden="true"
-            className={`pointer-events-none absolute h-7 w-7 sm:h-9 sm:w-9 ${CORNER_POSITION_CLASSES[corner]} ${className}`}
-        >
-            {/* Outer L-rule */}
-            <path
-                d="M2 38V2h36"
-                className="stroke-[var(--rift-gold)]"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-            {/* Inner filigree scroll curve */}
-            <path
-                d="M6.5 29V6.5H29M6.5 14.5C11.5 14.5 14.5 11.5 14.5 6.5"
-                className="stroke-[var(--rift-gold-bright)]"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-            />
-            {/* Illuminated acanthus curl */}
-            <path
-                d="M11 22c0-4.4 3.2-7.6 7.6-7.6 2.6 0 4.4 1.6 4.4 3.6 0 1.6-1.2 2.6-2.6 2.6-1.2 0-2-.8-2-1.8"
-                className="stroke-[var(--rift-gold)]"
-                strokeWidth="1.15"
-                strokeLinecap="round"
-            />
-            {/* Crimson-vermilion seal berry */}
-            <polygon
-                points="9.5,6.8 12.2,9.5 9.5,12.2 6.8,9.5"
-                className="fill-[var(--rift-crimson)]"
-            />
-            <circle
-                cx="34"
-                cy="6.5"
-                r="1.5"
-                className="fill-[var(--rift-gold-bright)]"
-            />
-            <circle
-                cx="6.5"
-                cy="34"
-                r="1.5"
-                className="fill-[var(--rift-gold-bright)]"
-            />
-        </svg>
-    );
-}
-
 /**
  * Hand-crafted FFTA2 Main-Menu Title Emblem Lockup:
  * An illuminated Winged Open Grimoire of the Rift emitting sky-gold crystal
@@ -96,7 +26,7 @@ export function GameEmblem() {
             <svg
                 viewBox="0 0 520 198"
                 aria-hidden="true"
-                className="ffta2-emblem-art pointer-events-none col-start-1 row-start-1 mx-auto h-auto w-full max-w-[29rem] select-none sm:mx-0"
+                className="ffta2-emblem-art pointer-events-none col-start-1 row-start-1 mx-auto h-auto w-full max-w-[24.5rem] select-none sm:mx-0"
             >
                 <defs>
                     <radialGradient id={skyRayId} cx="46%" cy="56%" r="54%">
@@ -292,7 +222,7 @@ export function GameEmblem() {
             {/* Physically Overlapping / Intersecting Title Wordmark (True Final Fantasy Logo Lockup) */}
             <div className="ffta2-wordmark-overlay relative z-10 col-start-1 row-start-1 flex flex-col items-center pt-3 text-center sm:items-start sm:pl-1 sm:pt-5 sm:text-left">
                 <h1 className="ffta2-logo-heading relative flex max-w-full flex-nowrap items-center justify-center gap-x-0.5 sm:justify-start sm:gap-x-1">
-                    <span className="ffta2-logo-main whitespace-nowrap font-display text-[clamp(0.92rem,4.1vw,1.3rem)] font-extrabold uppercase leading-none tracking-[0.045em] sm:text-[1.7rem] sm:tracking-[0.055em] xl:text-[1.98rem]">
+                    <span className="ffta2-logo-main whitespace-nowrap font-display text-[clamp(0.92rem,4.1vw,1.3rem)] font-extrabold uppercase leading-none tracking-[0.045em] sm:text-[1.55rem] sm:tracking-[0.05em] lg:text-[1.45rem] xl:text-[1.72rem]">
                         FINAL FANTASY TACTICS
                     </span>
                     <span className="sr-only"> A2: Grimoire of the Rift</span>
@@ -300,7 +230,7 @@ export function GameEmblem() {
                     <svg
                         viewBox="0 0 112 72"
                         aria-hidden="true"
-                        className="ffta2-a2-glyph -ml-1 -mt-2 inline-block h-9 w-[3.45rem] shrink-0 self-center sm:-mt-4 sm:h-[3.25rem] sm:w-[5.05rem] xl:h-[3.6rem] xl:w-[5.55rem]"
+                        className="ffta2-a2-glyph -ml-1 -mt-2 inline-block h-9 w-[3.45rem] shrink-0 self-center sm:-mt-3 sm:h-[2.95rem] sm:w-[4.55rem] lg:h-[2.75rem] lg:w-[4.25rem] xl:h-[3.2rem] xl:w-[4.9rem]"
                     >
                         <defs>
                             <linearGradient id={a2GradId} x1="0" y1="0" x2="0.85" y2="1">
@@ -335,7 +265,7 @@ export function GameEmblem() {
                 >
                     <span>Grimoire of the Rift</span>
                     <span className="ffta2-subtitle-diamond hidden h-1.5 w-1.5 rotate-45 sm:inline-block" />
-                    <span className="ffta2-logo-kicker rounded-sm px-1.5 py-0.5 font-mono text-[0.62rem] not-italic font-semibold uppercase tracking-[0.12em] sm:text-[0.66rem]">
+                    <span className="ffta2-logo-kicker rounded-sm px-1.5 py-0.5 font-mono text-[11px] not-italic font-semibold uppercase tracking-[0.1em]">
                         100% Progression Guide
                     </span>
                 </p>

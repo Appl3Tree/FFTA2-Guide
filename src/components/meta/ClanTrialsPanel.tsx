@@ -173,7 +173,6 @@ export function ClanTrialsPanel() {
                 <PanelProgress
                     completed={completedTitleClears}
                     label="Title clears"
-                    tone="cyan"
                     total={trackedProgressKeys.length}
                 />
             ) : undefined}
@@ -266,7 +265,7 @@ export function ClanTrialsPanel() {
                                 value={trialSearch}
                                 onChange={(event) => setTrialSearch(event.target.value)}
                                 placeholder="Search Bonus AP, barrels, Tonberries, Move..."
-                                className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus:border-cyan-500 dark:focus:ring-cyan-300/60"
+                                className="min-h-11 w-full rounded-sm border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 sm:text-sm dark:border-zinc-700 dark:bg-[#171012] dark:text-stone-50 dark:placeholder:text-stone-400 dark:focus:border-amber-400"
                             />
                         </label>
 
@@ -281,10 +280,10 @@ export function ClanTrialsPanel() {
                                     type="button"
                                     onClick={() => setRankFilter(filter)}
                                     aria-pressed={rankFilter === filter}
-                                    className={`min-h-11 shrink-0 rounded-md border px-3 py-1 text-xs font-semibold uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 dark:focus-visible:ring-cyan-300 ${
+                                    className={`min-h-11 shrink-0 rounded-sm border px-3 py-1 text-xs font-semibold uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:focus-visible:ring-amber-300 ${
                                         rankFilter === filter
-                                            ? "border-cyan-500 bg-cyan-100 text-cyan-950 dark:border-cyan-500/80 dark:bg-cyan-950/70 dark:text-cyan-100"
-                                            : "border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-300 dark:hover:border-zinc-600"
+                                            ? "border-[#8f1d22] bg-[#8f1d22] text-[#fff9ec] dark:border-amber-400/70 dark:bg-[#881c22]"
+                                            : "border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-300 dark:hover:bg-[#271b1e]"
                                     }`}
                                 >
                                     {filter === "All"
@@ -339,12 +338,12 @@ export function ClanTrialsPanel() {
                                                             )
                                                         }
                                                         aria-expanded={isActive}
-                                                        className={`rounded-lg border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 dark:focus-visible:ring-cyan-300 ${
+                                                        className={`rounded-sm border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:focus-visible:ring-amber-300 ${
                                                             isActive
-                                                                ? "border-cyan-500 bg-cyan-50/90 ring-1 ring-cyan-300 dark:border-cyan-600/80 dark:bg-cyan-950/30 dark:ring-cyan-900/50"
+                                                                ? "border-[#9a6418] bg-[#f7f0e2] dark:border-amber-500/60 dark:bg-[#2b1d20]"
                                                                 : isComplete
-                                                                  ? "border-emerald-400 bg-emerald-50/85 hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-800/80 dark:bg-emerald-950/20 dark:hover:border-emerald-700"
-                                                                : "border-stone-300 bg-white hover:border-stone-400 hover:bg-stone-50 dark:border-zinc-700/70 dark:bg-zinc-900/40 dark:hover:border-zinc-600"
+                                                                  ? "border-emerald-500/55 bg-emerald-50/45 hover:border-emerald-600/60 dark:border-emerald-800/70 dark:bg-emerald-950/20"
+                                                                : "border-stone-300/90 bg-white hover:border-stone-400 hover:bg-stone-50 dark:border-zinc-700/70 dark:bg-[#1e1416] dark:hover:bg-[#271b1e]"
                                                         }`}
                                                     >
                                                     <div className="flex items-start justify-between gap-3">
@@ -378,10 +377,10 @@ export function ClanTrialsPanel() {
                                                         {privilegeRewards.map((privilege) => (
                                                             <span
                                                                 key={privilege}
-                                                                className={`rounded-full border px-1.5 py-0.5 text-[0.65rem] font-medium leading-tight ${
+                                                                className={`rounded-sm border px-1.5 py-0.5 text-[11px] font-medium leading-tight ${
                                                                     isComplete
-                                                                        ? "border-emerald-200 bg-emerald-100/80 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
-                                                                        : "border-cyan-200/70 bg-cyan-50/70 text-cyan-900 dark:border-cyan-900/70 dark:bg-cyan-950/30 dark:text-cyan-100"
+                                                                        ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                                                                        : "border-stone-300/90 bg-[#f4ece0] text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300"
                                                                 }`}
                                                             >
                                                                 {privilege}
@@ -451,18 +450,18 @@ function TrialDetail({
     ).length;
 
     return (
-        <article className="rounded-lg border border-cyan-300 bg-white p-3 dark:border-cyan-800/60 dark:bg-zinc-950/50">
+        <article className="rounded-sm border border-[var(--rift-gold-soft)] bg-white p-3 dark:bg-[#1e1416]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h4 className="text-base font-semibold text-stone-950 dark:text-zinc-50">
+                    <h4 className="text-base font-semibold text-stone-950 dark:text-stone-50">
                         {trial.name}
                     </h4>
-                    <p className="mt-1 text-xs leading-snug text-stone-600 dark:text-zinc-300">
+                    <p className="mt-1 text-xs leading-snug text-stone-600 dark:text-stone-300">
                         Quest rank {trial.rank} · {trial.location} · {trial.price} ·{" "}
                         {trial.days} days
                     </p>
                 </div>
-                <span className="w-fit rounded-full bg-cyan-100 px-2 py-1 text-[0.68rem] font-semibold uppercase text-cyan-950 dark:bg-cyan-950 dark:text-cyan-100">
+                <span className="w-fit rounded-sm border border-stone-300/90 bg-[#f4ece0] px-2 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                     {trial.lawRequirement}
                 </span>
             </div>

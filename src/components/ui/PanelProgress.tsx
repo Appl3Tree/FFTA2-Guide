@@ -1,36 +1,14 @@
 import React from "react";
 
-type ProgressTone = "amber" | "cyan" | "violet";
-
-const toneClasses: Record<
-    ProgressTone,
-    { progress: string; value: string }
-> = {
-    amber: {
-        progress: "text-amber-700 dark:text-amber-400",
-        value: "text-amber-900 dark:text-amber-200",
-    },
-    cyan: {
-        progress: "text-cyan-700 dark:text-cyan-400",
-        value: "text-cyan-900 dark:text-cyan-200",
-    },
-    violet: {
-        progress: "text-indigo-700 dark:text-indigo-400",
-        value: "text-indigo-900 dark:text-indigo-200",
-    },
-};
-
 export function PanelProgress({
     completed,
     label,
     meta,
-    tone,
     total,
 }: {
     completed: number;
     label: string;
     meta?: string;
-    tone: ProgressTone;
     total: number;
 }) {
     const safeTotal = Math.max(0, total);
@@ -42,27 +20,22 @@ export function PanelProgress({
     const percentageLabel = Number.isInteger(percentage)
         ? `${percentage}%`
         : `${percentage.toFixed(1)}%`;
-    const classes = toneClasses[tone];
+    const progressColor = safeTotal > 0 && safeCompleted === safeTotal
+        ? "text-[color:var(--rift-complete)]"
+        : "text-[color:var(--rift-gold)]";
 
     return (
         <div
             className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5"
             data-progress-label={label}
         >
-            <div className="flex min-w-0 items-baseline gap-2 text-xs leading-none text-stone-700 dark:text-zinc-300">
-                <span className="shrink-0 font-medium">{label}</span>
-                <span className="shrink-0 font-mono font-medium tabular-nums text-stone-950 dark:text-zinc-50">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-[color:var(--rift-ink)]">
+                <span className="font-medium">{label}</span>
+                <span className="font-mono font-medium tabular-nums">
                     {safeCompleted}/{safeTotal}
                 </span>
-                {meta ? (
-                    <span className="min-w-0 truncate text-stone-600 dark:text-zinc-400">
-                        <span aria-hidden="true">·</span> {meta}
-                    </span>
-                ) : null}
             </div>
-            <span
-                className={`font-mono text-xs font-medium tabular-nums ${classes.value}`}
-            >
+            <span className={`font-mono text-xs font-medium tabular-nums ${progressColor}`}>
                 {percentageLabel}
             </span>
             <progress
@@ -70,10 +43,15 @@ export function PanelProgress({
                 max={Math.max(safeTotal, 1)}
                 aria-label={`${label} completion`}
                 aria-valuetext={`${safeCompleted} of ${safeTotal}, ${percentageLabel}`}
-                className={`ffta2-progress col-span-2 ${classes.progress}`}
+                className={`ffta2-progress col-span-2 ${progressColor}`}
             >
                 {percentageLabel}
             </progress>
+            {meta ? (
+                <p className="col-span-2 text-xs leading-snug text-[color:var(--rift-muted)]">
+                    {meta}
+                </p>
+            ) : null}
         </div>
     );
 }

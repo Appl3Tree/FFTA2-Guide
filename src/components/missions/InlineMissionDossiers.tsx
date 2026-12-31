@@ -149,7 +149,7 @@ function EquipmentDossierBody({ item }: { item: EquipmentMeta }) {
                     ) : null}
                     {item.status && item.status.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
-                            <dt className="font-semibold text-indigo-800 dark:text-indigo-300">
+                            <dt className="font-semibold text-stone-700 dark:text-stone-300">
                                 Status:
                             </dt>
                             <dd>{item.status.join(", ")}</dd>
@@ -231,11 +231,11 @@ function BazaarLootBody({
                                 <span className="font-semibold text-stone-900 dark:text-zinc-50">
                                     {recipe.result}
                                 </span>
-                                <span className="rounded-full border border-emerald-300 bg-emerald-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                                <span className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                     {recipe.rank}
                                 </span>
                                 {repeatCraft ? (
-                                    <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[0.62rem] font-semibold text-amber-800 dark:border-amber-600/70 dark:bg-amber-950/50 dark:text-amber-200">
+                                    <span className="rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                         Repeat craft
                                     </span>
                                 ) : null}
@@ -287,18 +287,18 @@ function ConsumableDossierBody({ item }: { item: ConsumableItem }) {
                 <div className="flex flex-wrap items-center gap-1.5">
                     <FlaskConical
                         aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-300"
+                        className="h-3.5 w-3.5 shrink-0 text-[#9a6418] dark:text-[#d9a443]"
                     />
-                    <span className="font-semibold text-stone-900 dark:text-zinc-50">
+                    <span className="font-semibold text-stone-900 dark:text-stone-50">
                         Consumable — {item.category}
                     </span>
                 </div>
                 {item.shopPurchasable && item.price != null ? (
-                    <span className="font-mono text-[0.68rem] font-semibold text-stone-700 dark:text-zinc-300">
+                    <span className="font-mono text-xs font-semibold text-stone-700 dark:text-stone-300">
                         {item.price.toLocaleString()} gil
                     </span>
                 ) : (
-                    <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50 px-2 py-px text-[0.62rem] font-semibold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                    <span className="inline-flex items-center rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                         Reward / Special Only
                     </span>
                 )}
@@ -319,7 +319,7 @@ function ConsumableDossierBody({ item }: { item: ConsumableItem }) {
                     {item.cures.map((status) => (
                         <span
                             key={status}
-                            className="rounded-full border border-emerald-300 bg-emerald-50 px-1.5 py-px text-[0.62rem] font-medium text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-200"
+                            className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300"
                         >
                             {status}
                         </span>
@@ -353,16 +353,16 @@ function LootSourceBody({ source }: { source: LootSourceEntry }) {
             <div className="flex flex-wrap items-center gap-1.5">
                 <MapPin
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-300"
+                    className="h-3.5 w-3.5 shrink-0 text-[#9a6418] dark:text-[#d9a443]"
                 />
-                <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                <span className="font-semibold text-stone-900 dark:text-stone-100">
                     Where else to get it
                 </span>
-                <span className="rounded-full border border-stone-300 bg-white px-1.5 py-px text-[0.62rem] font-semibold text-stone-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+                <span className="rounded-sm border border-stone-300/90 bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-300">
                     {source.category}
                 </span>
                 {source.missable ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200">
+                    <span className="inline-flex items-center gap-1 rounded-sm border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium uppercase text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/55 dark:text-rose-200">
                         <AlertTriangle
                             aria-hidden="true"
                             className="h-3 w-3 shrink-0"
@@ -426,27 +426,27 @@ const RewardItemRow = React.memo(function RewardItemRow({
                     <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="break-words">{entry}</span>
                         {equipment ? (
-                            <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                            <span className="inline-flex items-center rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                 Gear
                             </span>
                         ) : null}
                         {consumable ? (
-                            <span className="inline-flex items-center rounded-full border border-sky-300 bg-sky-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-sky-900 dark:border-sky-700/70 dark:bg-sky-950/60 dark:text-sky-200">
+                            <span className="inline-flex items-center rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                 {consumable.category}
                             </span>
                         ) : null}
                         {lootSource && bazaarRecipes.length === 0 ? (
-                            <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200">
+                            <span className="inline-flex items-center rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium uppercase text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                 {lootSource.category}
                             </span>
                         ) : null}
                         {lootSource?.missable ? (
-                            <span className="inline-flex items-center rounded-full border border-rose-400 bg-rose-50 px-1.5 py-px text-[0.62rem] font-semibold uppercase text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200">
+                            <span className="inline-flex items-center rounded-sm border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium uppercase text-rose-900 dark:border-rose-700/70 dark:bg-rose-950/55 dark:text-rose-200">
                                 Missable
                             </span>
                         ) : null}
                         {bazaarRecipes.length > 0 ? (
-                            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[0.62rem] font-semibold text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
+                            <span className="inline-flex items-center rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                 {bazaarRecipes.length} Bazaar
                             </span>
                         ) : null}
@@ -508,7 +508,7 @@ const JobDossierItem = React.memo(function JobDossierItem({
 
     if (!detail) {
         return (
-            <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[0.72rem] font-medium text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/40 dark:text-emerald-100 sm:text-xs">
+            <span className="inline-flex items-center rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-2.5 py-0.5 text-xs font-medium text-stone-800 dark:bg-[#271c1e] dark:text-stone-200">
                 {jobLabel}
             </span>
         );
@@ -522,18 +522,18 @@ const JobDossierItem = React.memo(function JobDossierItem({
 
     return (
         <details
-            className="group rounded-md border border-emerald-300/90 bg-emerald-50/70 open:w-full dark:border-emerald-700/70 dark:bg-emerald-950/35"
+            className="group rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/80 open:w-full dark:bg-[#23181a]"
             onToggle={(event) => setIsOpen(event.currentTarget.open)}
         >
-            <summary className="inline-flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center gap-1.5 px-2.5 py-1 text-[0.72rem] font-semibold text-emerald-900 hover:bg-emerald-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-100 dark:hover:bg-emerald-900/50 sm:text-xs [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-stone-900 hover:bg-[#efe4ce] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:text-amber-50 dark:hover:bg-[#2c1e21] [&::-webkit-details-marker]:hidden">
                 <span>{jobLabel}</span>
                 <ChevronDown
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0 text-emerald-700 transition-transform group-open:rotate-180 dark:text-emerald-300"
+                    className="h-3.5 w-3.5 shrink-0 text-stone-600 transition-transform group-open:rotate-180 dark:text-amber-300"
                 />
             </summary>
             {isOpen ? (
-                <div className="space-y-1.5 border-t border-emerald-200 bg-white px-3 py-2 text-[0.72rem] leading-relaxed text-stone-800 dark:border-emerald-800/60 dark:bg-[#0e111a]/90 dark:text-zinc-200">
+                <div className="space-y-1.5 border-t border-[var(--rift-gold-soft)] bg-white px-3 py-2 text-xs leading-relaxed text-stone-800 dark:bg-[#191113] dark:text-stone-200">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-semibold text-stone-900 dark:text-zinc-50">
                             {detail.name}
@@ -592,8 +592,8 @@ function BlueMagickSpellsSection({
     spells: readonly BlueMagickMonsterSpell[];
 }) {
     return (
-        <div className="space-y-1.5 rounded-md border border-sky-200 bg-sky-50/75 p-2.5 dark:border-sky-800/70 dark:bg-sky-950/35">
-            <div className="flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-wide text-sky-900 dark:text-sky-200">
+        <div className="space-y-1.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/65 p-2.5 dark:bg-[#23181a]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#784c10] dark:text-amber-200">
                 <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span>Learnable Blue Magick</span>
             </div>
@@ -601,48 +601,48 @@ function BlueMagickSpellsSection({
                 {spells.map((spell) => (
                     <li
                         key={spell.abilityId}
-                        className="rounded border border-sky-200/80 bg-white px-2.5 py-2 text-[0.72rem] dark:border-sky-900/70 dark:bg-[#0e111a]/90"
+                        className="rounded-sm border border-[var(--rift-gold-soft)] bg-white px-2.5 py-2 text-xs dark:bg-[#191113]"
                     >
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-semibold text-stone-900 dark:text-zinc-50">
+                            <span className="font-semibold text-stone-900 dark:text-stone-50">
                                 {spell.name}
                             </span>
                             {spell.requiresControl ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2 py-px text-[0.64rem] font-semibold text-violet-900 dark:border-violet-700/70 dark:bg-violet-950/60 dark:text-violet-200">
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                     Beastmaster Control
                                 </span>
                             ) : spell.requiresReraise ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-px text-[0.64rem] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                     Bring Reraise
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-px text-[0.64rem] font-semibold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                                     Natural cast
                                 </span>
                             )}
                             {spell.mp != null ? (
-                                <span className="font-mono text-[0.66rem] text-stone-600 dark:text-zinc-400">
+                                <span className="font-mono text-[11px] text-stone-600 dark:text-stone-400">
                                     {spell.mp} MP
                                 </span>
                             ) : null}
                             {spell.range ? (
-                                <span className="font-mono text-[0.66rem] text-stone-600 dark:text-zinc-400">
+                                <span className="font-mono text-[11px] text-stone-600 dark:text-stone-400">
                                     Range {spell.range}
                                 </span>
                             ) : null}
                         </div>
                         {spell.description ? (
-                            <p className="mt-1 text-stone-700 dark:text-zinc-300">
+                            <p className="mt-1 text-stone-700 dark:text-stone-300">
                                 {spell.description}
                             </p>
                         ) : null}
-                        <p className="mt-1 font-medium text-sky-900 dark:text-sky-200">
+                        <p className="mt-1 font-medium text-stone-800 dark:text-amber-200/90">
                             {spell.learningNote}
                         </p>
                     </li>
                 ))}
             </ul>
-            <p className="text-[0.68rem] text-sky-800 dark:text-sky-300">
+            <p className="text-xs text-stone-600 dark:text-stone-400">
                 Requires the <span className="font-semibold">Learn</span> passive
                 (mastered from Light Saber).
             </p>
@@ -696,7 +696,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                     <span className="flex flex-wrap items-center gap-1.5">
                         <span>Loadout &amp; Intel</span>
                         {hasLoadout ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-1.5 py-px text-[0.62rem] font-semibold text-stone-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+                            <span className="inline-flex items-center gap-1 rounded-sm border border-stone-300/90 bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-300">
                                 <ShieldAlert
                                     aria-hidden="true"
                                     className="h-3 w-3"
@@ -705,13 +705,13 @@ export const InlineEnemyLoadoutDossier = React.memo(
                             </span>
                         ) : null}
                         {hasEquipment ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[0.62rem] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
+                            <span className="inline-flex items-center gap-1 rounded-sm border border-stone-300/90 bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#1b1315] dark:text-stone-300">
                                 <Sword aria-hidden="true" className="h-3 w-3" />
                                 {equipment.length} Gear
                             </span>
                         ) : null}
                         {hasBlueMagick ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-1.5 py-px text-[0.62rem] font-semibold text-sky-900 dark:border-sky-700/70 dark:bg-sky-950/60 dark:text-sky-200">
+                            <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
                                 <Sparkles
                                     aria-hidden="true"
                                     className="h-3 w-3"
@@ -728,7 +728,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                 </summary>
 
                 {isOpen ? (
-                    <div className="space-y-3 border-t border-stone-200/80 bg-white px-2.5 py-2.5 text-[0.72rem] leading-relaxed text-stone-800 dark:border-zinc-800 dark:bg-[#0e111a]/90 dark:text-zinc-200">
+                    <div className="space-y-3 border-t border-stone-200/80 bg-white px-2.5 py-2.5 text-xs leading-relaxed text-stone-800 dark:border-zinc-800 dark:bg-[#191113] dark:text-stone-200">
                         {hasBlueMagick ? (
                             <BlueMagickSpellsSection spells={blueMagick} />
                         ) : null}
@@ -750,7 +750,7 @@ export const InlineEnemyLoadoutDossier = React.memo(
                                                 className="rounded border border-stone-200 bg-stone-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/70"
                                             >
                                                 <div className="font-semibold text-stone-900 dark:text-zinc-50">
-                                                    <span className="mr-1.5 font-mono text-[0.66rem] text-indigo-800 dark:text-indigo-300">
+                                                    <span className="mr-1.5 font-mono text-[11px] text-[#784c10] dark:text-amber-300">
                                                         {label}
                                                     </span>
                                                     {set!.setName}

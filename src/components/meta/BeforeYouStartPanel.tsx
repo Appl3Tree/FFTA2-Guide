@@ -60,7 +60,7 @@ export function BeforeYouStartPanel() {
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Search laws, Bazaar, auctions, Scions, recruitment..."
-                        className="min-h-11 w-full rounded-md border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-fuchsia-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/40 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus:border-fuchsia-500 dark:focus:ring-fuchsia-400"
+                        className="min-h-11 w-full rounded-sm border border-stone-300 bg-white px-9 py-2 text-base text-stone-900 placeholder:text-stone-500 focus:border-[#9a6418] focus:outline-none focus:ring-2 focus:ring-amber-600/30 sm:text-sm dark:border-zinc-700 dark:bg-[#171012] dark:text-stone-50 dark:placeholder:text-stone-400 dark:focus:border-amber-400"
                     />
                 </label>
 
@@ -142,7 +142,7 @@ function TopicGroup({
                                 aria-controls={isOpen ? contentId : undefined}
                                 aria-expanded={isOpen}
                                 onClick={() => onToggle(topic.id)}
-                                className="flex min-h-14 w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fuchsia-600 dark:hover:bg-zinc-900/60 dark:focus-visible:ring-fuchsia-300"
+                                className="flex min-h-14 w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-stone-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:hover:bg-[#25191c] dark:focus-visible:ring-amber-300"
                             >
                                 <span className="min-w-0">
                                     <span className="block text-sm font-semibold text-stone-900 dark:text-zinc-100">

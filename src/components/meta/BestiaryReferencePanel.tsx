@@ -163,15 +163,15 @@ const NamedBossCard = React.memo(function NamedBossCard({
     const [isOpen, setIsOpen] = React.useState(false);
 
     return (
-        <article className="rounded-lg border border-stone-200 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-[#141824]">
+        <article className="rounded-sm border border-stone-200/90 bg-white p-3.5 dark:border-[#322225] dark:bg-[#1e1416]">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-sm font-bold text-stone-900 dark:text-zinc-50 sm:text-base">
+                        <h4 className="text-sm font-bold text-stone-900 dark:text-stone-50 sm:text-base">
                             {boss.name}
                         </h4>
                         {boss.spoiler ? (
-                            <span className="rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase text-rose-800 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-200">
+                            <span className="grimoire-chip">
                                 Finale Spoiler
                             </span>
                         ) : null}
@@ -197,7 +197,7 @@ const NamedBossCard = React.memo(function NamedBossCard({
             </p>
 
             {boss.elementalNotes ? (
-                <p className="mt-2 rounded border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-950/35 dark:text-indigo-200">
+                <p className="mt-2 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)] px-2.5 py-1.5 text-xs text-stone-800 dark:bg-[#25191c] dark:text-stone-200">
                     <span className="font-semibold">Elemental Profile: </span>
                     {boss.elementalNotes}
                 </p>
@@ -269,13 +269,13 @@ const BestiaryMonsterCard = React.memo(function BestiaryMonsterCard({
         (meta.weak?.length ?? 0) > 0;
 
     return (
-        <article className="flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#141824]">
+        <article className="flex flex-col justify-between rounded-sm border border-stone-200/90 bg-white p-3 dark:border-[#322225] dark:bg-[#1e1416]">
             <div>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h4 className="text-sm font-bold text-stone-900 dark:text-zinc-50">
+                    <h4 className="text-sm font-bold text-stone-900 dark:text-stone-50">
                         {meta.job}
                     </h4>
-                    <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[0.65rem] font-semibold text-stone-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                    <span className="rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300">
                         {family}
                     </span>
                 </div>
@@ -338,10 +338,10 @@ const BestiaryMonsterCard = React.memo(function BestiaryMonsterCard({
 
             {blueMagick.length > 0 ? (
                 <details
-                    className="group mt-2.5 rounded-md border border-sky-200 bg-sky-50/75 dark:border-sky-800/70 dark:bg-sky-950/35"
+                    className="group mt-2.5 rounded-sm border border-[var(--rift-gold-soft)] bg-[var(--rift-vellum)]/65 dark:bg-[#23181a]"
                     onToggle={(event) => setBlueOpen(event.currentTarget.open)}
                 >
-                    <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-[0.72rem] font-semibold text-sky-900 hover:bg-sky-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-200 dark:hover:bg-sky-900/50 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-semibold text-[#784c10] hover:bg-[#efe4ce] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:text-amber-200 dark:hover:bg-[#2b1d20] [&::-webkit-details-marker]:hidden">
                         <span className="flex flex-wrap items-center gap-1.5">
                             <Sparkles
                                 aria-hidden="true"
@@ -358,20 +358,19 @@ const BestiaryMonsterCard = React.memo(function BestiaryMonsterCard({
                         />
                     </summary>
                     {blueOpen ? (
-                        <ul className="space-y-1.5 border-t border-sky-200 bg-white p-2 text-[0.7rem] text-stone-800 dark:border-sky-900/70 dark:bg-[#0e111a] dark:text-zinc-200">
+                        <ul className="space-y-1.5 border-t border-[var(--rift-gold-soft)] bg-white p-2 text-xs text-stone-800 dark:bg-[#191113] dark:text-stone-200">
                             {blueMagick.map((spell) => (
                                 <li key={spell.abilityId}>
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="font-semibold text-stone-900 dark:text-zinc-50">
+                                        <span className="font-semibold text-stone-900 dark:text-stone-50">
                                             {spell.name}
                                         </span>
                                         <span
                                             className={
-                                                spell.requiresControl
-                                                    ? "rounded-full border border-violet-300 bg-violet-50 px-1.5 py-px text-[0.62rem] font-semibold text-violet-900 dark:border-violet-700/70 dark:bg-violet-950/60 dark:text-violet-200"
-                                                    : spell.requiresReraise
-                                                      ? "rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[0.62rem] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200"
-                                                      : "rounded-full border border-emerald-300 bg-emerald-50 px-1.5 py-px text-[0.62rem] font-semibold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-200"
+                                                spell.requiresControl ||
+                                                spell.requiresReraise
+                                                    ? "rounded-sm border border-amber-500/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-[#784c10] dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200"
+                                                    : "rounded-sm border border-stone-300/90 bg-[#f4ece0] px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:border-zinc-700 dark:bg-[#271c1e] dark:text-stone-300"
                                             }
                                         >
                                             {spell.requiresControl
@@ -381,7 +380,7 @@ const BestiaryMonsterCard = React.memo(function BestiaryMonsterCard({
                                                   : "Natural cast"}
                                         </span>
                                     </div>
-                                    <p className="mt-0.5 text-sky-900 dark:text-sky-200">
+                                    <p className="mt-0.5 text-stone-700 dark:text-amber-200/85">
                                         {spell.learningNote}
                                     </p>
                                 </li>

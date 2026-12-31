@@ -18,15 +18,9 @@ export function RecoveryStatusBadge({
     return (
         <span
             title={title}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-sm border font-mono uppercase tracking-wider ${
-                compact
-                    ? "px-1.5 py-px text-[0.6rem] font-semibold"
-                    : "px-2 py-0.5 text-[0.64rem] font-bold"
-            } ${
-                isPermanent
-                    ? "border-rose-500/80 bg-rose-100 text-rose-950 dark:border-rose-500/75 dark:bg-rose-950/75 dark:text-rose-100"
-                    : "border-emerald-600/65 bg-emerald-50 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-950/65 dark:text-emerald-200"
-            }`}
+            className={`grimoire-chip font-mono uppercase tracking-wide ${
+                compact ? "" : "px-2 font-semibold"
+            } ${isPermanent ? "grimoire-chip-cutoff" : ""}`}
         >
             {isPermanent ? (
                 <AlertTriangle
