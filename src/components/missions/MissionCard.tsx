@@ -769,6 +769,7 @@ const MissionCardBody = React.memo(function MissionCardBody({
                                         {retroRecovery ? (
                                             <RecoveryStatusBadge
                                                 status={retroRecovery.status}
+                                                label={retroRecovery.label}
                                                 title={retroRecovery.method}
                                                 compact
                                             />

@@ -5,22 +5,31 @@ import { RECOVERY_LABELS } from "../../data/companionData";
 
 export function RecoveryStatusBadge({
     status,
+    label,
     title,
     compact = false,
 }: {
     status: RecoveryStatus;
+    label?: string;
     title?: string;
     compact?: boolean;
 }) {
+    const displayLabel = label ?? RECOVERY_LABELS[status];
     const isPermanent = status === "permanent";
-    const label = RECOVERY_LABELS[status];
+    const isFirstAttemptCaution =
+        isPermanent && displayLabel !== RECOVERY_LABELS.permanent;
+    const toneClass = isFirstAttemptCaution
+        ? "grimoire-chip-highlight"
+        : isPermanent
+          ? "grimoire-chip-cutoff"
+          : "";
 
     return (
         <span
             title={title}
             className={`grimoire-chip font-mono uppercase tracking-wide ${
                 compact ? "" : "px-2 font-semibold"
-            } ${isPermanent ? "grimoire-chip-cutoff" : ""}`}
+            } ${toneClass}`}
         >
             {isPermanent ? (
                 <AlertTriangle
@@ -30,7 +39,7 @@ export function RecoveryStatusBadge({
             ) : (
                 <RefreshCw aria-hidden="true" className="h-3 w-3 shrink-0" />
             )}
-            <span>{label}</span>
+            <span>{displayLabel}</span>
         </span>
     );
 }

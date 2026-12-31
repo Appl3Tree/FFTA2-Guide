@@ -424,7 +424,7 @@ export const RETRO_ACHIEVEMENTS_BY_MISSION_ID: Record<string, RetroAchievement[]
             id: "ra-all-or-nothing",
             name: "All or Nothing",
             description: "During \"From the Rift\" Kill all 3 Parts of \"Neukhia\"",
-            notes: "Destroy BOTH Wisp and Pod before Core on your first attempt (save before entering Zellea; replay trigger behavior is unverified).",
+            notes: "Destroy both auxiliary components before the central core on your first attempt (save before entering Zellea; replay trigger behavior is unverified).",
             missable: true,
         },
         // NEW

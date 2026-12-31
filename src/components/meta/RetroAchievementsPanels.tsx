@@ -339,6 +339,7 @@ export function RetroAchievementsPanels() {
                                                             {recovery ? (
                                                                 <RecoveryStatusBadge
                                                                     status={recovery.status}
+                                                                    label={recovery.label}
                                                                     title={recovery.method}
                                                                     compact
                                                                 />

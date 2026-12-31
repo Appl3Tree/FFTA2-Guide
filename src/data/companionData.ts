@@ -66,7 +66,7 @@ export const PERMANENT_STORY_CUTOFF_MISSION_IDS: readonly string[] = [
 
 export interface RecoveryMeta {
     status: RecoveryStatus;
-    label: "Permanent — Gone Forever" | "Recoverable Later";
+    label: "Permanent — Gone Forever" | "Recoverable Later" | "First attempt recommended";
     method: string;
 }
 
@@ -242,9 +242,9 @@ export function getRetroRecoveryMeta(
     }
     if (achievementId === "ra-the-end" || achievementId === "ra-all-or-nothing") {
         return {
-            status: "recoverable",
-            label: "Recoverable Later",
-            method: "First-attempt strongly recommended (keep a pre-finale save): the Zellea finale remains replayable on a completed save, though RetroAchievements replay trigger eligibility is unverified.",
+            status: "permanent",
+            label: "First attempt recommended",
+            method: "Complete on your first attempt with a pre-finale save: the Zellea finale remains replayable on a completed save, though RetroAchievements replay trigger eligibility is unverified.",
         };
     }
     if (isMissable) {
