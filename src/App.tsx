@@ -356,6 +356,9 @@ function AppInner() {
     const activeViewMeta =
         APP_VIEWS.find((view) => view.id === activeView) ?? APP_VIEWS[0]!;
     const ActiveViewIcon = activeViewMeta.icon;
+    const cutoffStatusText = nextCutoff.allCleared
+        ? nextCutoff.shortLabel
+        : `Next cutoff: ${nextCutoff.shortLabel}`;
 
     const mainClassName = wideLayout
         ? "w-full max-w-none px-2 sm:px-4 lg:px-6 py-4 sm:py-6"
@@ -479,12 +482,8 @@ function AppInner() {
 
                                 <details className="group text-xs">
                                     <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 [&::-webkit-details-marker]:hidden">
-                                        <span
-                                            role="status"
-                                            className={nextCutoff.allCleared ? "text-emerald-200" : "text-rose-200"}
-                                        >
-                                            {nextCutoff.allCleared ? null : "Next cutoff: "}
-                                            {nextCutoff.shortLabel}
+                                        <span className={nextCutoff.allCleared ? "text-emerald-200" : "text-rose-200"}>
+                                            {cutoffStatusText}
                                         </span>
                                         <ChevronDown
                                             aria-hidden="true"
@@ -495,6 +494,9 @@ function AppInner() {
                                         {nextCutoff.detail}
                                     </p>
                                 </details>
+                                <span className="sr-only" role="status" aria-atomic="true">
+                                    {cutoffStatusText}
+                                </span>
                             </div>
                         </div>
                     </header>
