@@ -336,7 +336,11 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
     enemies: [
         { name: "Maquis the Phantasm", job: "Ninja", quantity: 6, notes: "Duelhorn boss. Splits into six Ninja copies at battle start; all six must be defeated." },
     ],
-        strategy: [            "Ranged weapons are forbidden, but magick and non-weapon ranged abilities are legal. Illusion magick is excellent because it hits every copy.",       ],
+        strategy: [
+            "Maquis splits into six Ninja copies equipped with Ninja Tabi (high mobility) and status-inflicting Veil attacks — all six must be defeated.",
+            "Bows, greatbows, guns, hand-cannons, and cards are forbidden, so use magick (Illusionist spells hit every copy at once) or non-weapon ranged skills like Aurablast, Moogle Lance, and Ultima.",
+            "Focus one copy down at a time so enemy turns drop fast, and bring Esuna or Hurdy's Soul Etude to cleanse Veil debuffs.",
+        ],
         rewards: {
             gil: 5320,
             cp: 99,
@@ -406,7 +410,9 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
         { name: "Randomized Name", job: "Dreamhare", quantity: 4, notes: "Uses Charm abilities — Hunters with Sidewinder are ideal to eliminate quickly. Protect Maquis from being hit." },
     ],
         strategy: [
-            "Protect Maquis while clearing the Dreamhares.",       ],
+            "Keep a healer near Maquis and eliminate the four Dreamhares quickly before Illude (Charm) or clustered attacks overwhelm him — Hunters with Sidewinder or status-immune gear shine here.",
+            "Copycat is forbidden: vary your actual action from the previous unit's command each turn (simply moving or waiting does not reset Copycat).",
+        ],
         rewards: {
             gil: 3940,
             cp: 99,
@@ -440,7 +446,9 @@ export const OPTIONAL_MISSIONS_B5: Mission[] = [
     enemies: [
         { name: "Randomized Name", job: "Dreamhare", quantity: 3, notes: "Needed for the witch's potion; Sidewinder or other anti-monster attacks end the fight quickly." },
     ],
-        strategy: [            "Eliminate the three Dreamhares before Charm effects drag the fight out.",
+        strategy: [
+            "Defeat all three Dreamhares to satisfy the Witch of the Fens — guard against Illude (Charm) with Ribbons/Orbs of Minwu or Esuna, and finish them quickly with Sidewinder or strong melee hits.",
+            "Keep every ally above 20 HP at all times so you do not break the HP <= 20 law.",
         ],
         rewards: {
             gil: 3280,

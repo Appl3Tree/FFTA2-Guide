@@ -60,7 +60,8 @@ export const OPTIONAL_MISSIONS_EX: Mission[] = [
             { name: "Lennart", job: "Heritor", quantity: 1, notes: "Duel opponent. This battle unlocks Heritor for Adelle." },
         ],
         strategy: [
-            "Adelle fights Lennart in a one-on-one duel after the Zedlei Forest event.",            "Completing the duel unlocks the Heritor job for Adelle.",
+            "Adelle fights Lennart 1-on-1 — put her in a durable melee job with Items or self-healing backup before triggering the Zedlei Forest marker.",
+            "Targeting Distant Units forbids actions 2+ tiles away, so stay strictly adjacent throughout the duel. Winning unlocks Adelle's exclusive Heritor job.",
         ],
         rewards: { gil: 2050, cp: 36, loot: "Lightwing Crystal x1", other: "Heritor job for Adelle" },
         notes:

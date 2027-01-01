@@ -838,6 +838,146 @@ export const BRIGHTMOON_TOR_TOWERS: readonly BrightmoonTorTowerEntry[] = [
     },
 ];
 
+export interface FinalQuestBoutEntry {
+    boutNumber: 1 | 2 | 3 | 4 | 5;
+    clanName: string;
+    threatLevel: string;
+    enemies: readonly string[];
+    keyHazards: string;
+    strategy: readonly string[];
+}
+
+export interface FinalQuestGuide {
+    title: string;
+    subtitle: string;
+    region: string;
+    month: string;
+    availability: string;
+    unlockRequirement: string;
+    formatSummary: string;
+    lawNote: string;
+    postClearWarning: string;
+    prepTips: readonly string[];
+    bouts: readonly FinalQuestBoutEntry[];
+}
+
+export const FINAL_QUEST_GUIDE: FinalQuestGuide = {
+    title: "The Final Quest",
+    subtitle: "5-Bout Lv. 99 Postgame Tournament",
+    region: "Sant D’alsa Bluff (Mount Llavina)",
+    month: "Blackfrost",
+    availability:
+        "Included in the English, European, and Australian releases (absent from the original Japanese release).",
+    unlockRequirement:
+        "Complete all 300 Quest Report missions, read the pub notice \"An Invitation to Combat\", then travel to Sant D’alsa Bluff during Blackfrost.",
+    formatSummary:
+        "Five back-to-back tournament bouts against Lv. 99 clans with no town break between rounds. Every cleared bout gives 99 EXP to your entire party (a guaranteed level-up).",
+    lawNote:
+        "Summoning Scions is forbidden in the opening bouts — build around direct healing and non-Scion revives (Phoenix, Arise, Elpe, or Items) for the whole tournament.",
+    postClearWarning:
+        "Winning Bout 5 goes straight into the credits and returns you to the title screen with no save prompt — you do not keep EXP or stolen items after a full win. Repeatable EXP/loot trick: flee during Bout 5 to keep the 99 EXP per bout (+396 EXP across Bouts 1–4) and stolen loot, then re-enter next Blackfrost.",
+    prepTips: [
+        "Equip Angel Rings (Reraise) across your entire 6-unit team so everyone can survive fast Lv. 99 opening turns — especially Bout 4's Tonberry Kings.",
+        "Stack Evade Magick on as many units as possible: it nullifies Bout 2's heavy spells and completely dodges enemy Ultima attacks in Bout 5.",
+        "Bring multiple revivers (Red Mage/Summoner with Phoenix, White Mage with Arise, Adelle's Elpe, or Seer/Items) so a single KO never wipes your recovery.",
+        "Bring a Blue Mage with Roar to strip Hastega, Reraise, Cover, and Dragonheart across Bouts 3–5, paired with heavy burst (Ultima, Mirror Items, Dual Wield, or Overpower).",
+    ],
+    bouts: [
+        {
+            boutNumber: 1,
+            clanName: "Cinquleur",
+            threatLevel: "Warm-Up",
+            enemies: [
+                "Red Mage (Lv. 99)",
+                "Green Mage (Lv. 99)",
+                "Blue Mage (Lv. 99)",
+                "Black Mage (Lv. 99)",
+                "White Mage (Lv. 99)",
+            ],
+            keyHazards:
+                "Black Mage absorbs Fire, Ice, and Lightning and spams Doom (the enemy team is Doom-immune); Red Mage uses Doublecast; Blue Mage uses Magick Frenzy. (Note: the Black and Blue Mages have their names swapped — Bliu and Nware.)",
+            strategy: [
+                "Eliminate the White Mage first to shut down healing, then burn down the Doublecasting Red Mage.",
+                "Use physical attacks or non-elemental magick (such as Ultima) on the Black Mage instead of Fire, Ice, or Lightning.",
+                "Protect against Doom with Ribbons or Orbs of Minwu, or cleanse it with Sage's Esunaga (which bypasses Reflect).",
+            ],
+        },
+        {
+            boutNumber: 2,
+            clanName: "Florgiston",
+            threatLevel: "Moderate",
+            enemies: [
+                "Fighter (Lv. 99)",
+                "Master Monk (Lv. 99)",
+                "Summoner (Lv. 99)",
+                "Scholar (Lv. 99)",
+                "Geomancer (Lv. 99)",
+            ],
+            keyHazards:
+                "Every enemy absorbs Earth (the Scholar casts Earth Dragon Tome to heal their whole team), and the Scholar and Summoner also absorb Fire. The Summoner combines Doublecast with Blood Price (no Phoenix).",
+            strategy: [
+                "Avoid Earth and Fire attacks completely. Evade Magick shuts down most of their elemental damage, though Fighter and Master Monk still hit hard in melee.",
+                "Focus down the Summoner first to stop Doublecast summons, then take out the Master Monk and Fighter before chasing the Geomancer.",
+            ],
+        },
+        {
+            boutNumber: 3,
+            clanName: "Carnivale",
+            threatLevel: "High",
+            enemies: [
+                "Beastmaster ×2 (Lv. 99)",
+                "Nidhogg (Lv. 99)",
+                "Golem (Lv. 99)",
+                "Banshee (Lv. 99)",
+            ],
+            keyHazards:
+                "Both Beastmasters spend their turns commanding the three monsters for immediate extra attacks, while the Banshee casts Hastega and Angel Whisper (Reraise). Weakened Beastmasters can trigger Critical: Vanish.",
+            strategy: [
+                "Use Blue Mage's Roar right away to strip Hastega and Angel Whisper Reraise from the field.",
+                "Focus the Banshee and Beastmasters first (or burst/disable the three monsters with Bad Breath and high single-target damage so the Beastmasters have nothing left to command).",
+                "Heal back to full before finishing the last enemy — Bout 4 is a huge difficulty spike.",
+            ],
+        },
+        {
+            boutNumber: 4,
+            clanName: "Thrill Hunters",
+            threatLevel: "Hardest Bout",
+            enemies: [
+                "Seer (Lv. 99)",
+                "Juggler (Lv. 99)",
+                "Ranger (Lv. 99)",
+                "Tonberry King ×2 (Lv. 99)",
+            ],
+            keyHazards:
+                "The hardest fight in the game: both Tonberry Kings move fast, deal guaranteed 999-damage Karma/Knife one-shots without Stalk, and carry Critical: Quicken. The Juggler spams Hastega and Smile Toss (free Tonberry turns), while the Ranger revives allies and throws Mirror Elixir (dropping HP/MP to single digits and shutting down Blood Price casters).",
+            strategy: [
+                "Survive the opening ambush with Angel Rings and immediately stabilize using Phoenix, Arise, or Elpe.",
+                "Knock out the Juggler (stops Hastega and Smile Toss) and the Ranger (stops heals, revives, and Mirror Elixir) FIRST before trying to chip the Tonberry Kings.",
+                "Finish each Tonberry King with a clean lethal burst or reaction-bypassing attack like Overpower so Critical: Quicken cannot trigger. Try to leave the Seer for last so you can heal and reapply Reraise before Bout 5.",
+            ],
+        },
+        {
+            boutNumber: 5,
+            clanName: "Ultima Masters",
+            threatLevel: "Endgame Finale",
+            enemies: [
+                "Paladin (Lv. 99)",
+                "Gladiator (Lv. 99)",
+                "Sniper (Lv. 99)",
+                "Time Mage (Lv. 99)",
+                "White Rider — Chocobo Knight (Lv. 99)",
+            ],
+            keyHazards:
+                "All four non-Chocobo units wield their race's Ultima attack (the Gladiator has Blood Price and Dragonheart Reraise; the Sniper fires long-range Ultima Masher with high Evasion and Evade Magick). The Time Mage casts Hastega/Quicken, the Paladin uses Cover, and the White Rider restores enemy MP.",
+            strategy: [
+                "Evade Magick completely dodges enemy Ultima spells. Use Blue Mage's Roar to strip Hastega, Paladin's Cover, and Gladiator's Dragonheart Reraise.",
+                "Prioritize the Sniper (use flank/back physicals or non-evadable abilities) and the Time Mage first, then clear the Gladiator, Paladin, and White Rider.",
+                "Avoid casting Phoenix near fallen enemies (it can revive them by accident) — use single-target Arise or Unicorn instead. Remember: flee here if you want to keep your EXP and stolen loot; winning rolls the credits without saving.",
+            ],
+        },
+    ],
+};
+
 export interface SpecialJobExtraAbility {
     id: string;
     name: string;

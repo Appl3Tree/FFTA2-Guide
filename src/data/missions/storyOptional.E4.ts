@@ -297,7 +297,9 @@ export const OPTIONAL_MISSIONS_E4: Mission[] = [
         enemies: [
             { name: "Randomized Name", job: "Bomb", notes: "Endless bomb wave; replacements appear immediately when defeated." },
         ],
-        strategy: [           "Watch Bombs at critical HP because Self-Destruct can cause heavy damage.",
+        strategy: [
+            "You only need to survive three full rounds — defeated Bombs respawn immediately, and Bombs brought to critical HP use Self-Destruct for heavy damage.",
+            "Bring healers, fire-resistant gear, and non-Ice attacks (Ice is forbidden) so your squad holds formation cleanly until Round 3 finishes.",
         ],
         rewards: {
             gil: 4270,

@@ -221,6 +221,9 @@ export const SYSTEMS_PANELS: MetaPanel[] = [
             "After the final story missions, FFTA2 opens up into a long tail of high-rank marks, leftover quests, and optimization projects. The danger is not that the content is impossible, but that it can feel directionless if you just accept missions at random.",
             "A good postgame loop alternates between: clearing remaining story-adjacent chains, tackling tougher marks to scoop up top-tier loot, and experimenting with late-game job combinations that you didn’t have the space to try during the main arcs.",
             "Use the mission lists and notes to build small goal sets: finish a specific chain, unlock a certain class, or grab gear that pushes a favorite build to its final form. Treat postgame as a series of short, focused projects instead of one giant checklist."
+        ],
+        bullets: [
+            "The Final Quest (After All 300 Quests): Read \"An Invitation to Combat\" at any pub and visit Sant D’alsa Bluff during Blackfrost for five consecutive Lv. 99 clan bouts (Cinquleur, Florgiston, Carnivale, Thrill Hunters, and Ultima Masters). Bring Angel Rings, Evade Magick, multiple revivers (Phoenix/Arise/Elpe), and Blue Mage's Roar — and flee in Bout 5 if you want to keep your 99 EXP per bout and stolen items, because winning rolls the credits without saving. See the Tor & Final Quest tab under Bestiary & More for the full 5-bout breakdown."
         ]
     },
     {

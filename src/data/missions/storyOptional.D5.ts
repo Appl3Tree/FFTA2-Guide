@@ -284,7 +284,10 @@ export const OPTIONAL_MISSIONS_D5: Mission[] = [
             { name: "Smoldering Incubus", job: "Incubus", quantity: 1, notes: "Mark. Cannot be approached directly; uses powerful ranged attacks and group Charm/Doom pressure." },
         ],
         strategy: [
-            "Equip Adelle with Chirijiraden immediately and use Hilo for long-range damage.",       ],
+            "At the deployment screen, equip Adelle with her newly received Chirijiraden right away and unequip everyone's Reaction Abilities to uphold the law.",
+            "You cannot walk directly next to the Smoldering Incubus — deploy ranged attackers, mages, and dedicated healers/revivers, and use Adelle's Hilo from across the gap.",
+            "Equip Ribbons or Orbs of Minwu to block group Charm and Doom before the Incubus disables your squad.",
+        ],
         rewards: {
             gil: 10240,
             cp: 90,

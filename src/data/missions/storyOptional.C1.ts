@@ -287,7 +287,9 @@ export const OPTIONAL_MISSIONS_C1: Mission[] = [
         { name: "Rafflesia", job: "Rafflesia", quantity: 1, notes: "~1200 HP (shown as ???). Weak to Fire. Damages and debuffs units that approach. Stay at ranged distance — use Fire magick and Hunters with Sidewinder." },
     ],
         strategy: [
-            "This is a speed battle against House Bowen: your clan must land the killing blow on the Rafflesia before the rival team does.",       ],
+            "You win only if your clan lands the final blow on the Rafflesia (over 1,000 HP, hidden as ??? until it drops below 999) before House Bowen steals the kill — hold high-burst turns once its HP becomes visible.",
+            "Rafflesia is weak to Fire and punishes adjacent melee units with heavy status debuffs. Attack from range with Fira/Firaga and Sidewinder, and avoid self-targeted skills under Targeting Self.",
+        ],
         rewards: {
             gil: 4590,
             cp: 60,

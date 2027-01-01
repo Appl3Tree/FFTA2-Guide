@@ -30,6 +30,7 @@ import {
     BESTIARY_FAMILIES,
     BRIGHTMOON_TOR_TOWERS,
     DIFFICULTY_AND_LOOT_RULES,
+    FINAL_QUEST_GUIDE,
     NAMED_BOSS_DOSSIERS,
     SCION_REFERENCE,
     SCION_SUMMON_RULE,
@@ -140,7 +141,7 @@ const CODEX_TABS: readonly {
     },
     {
         id: "brightmoon",
-        label: "Brightmoon Tor",
+        label: "Tor & Final Quest",
         icon: BrightmoonSpireIcon,
     },
     {
@@ -995,6 +996,104 @@ function BrightmoonTorTabContent() {
                     </article>
                 ))}
             </div>
+
+            <section
+                aria-labelledby="final-quest-heading"
+                className="space-y-4 rounded-lg border border-amber-300/80 bg-white p-4 shadow-sm dark:border-amber-500/35 dark:bg-[#141824] sm:p-5"
+            >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-3 dark:border-zinc-800">
+                    <div>
+                        <h3
+                            id="final-quest-heading"
+                            className="font-display text-base font-bold text-stone-950 dark:text-amber-50 sm:text-lg"
+                        >
+                            {FINAL_QUEST_GUIDE.title} — {FINAL_QUEST_GUIDE.subtitle}
+                        </h3>
+                        <p className="mt-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                            {FINAL_QUEST_GUIDE.region} · {FINAL_QUEST_GUIDE.month} · 5 Consecutive Lv. 99 Bouts
+                        </p>
+                    </div>
+                    <span className="grimoire-chip grimoire-chip-highlight">
+                        300-Quest Postgame Bonus
+                    </span>
+                </div>
+
+                <dl className="grid gap-2.5 text-xs sm:grid-cols-2 sm:text-sm">
+                    <div className="rounded border border-stone-200 bg-[#fcfaf5] p-3 dark:border-zinc-800 dark:bg-zinc-900/70">
+                        <dt className="text-[0.68rem] font-bold uppercase text-stone-600 dark:text-zinc-400">
+                            How to Unlock
+                        </dt>
+                        <dd className="mt-1 leading-relaxed text-stone-900 dark:text-zinc-100">
+                            {FINAL_QUEST_GUIDE.unlockRequirement} {FINAL_QUEST_GUIDE.availability}
+                        </dd>
+                    </div>
+
+                    <div className="rounded border border-stone-200 bg-[#fcfaf5] p-3 dark:border-zinc-800 dark:bg-zinc-900/70">
+                        <dt className="text-[0.68rem] font-bold uppercase text-stone-600 dark:text-zinc-400">
+                            Rules &amp; Law
+                        </dt>
+                        <dd className="mt-1 leading-relaxed text-stone-900 dark:text-zinc-100">
+                            {FINAL_QUEST_GUIDE.formatSummary} {FINAL_QUEST_GUIDE.lawNote}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div className="rounded border border-amber-300 bg-amber-50/85 p-3 text-xs leading-relaxed text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100 sm:text-sm">
+                    <p className="font-bold text-amber-900 dark:text-amber-200">
+                        Save Warning &amp; Repeatable EXP Trick
+                    </p>
+                    <p className="mt-1">{FINAL_QUEST_GUIDE.postClearWarning}</p>
+                </div>
+
+                <div>
+                    <h4 className="text-xs font-bold uppercase text-stone-700 dark:text-zinc-300">
+                        Recommended Party Preparation
+                    </h4>
+                    <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs leading-relaxed text-stone-800 dark:text-zinc-200 sm:text-sm">
+                        {FINAL_QUEST_GUIDE.prepTips.map((tip) => (
+                            <li key={tip}>{tip}</li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                    {FINAL_QUEST_GUIDE.bouts.map((bout) => (
+                        <article
+                            key={bout.boutNumber}
+                            className="rounded-md border border-stone-200 bg-[#fcfaf5] p-3.5 dark:border-zinc-800 dark:bg-zinc-900/60"
+                        >
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <h4 className="text-sm font-bold text-stone-950 dark:text-zinc-50">
+                                    Bout {bout.boutNumber}: {bout.clanName}
+                                </h4>
+                                <span
+                                    className={`grimoire-chip ${
+                                        bout.boutNumber === 4
+                                            ? "grimoire-chip-cutoff"
+                                            : "grimoire-chip-highlight"
+                                    }`}
+                                >
+                                    {bout.threatLevel}
+                                </span>
+                            </div>
+                            <p className="mt-1 text-xs font-semibold text-amber-900 dark:text-amber-300">
+                                Enemies: {bout.enemies.join(" · ")}
+                            </p>
+                            <p className="mt-1.5 text-xs leading-relaxed text-stone-800 dark:text-zinc-200 sm:text-sm">
+                                <span className="font-semibold text-stone-950 dark:text-zinc-100">
+                                    Key threats:{" "}
+                                </span>
+                                {bout.keyHazards}
+                            </p>
+                            <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs leading-relaxed text-stone-800 dark:text-zinc-200 sm:text-sm">
+                                {bout.strategy.map((step) => (
+                                    <li key={step}>{step}</li>
+                                ))}
+                            </ul>
+                        </article>
+                    ))}
+                </div>
+            </section>
         </div>
     );
 }

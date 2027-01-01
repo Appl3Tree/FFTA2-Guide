@@ -21,6 +21,7 @@ import {
 } from "../ui/GameIcons";
 import { ALL_MISSIONS } from "../../data/missions/allMissions";
 import { STORY_MAIN_MISSIONS } from "../../data/missions/storyMain";
+import { FINAL_QUEST_GUIDE } from "../../data/referenceEncyclopedia";
 import type { Mission } from "../../types/ffta2";
 import type { MissionTag } from "../../data/missions/missionTags";
 import { RETRO_ACHIEVEMENTS_BY_MISSION_ID } from "../../data/retroAchievements";
@@ -420,6 +421,54 @@ function StoryCheckpointAside({
                         ) : null;
                     })}
                 </div>
+            ) : null}
+            {checkpoint.id === "checkpoint-postgame" ? (
+                <details className="rounded-sm border border-amber-300/80 bg-white/90 p-3 dark:border-amber-500/35 dark:bg-[#191214]">
+                    <summary className="cursor-pointer list-none font-display text-xs font-bold uppercase tracking-wide text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 dark:text-amber-300">
+                        Show The Final Quest — 5-Bout Lv. 99 Guide (After All 300 Quests)
+                    </summary>
+                    <div className="mt-2.5 space-y-2.5 text-xs leading-relaxed text-stone-800 dark:text-zinc-200">
+                        <p>
+                            <span className="font-semibold text-stone-950 dark:text-zinc-100">
+                                Unlock &amp; Rules:{" "}
+                            </span>
+                            {FINAL_QUEST_GUIDE.unlockRequirement}{" "}
+                            {FINAL_QUEST_GUIDE.lawNote}
+                        </p>
+                        <p className="rounded border border-amber-300/80 bg-amber-50/80 p-2 text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/30 dark:text-amber-100">
+                            <span className="font-semibold">Save warning: </span>
+                            {FINAL_QUEST_GUIDE.postClearWarning}
+                        </p>
+                        <ul className="list-inside list-disc space-y-1">
+                            {FINAL_QUEST_GUIDE.prepTips.map((tip) => (
+                                <li key={tip}>{tip}</li>
+                            ))}
+                        </ul>
+                        <div className="space-y-2 pt-1">
+                            {FINAL_QUEST_GUIDE.bouts.map((bout) => (
+                                <div
+                                    key={bout.boutNumber}
+                                    className="rounded border border-stone-200 bg-[#fcfaf5] p-2.5 dark:border-zinc-800 dark:bg-zinc-900/60"
+                                >
+                                    <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+                                        <span className="font-bold text-stone-950 dark:text-zinc-50">
+                                            Bout {bout.boutNumber}: {bout.clanName} ({bout.threatLevel})
+                                        </span>
+                                        <span className="text-[0.7rem] font-medium text-amber-900 dark:text-amber-300">
+                                            {bout.enemies.join(" · ")}
+                                        </span>
+                                    </div>
+                                    <p className="mt-1">{bout.keyHazards}</p>
+                                    <ul className="mt-1 list-inside list-disc space-y-0.5">
+                                        {bout.strategy.map((step) => (
+                                            <li key={step}>{step}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </details>
             ) : null}
         </aside>
     );

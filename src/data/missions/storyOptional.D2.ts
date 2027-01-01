@@ -491,7 +491,8 @@ export const OPTIONAL_MISSIONS_D2: Mission[] = [
         { name: "Randomized Name", job: "Antlion", quantity: 5, notes: "All Antlions; status effects can be disruptive, but the fight is otherwise straightforward." },
     ],
         strategy: [
-            "Bring reliable attackers and finish the five Antlions while respecting the Reaction Abilities law.",
+            "Unequip Reaction Abilities on your deployed units before starting so an automatic counter cannot break the law.",
+            "Bring Esuna or Remedies to clear the five Antlions' status debuffs and focus them down one at a time.",
         ],
         rewards: {
             gil: 4970,
@@ -526,7 +527,9 @@ export const OPTIONAL_MISSIONS_D2: Mission[] = [
     enemies: [
         { name: "Randomized Name", job: "Cockatrice", quantity: 5, notes: "Can give themselves Haste, which is the main annoyance in an otherwise simple battle." },
     ],
-        strategy: [            "Move in quickly and defeat all five Cockatrices; their self-Haste is the main complication.",
+        strategy: [
+            "Never end a unit's turn next to an ally or enemy under Grouping — favor ranged attackers, mages, and mobile fighters who can step back after striking.",
+            "Focus down one Cockatrice at a time (or dispel their self-Haste) so all five cannot chain turns together.",
         ],
         rewards: {
             gil: 3290,

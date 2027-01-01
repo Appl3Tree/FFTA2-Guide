@@ -140,7 +140,9 @@ export const OPTIONAL_MISSIONS_C3: Mission[] = [
         { name: "Randomized Name", job: "Mimic", quantity: 6, notes: "Delay enemies aboard the airship. Ignore unless they block cleaning routes." },
     ],
         strategy: [
-            "Clean all sparkle spots by the end of the fourth round: three on deck, one on the back right wing, and one on each front wing.",        ],
+            "Deploy your six fastest, highest-movement units (Ninja Tabi or Gria flyers help) and send two straight to the far front wings on Turn 1 to clean all six sparkling spots before Round 4 ends (three on deck, one on the back-right wing, and one on each front wing).",
+            "Ignore the six Mimics unless they physically block a tile — equipping Counter lets you chip them without wasting cleaning turns. Avoid Fire weapons and spells under the law.",
+        ],
         rewards: {
             gil: 180,
             cp: 44,

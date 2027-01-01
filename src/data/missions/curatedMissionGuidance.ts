@@ -5,6 +5,62 @@ export const CURATED_MISSION_GUIDANCE: Readonly<
         "Check the sparkling ground markers until you find the single muskmallow sample; finding it ends the quest.",
         "Fighting the Wolves, Dreamhares, and Baknamy is optional. Clear only the enemies blocking a safe route if you want to prioritize the search.",
     ],
+    "A2-07": [
+        "Non-combat story investigation — no battle or quiz answers required. Travel to Lezaford's Cottage in The Aldanna Range after clearing Wanted: Sky Pirate Vaan (D4-11), An Unfamiliar Land (A2-08), and visiting Graszton.",
+        "Speak with Lezaford to learn about Scions and finish the quest for 5,040 Gil and three Lightwing Crystals.",
+    ],
+    "A2-08": [
+        "Non-combat story investigation — no battle or quiz answers required. Travel to Lezaford's Cottage in The Aldanna Range after clearing Grounded! (C3-06), A Simple Question (B2-05), and visiting Fluorgis.",
+        "Watch the scene with Lezaford to claim 1,580 Gil and four Ice Sigils, and unlock To Whom Gods Bow (A2-07) later in the story.",
+    ],
+    "A4-16": [
+        "Five-day dispatch mission in Moorabella with no combat. Send any clan member equipped with a Hammer (such as a Green Mage, Viking, or Tinker holding a hammer) to satisfy the roof repair request.",
+        "Double-check that the dispatched unit actually has a Hammer equipped before confirming so the five-day dispatch succeeds on the first try.",
+    ],
+    "B2-05": [
+        "Non-combat story investigation — no battle or quiz answers required. Travel to Lezaford's Cottage in The Aldanna Range after clearing Wanted: Gilmunto (B2-06).",
+        "Lezaford gives you the \"Concerning Judges\" notice and completes the quest, opening An Unfamiliar Land (A2-08) once you reach Ordalia.",
+    ],
+    "B2-10": [
+        "Non-combat story investigation — no battle or quiz answers required. Travel to Lezaford's Cottage in The Aldanna Range after clearing Now That's a Fire! (B2-11) and completing an auction.",
+        "Speak with Lezaford to receive the \"Concerning Grimoires\" notice along with two Storm Sigils and two Water Sigils.",
+    ],
+    "B4-07": [
+        "Non-combat delivery event in Tramdine Fens after Rumors Abound (C3-11). Carry at least one Potion and one Hi-Potion in your inventory before traveling.",
+        "Answer Lotice's question however you like to clear the quest for 7,880 Gil and four Silver Liquids, unlocking A Chill in the Night (B4-11) after Seeking the Stone (D4-06).",
+    ],
+    "B4-09": [
+        "Ten-day dispatch mission in The Bisga Greenlands with no combat. Send any clan member equipped with a Mace — such as a Green Mage, Alchemist, or Sage holding any mace — so Chita accepts the job.",
+        "Make sure the mace is equipped on the dispatched unit (not just sitting in inventory) before starting the 10-day dispatch.",
+    ],
+    "B4-11": [
+        "Non-combat story event in Fluorgis unlocked after Seeking the Stone (D4-06) and Under the Weather (B4-07).",
+        "Travel directly to Fluorgis to view the scene and collect 5,080 Gil plus a Windslicer Pinion with no combat required.",
+    ],
+    "C5-13": [
+        "Non-combat epilogue event at the Moorabella Aerodrome unlocked right after One Last Memory (B5-16).",
+        "Travel to Moorabella to speak with Alys and receive the Ring of Precepts (which summons the Zodiark Scion), Mythril, and 7,000 Gil.",
+    ],
+    "E3-15": [
+        "Non-combat delivery in Targ Wood: catch a White Chocobo with a Moogle Chocobo Knight first, then travel to Targ Wood to hand it over to Yew.",
+        "To mount a White Chocobo, weaken it to critical HP while it is off deep water and free of Sleep, Stop, Stone, Berserk, Toad, Disable, or Immobilize. Reliable spots include A Lost Companion (C1-01 in Goug), Sleeping Beauty (D5-16 in Moorabella), the second run of Bonga Bugle - Plumfrost (E1-12 in Rupie Mountains), or the Rupie Mountains roaming monster encounter.",
+    ],
+    "E3-16": [
+        "Non-combat delivery in Targ Wood: catch a Red Chocobo with a Moogle Chocobo Knight first, then deliver it to Yew for five Pink Tails.",
+        "Weaken the Red Chocobo to critical HP (use reaction-bypassing attacks if it has Critical: Berserk or Critical: Quicken, and keep it off deep water and free of disabling statuses). Reliable spots include The Dig (E5-01), A Lost Companion (C1-01), My Little Carrot (C1-03), the second Bonga Bugle - Plumfrost (E1-12), or the Goug and Kthili Sands chocobo roaming encounters.",
+    ],
+    "ME-01": [
+        "Non-combat map event in The Aldanna Range unlocked after Through Another's Eyes (E5-06).",
+        "Visit the marker to watch the scene and unlock Adelle's Gifted (EX-03) solo duel in Zedlei Forest.",
+    ],
+    "ME-02": [
+        "Non-combat recruitment event in Fluorgis unlocked after Pirate Problems (E5-11) — if the marker is missing, clear The Search (ME-01) as well and re-enter Fluorgis.",
+        "Watch the scene to recruit Penelo as a Dancer and unlock Where Could He Be? (ME-04) for Vaan.",
+    ],
+    "ME-05": [
+        "Non-combat follow-up scene in Fluorgis unlocked right after completing Where Could He Be? (ME-04).",
+        "Visit Fluorgis to finish Vaan and Penelo's recruitment event cleanly with no combat required.",
+    ],
     "A1-08": [
         "Defeat the White Monk first because it is the strongest member of the six-unit group, then remove the remaining front-line attackers.",
         "Ice is forbidden, so remove ice-element equipment and commands from the plan before entering the Wood Village Pub.",

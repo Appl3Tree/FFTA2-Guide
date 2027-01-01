@@ -139,7 +139,9 @@ export const OPTIONAL_MISSIONS_B4: Mission[] = [
     enemies: [
         { name: "Randomized Name", job: "Fusilier", quantity: 6, notes: "Moogle gunners — fast, ranged, and positioned on high ground. Nearly impossible to reach with melee." },
     ],
-        strategy: [            "Targeting all units is forbidden, so avoid all-unit/full-field effects. Normal area targeting is not the law issue here; just keep attacks controlled around the high-ground Fusiliers.",
+        strategy: [
+            "All six Moogle Fusiliers fire status-inflicting shots from elevated terrain (especially the northeast ledges), so bring ranged attackers, mages, or mobile units who can reach high ground.",
+            "The Fusiliers have low physical durability once cornered; Elementalist's Fire Whip (Disable) works well here. Avoid full-field all-unit spells to obey the law and unlock the Fusilier job on clear.",
         ],
         rewards: {
             gil: 2890,
@@ -571,7 +573,9 @@ export const OPTIONAL_MISSIONS_B4: Mission[] = [
         { name: "Randomized Name", job: "Thief", quantity: 1, notes: "Uses Steal Items, Steal Gil, and Cuisine (healing — priority target)." },
     ],
         strategy: [
-            "Defeat Lord Grayrl to unlock Viking.",            "Take out the Juggler first if Stop becomes a problem, then rush Lord Grayrl on the ship.",        ],
+            "Move every unit exactly 3 tiles before ending its turn to uphold Not Moving 3 Tiles. Take out the Juggler first to stop Ring Toss (Stop), and watch out for the Thief and Vikings stealing items or casting Thundara.",
+            "Lord Grayrl on the ship is the only required target (bring a Thief with Steal Accessory if you want his gear first). Defeating him ends the battle immediately and unlocks the Viking job.",
+        ],
         rewards: {
             gil: 5110,
             cp: 56,

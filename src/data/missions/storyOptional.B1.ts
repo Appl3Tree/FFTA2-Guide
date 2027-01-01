@@ -212,7 +212,9 @@ export const OPTIONAL_MISSIONS_B1: Mission[] = [
         { name: "Randomized Name", job: "Floating Eye", quantity: 3, notes: "Defeat these hostile eyes. Do not harm Chari, the white Bloody Orb ally; heal Chari if needed." },
     ],
         strategy: [
-            "Protect Chari, the white Bloody Orb. Do not hit Chari with area attacks or the elemental damage banned by the law.",       ],
+            "Protect Chari, the white Bloody Orb, while defeating the three hostile Floating Eyes. Chari attacks strongly on her own, so keep a healer ready if the Eyes focus her.",
+            "Fire, Ice, and Lightning are forbidden (check equipped elemental weapons as well as spells!). Earth attacks are completely legal — Elementalist's Boulder Crush hits the Floating Eyes' Earth weakness cleanly.",
+        ],
         rewards: {
             gil: 4920,
             cp: 42,

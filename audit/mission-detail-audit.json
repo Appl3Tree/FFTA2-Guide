@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-31T22:54:38.322Z",
+  "generatedAt": "2027-01-01T02:13:01.415Z",
   "coverage": {
     "canonicalMissions": 347,
     "questReportMissions": 300,
     "otherMissions": 47,
     "combatMissions": 254,
     "nonCombatMissions": 93,
-    "curatedGuidanceOverrides": 71,
+    "curatedGuidanceOverrides": 85,
     "auctionRewardEvents": 6,
     "clanMatesRaceGroups": 6,
     "clanMatesAnswerMappings": 96,

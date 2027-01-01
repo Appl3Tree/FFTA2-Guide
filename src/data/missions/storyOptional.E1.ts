@@ -263,7 +263,9 @@ export const OPTIONAL_MISSIONS_E1: Mission[] = [
             { name: "Randomized Name", job: "Enemy", quantity: 1, notes: "Enemies are present and additional units arrive every few turns; the exact roster varies." },
         ],
         strategy: [
-            "Place all five pots on the tree stumps in the middle of the area.",        ],
+            "Focus on carrying and placing all five pots onto the five central tree stumps — enemy reinforcements keep arriving every few turns, so chasing kills wastes turns.",
+            "Attack only enemies directly blocking your path to a stump, and leave rapiers and spears unequipped to obey Piercing Weapons.",
+        ],
         rewards: {
             gil: 2730,
             cp: 30,

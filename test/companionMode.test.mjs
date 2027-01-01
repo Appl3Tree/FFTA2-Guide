@@ -616,3 +616,37 @@ describe("useWakeLock native DOM contract & controller lifecycle", () => {
         assert.equal(visListeners.size, 0);
     });
 });
+
+describe("The Final Quest guide & zero generic mission fallback invariants", () => {
+    test("exposes all 5 verified Lv. 99 Final Quest bouts without changing the 347-mission count", async () => {
+        const [{ ALL_MISSIONS }, { FINAL_QUEST_GUIDE }] = await Promise.all([
+            loadBundledModule("src/data/missions/allMissions.ts"),
+            loadBundledModule("src/data/referenceEncyclopedia.ts"),
+        ]);
+
+        assert.equal(ALL_MISSIONS.length, 347);
+        assert.equal(FINAL_QUEST_GUIDE.bouts.length, 5);
+        assert.deepEqual(
+            FINAL_QUEST_GUIDE.bouts.map((b) => b.clanName),
+            ["Cinquleur", "Florgiston", "Carnivale", "Thrill Hunters", "Ultima Masters"],
+        );
+        assert.match(FINAL_QUEST_GUIDE.unlockRequirement, /300.*Invitation to Combat.*Blackfrost/i);
+        assert.match(FINAL_QUEST_GUIDE.postClearWarning, /credits.*no save|flee during Bout 5/i);
+        for (const bout of FINAL_QUEST_GUIDE.bouts) {
+            assert.ok(bout.enemies.length >= 4, `Bout ${bout.boutNumber} should list full enemy roster`);
+            assert.ok(bout.strategy.length >= 2, `Bout ${bout.boutNumber} should provide actionable tactics`);
+        }
+    });
+
+    test("zero missions across all 347 entries emit generic fallback boilerplate", async () => {
+        const { ALL_MISSIONS } = await loadBundledModule("src/data/missions/allMissions.ts");
+        const genericPattern =
+            /^(?:Win condition:|Defeat the listed opposition)|Keep the protected unit behind|Spend movement and actions on the objective first|Favor durable positioning|Focus the named target and avoid spending turns|no listed combat encounter|For dispatch, the recommended /;
+
+        const offending = ALL_MISSIONS.filter((m) =>
+            (m.strategy ?? []).some((line) => genericPattern.test(line)),
+        ).map((m) => m.id);
+
+        assert.deepEqual(offending, [], `Found generic fallback strategy text on: ${offending.join(", ")}`);
+    });
+});

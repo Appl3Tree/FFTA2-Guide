@@ -185,7 +185,8 @@ export const OPTIONAL_MISSIONS_A4: Mission[] = [
         },
     enemies: [],
         strategy: [
-            "Dispatch mission - no combat. Send a unit who can equip instruments, such as an Animist or Chocobo Knight, for 6 days.",
+            "Six-day dispatch mission in Aisenfield with no combat. Send an Animist (safest universally accepted fit; some guides also report Chocobo Knight if able to equip an instrument).",
+            "Make sure the unit can be spared for six days before confirming the dispatch.",
         ],
         rewards: {
             gil: 2420,

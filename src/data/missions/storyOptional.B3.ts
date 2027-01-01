@@ -105,7 +105,10 @@ export const OPTIONAL_MISSIONS_B3: Mission[] = [
     enemies: [
         { name: "Mamatrice", job: "Cockatrice", quantity: 1, notes: "Klesta's mother. 800+ HP. Dangerous at close range — use Hunters (Sidewinder) and magick from a distance. Law makes damage output very slow." },
     ],
-        strategy: [            "Use strong melee fighters and long-range magick users while closing across the snowy field.",        ],
+        strategy: [
+            "Mamatrice sits stationary atop the snowy hill with over 800 HP and attacks from range using Territorial Marking and Devour. Spread out while closing in so wide hits don't catch the whole clan.",
+            "Dealing more than 100 damage in a single hit breaks the law: chip Mamatrice steadily with controlled hits, multi-target support, or Hunters/mages staying at or under 100 damage per strike (only break the law if you do not need Judge revival or the Law Bonus).",
+        ],
         rewards: {
             gil: 2700,
             cp: 44,
@@ -214,7 +217,9 @@ export const OPTIONAL_MISSIONS_B3: Mission[] = [
         { name: "Randomized Name", job: "Nagaraja", quantity: 1, notes: "Objective: weaken to HP Critical; do not kill it. The law forbids normal attacks, but abilities and magick still work." },
     ],
         strategy: [
-            "Protect Syrenead and weaken the Ivory Wyrm to HP Critical; do not kill it.",      ],
+            "Climb the snowy hill and weaken the Ivory Wyrm (Nagaraja) down to HP Critical without killing it — it mostly waits until you reach the hilltop before hitting back hard.",
+            "Regular Attack is forbidden, so chip its HP cleanly with abilities and magick while keeping a healer near Syrenead (she buffs your party, but her KO fails the quest).",
+        ],
         rewards: {
             gil: 8510,
             cp: 60,
