@@ -286,7 +286,7 @@ export const OPTIONAL_MISSIONS_D5: Mission[] = [
         strategy: [
             "At the deployment screen, equip Adelle with her newly received Chirijiraden right away and unequip everyone's Reaction Abilities to uphold the law.",
             "You cannot walk directly next to the Smoldering Incubus — deploy ranged attackers, mages, and dedicated healers/revivers, and use Adelle's Hilo from across the gap.",
-            "Equip Ribbons or Orbs of Minwu to block group Charm and Doom before the Incubus disables your squad.",
+            "Equip Ribbons to block both Charm and Doom, or use Orbs of Minwu for Charm alongside Fortune Rings for Doom before the Incubus disables your squad.",
         ],
         rewards: {
             gil: 10240,

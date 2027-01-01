@@ -636,6 +636,11 @@ describe("The Final Quest guide & zero generic mission fallback invariants", () 
             assert.ok(bout.enemies.length >= 4, `Bout ${bout.boutNumber} should list full enemy roster`);
             assert.ok(bout.strategy.length >= 2, `Bout ${bout.boutNumber} should provide actionable tactics`);
         }
+        // Guard against attributing Doom immunity to Orb of Minwu or revival to Unicorn
+        assert.match(FINAL_QUEST_GUIDE.bouts[0].strategy.join(" "), /Fortune Rings/i);
+        assert.match(FINAL_QUEST_GUIDE.bouts[4].strategy.join(" "), /Arise to revive.*Unicorn to heal/i);
+        const d513 = ALL_MISSIONS.find((m) => m.id === "D5-13");
+        assert.match((d513?.strategy ?? []).join(" "), /Fortune Rings for Doom/i);
     });
 
     test("zero missions across all 347 entries emit generic fallback boilerplate", async () => {

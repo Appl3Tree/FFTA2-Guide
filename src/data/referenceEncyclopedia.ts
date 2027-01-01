@@ -899,7 +899,7 @@ export const FINAL_QUEST_GUIDE: FinalQuestGuide = {
             strategy: [
                 "Eliminate the White Mage first to shut down healing, then burn down the Doublecasting Red Mage.",
                 "Use physical attacks or non-elemental magick (such as Ultima) on the Black Mage instead of Fire, Ice, or Lightning.",
-                "Protect against Doom with Ribbons or Orbs of Minwu, or cleanse it with Sage's Esunaga (which bypasses Reflect).",
+                "Protect against Doom with Ribbons or Fortune Rings (Orbs of Minwu do not block Doom), or cleanse it with Sage's Esunaga (which bypasses Reflect).",
             ],
         },
         {
@@ -972,7 +972,7 @@ export const FINAL_QUEST_GUIDE: FinalQuestGuide = {
             strategy: [
                 "Evade Magick completely dodges enemy Ultima spells. Use Blue Mage's Roar to strip Hastega, Paladin's Cover, and Gladiator's Dragonheart Reraise.",
                 "Prioritize the Sniper (use flank/back physicals or non-evadable abilities) and the Time Mage first, then clear the Gladiator, Paladin, and White Rider.",
-                "Avoid casting Phoenix near fallen enemies (it can revive them by accident) — use single-target Arise or Unicorn instead. Remember: flee here if you want to keep your EXP and stolen loot; winning rolls the credits without saving.",
+                "Avoid casting Phoenix near fallen enemies (it can revive them by accident) — use single-target Arise to revive fallen allies and Unicorn to heal and cleanse living ones instead. Remember: flee here if you want to keep your EXP and stolen loot; winning rolls the credits without saving.",
             ],
         },
     ],
